@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,18 +14,37 @@ concurrency:
   group: 'pages'
   cancel-in-progress: false
 
+env:
+  SITE_URL: https://gabrielghsoub.github.io/gcg-website/
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      entry: ${{ steps.entry.outputs.entry }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm run check
       - run: npm run build
+      - id: entry
+        run: echo "entry=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-build
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -38,3 +58,41 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [build, deploy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Wait until the live site serves this build
+        env:
+          ENTRY: ${{ needs.build.outputs.entry }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsSL "${SITE_URL}?build=${GITHUB_SHA}" | grep -q "$ENTRY"; then
+              echo "Live site serves $ENTRY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Live site never served $ENTRY"
+          exit 1
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test the live site
+        env:
+          BASE_URL: ${{ env.SITE_URL }}
+        run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-live
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
