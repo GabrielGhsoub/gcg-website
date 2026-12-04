@@ -12,8 +12,11 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:live": "BASE_URL=https://gabrielghsoub.github.io/gcg-website/ playwright test",
     "prepare": "husky",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "verify": "npm run format:check && npm run check && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",
@@ -24,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.2.2",
     "@types/node": "^24.12.2",
     "@types/react": "^19.2.14",
