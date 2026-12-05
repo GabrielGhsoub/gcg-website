@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://gabrielghsoub.github.io/gcg-website/sitemap.xml
