@@ -1,4 +1,13 @@
-import { ButtonLink, Cta, Definitions, Features, Photo } from '../components/Blocks'
+import { Atom, Dna, FlaskConical, Sigma } from 'lucide-react'
+import {
+  ButtonLink,
+  Cta,
+  Definitions,
+  Features,
+  Photo,
+  Split,
+  SplitText,
+} from '../components/Blocks'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
 import { mailto } from '../site'
@@ -6,18 +15,22 @@ import { mailto } from '../site'
 const subjects = [
   {
     title: 'Physics',
+    icon: Atom,
     text: 'Mechanics, electromagnetism, thermodynamics, optics, quantum physics and relativity, learned by solving real problems.',
   },
   {
     title: 'Mathematics',
+    icon: Sigma,
     text: 'Algebra, calculus and statistics: the analytical foundation every science depends on.',
   },
   {
     title: 'Chemistry',
+    icon: FlaskConical,
     text: 'Organic, inorganic and physical chemistry, from bonding and reactions to solutions and thermodynamics.',
   },
   {
     title: 'Biology',
+    icon: Dna,
     text: 'Cell biology, genetics and human physiology, with the biochemistry and biophysics behind them.',
   },
 ]
@@ -72,6 +85,7 @@ export function Tutoring() {
       <Hero
         eyebrow="Science tutoring"
         title="Tutoring that makes science click."
+        accent="click"
         lead="Physics, mathematics, chemistry and biology, taught by tutors with science and engineering degrees. From school to university level, online or in person."
       >
         <ButtonLink href={consultation} arrow>
@@ -92,7 +106,6 @@ export function Tutoring() {
 
       <Section
         id="programmes"
-        surface
         eyebrow="Programmes"
         title="Support for the curriculum you are following."
       >
@@ -100,18 +113,17 @@ export function Tutoring() {
       </Section>
 
       <Section>
-        <div className="split split--media-first">
-          <div className="split__media">
-            <Photo
-              name="teacher-workshop"
-              alt="A tutor speaking with a group of students who are listening and taking part"
-              width={960}
-              height={640}
-            />
-          </div>
-          <div className="split__text" data-reveal>
-            <p className="eyebrow">Why families choose GCG</p>
-            <h2>Experienced tutors, personal attention, real results.</h2>
+        <Split>
+          <Photo
+            name="teacher-workshop"
+            alt="A tutor speaking with a group of students who are listening and taking part"
+            width={960}
+            height={640}
+          />
+          <SplitText
+            eyebrow="Why families choose GCG"
+            title="Experienced tutors, personal attention, real results."
+          >
             <p>
               Our tutors hold degrees in physics, chemistry and engineering, and teach the subjects
               they know best. Each student gets teaching matched to the way they learn, at times
@@ -121,11 +133,11 @@ export function Tutoring() {
               The goal is simple: help the student succeed, with progress they and their parents can
               see.
             </p>
-          </div>
-        </div>
+          </SplitText>
+        </Split>
       </Section>
 
-      <Section surface eyebrow="How it works" title="Three steps to get started.">
+      <Section eyebrow="How it works" title="Three steps to get started.">
         <Features items={steps} numbered />
       </Section>
 

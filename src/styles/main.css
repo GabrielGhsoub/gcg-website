@@ -1,4 +1,250 @@
-@import './tokens.css';
-@import './base.css';
-@import './layout.css';
-@import './components.css';
+@import 'tailwindcss';
+
+/* Headings: Nunito Sans stands in for Avenir from the GCG brand guidelines. Text: Roboto. */
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('/fonts/nunito-sans.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/roboto.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Design tokens. Colours come from the GCG brand guidelines: deep blue #07075B, gold #BA9D6C,
+ * neutral #F2F4F7. Every text and background pair meets WCAG AA in both themes.
+ * Light theme here; the dark theme overrides the same names below.
+ */
+@theme {
+  /* Surfaces */
+  --color-page: #fafbfd;
+  --color-surface: #ffffff;
+  --color-sunken: #f2f4f7;
+
+  /* Text */
+  --color-ink: #07075b;
+  --color-body: #33364a;
+  --color-muted: #5a5e73;
+
+  /* Lines */
+  --color-line: #dde1ea;
+  --color-line-strong: #b4bacb;
+
+  /* Brand */
+  --color-navy: #07075b;
+  --color-navy-deep: #04043a;
+  --color-gold: #ba9d6c;
+  /* Gold that is readable as text: small labels and links, then the large hero word. */
+  --color-accent: #7a6233;
+  --color-accent-display: #9a7b45;
+
+  /* Filled buttons */
+  --color-primary: #07075b;
+  --color-primary-hover: #1d1b6e;
+  --color-on-primary: #ffffff;
+
+  /* Type */
+  --font-display: 'Nunito Sans', 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+  --font-body: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* The one easing curve used for every reveal. */
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  /* The GCG gradient: the deep blue of the guidelines, from near-black navy to indigo. */
+  --gradient-brand:
+    radial-gradient(90% 120% at 100% 0%, rgb(42 42 140 / 0.55) 0%, transparent 60%),
+    linear-gradient(165deg, #04043a 0%, #07075b 55%, #1d1b6e 100%);
+  /* Soft wash of the same blue behind the hero. */
+  --hero-glow: radial-gradient(55% 75% at 88% 8%, rgb(7 7 91 / 0.09) 0%, transparent 70%);
+  --hero-orbits: rgb(7 7 91 / 0.16);
+  /* Headline sizes: the home page, then every other page. */
+  --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  --text-title: clamp(2.25rem, 1.7rem + 2.6vw, 3.75rem);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --color-page: #05052b;
+  --color-surface: #0b0b45;
+  --color-sunken: #101052;
+  --color-ink: #ffffff;
+  --color-body: #eceef6;
+  --color-muted: #a9aed0;
+  --color-line: #1e1e63;
+  --color-line-strong: #3c3c8c;
+  --color-accent: #d2b98c;
+  --color-accent-display: #d2b98c;
+  --color-primary: #f2f4f7;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #07075b;
+  --hero-glow:
+    radial-gradient(60% 90% at 90% 0%, rgb(58 58 170 / 0.55) 0%, transparent 65%),
+    linear-gradient(180deg, #07075b 0%, transparent 100%);
+  --hero-orbits: rgb(255 255 255 / 0.16);
+  color-scheme: dark;
+}
+
+html {
+  /* Anchors and keyboard focus land below the fixed top bar, not under it. */
+  scroll-padding-top: 5.5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--color-page);
+  color: var(--color-body);
+  line-height: 1.6;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background-color: var(--color-navy);
+  color: #ffffff;
+}
+
+[data-theme='dark'] ::selection {
+  background-color: var(--color-gold);
+  color: var(--color-navy-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Links inside running text. Links with their own classes style themselves. */
+a:not([class]) {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms ease;
+}
+
+a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+/* The atom mark, drawn in the colour of the text around it. */
+.gcg-mark {
+  display: inline-block;
+  background-color: currentColor;
+  mask: url('/gcg-mark.svg') center / contain no-repeat;
+}
+
+/* Theme button: both icons are in the HTML, the theme set before first paint shows one. */
+[data-theme='dark'] .theme-icon-to-dark,
+:root:not([data-theme='dark']) .theme-icon-to-light {
+  display: none;
+}
+
+/* Top bar once the page has scrolled: frosted glass. */
+.glass {
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+/*
+ * Reveal for blocks that are already in the page's HTML (src/hooks/useReveal.ts): after the
+ * page comes alive, a block still below the fold is "armed" (hidden) and fades up when it
+ * scrolls into view. Same timing as the framer-motion reveal used after an in-site click.
+ */
+[data-reveal] {
+  transition:
+    opacity 0.4s var(--ease-reveal),
+    transform 0.4s var(--ease-reveal);
+}
+
+[data-reveal='armed'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* Hero decoration: the orbits of the GCG atom turn very slowly. */
+.hero-glow {
+  background: var(--hero-glow);
+}
+
+.hero-orbits {
+  color: var(--hero-orbits);
+  mask-image: radial-gradient(ellipse 70% 70% at 60% 45%, #000 45%, transparent 100%);
+}
+
+.orbits-spin {
+  transform-origin: 300px 300px;
+  animation: orbits-spin 140s linear infinite;
+}
+
+@keyframes orbits-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The closing contact card and other gradient surfaces. */
+.bg-brand-gradient {
+  background: var(--gradient-brand);
+}
+
+/* Long legal text. */
+.prose h2 {
+  margin-top: 2.5rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.prose p,
+.prose ul {
+  margin-top: 0.875rem;
+}
+
+.prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.prose li + li {
+  margin-top: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal='armed'] {
+    transform: none;
+  }
+
+  /* Without the blur, a translucent bar lets page text show through: go opaque. */
+  .glass {
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
+}

@@ -1,19 +1,33 @@
+import { cn } from '../lib/cn'
 import { SITE, url } from '../site'
+import { SmartLink } from './SmartLink'
 
 /**
  * The atom mark with the company name; links to the home page.
- * In the header the full name gives way to "GCG" on small screens; `full` always shows it.
+ * In the top bar the full name gives way to "GCG" on small screens; `full` always shows it.
  */
-export function Brand({ full }: { full?: boolean }) {
+export function Brand({ full, onClick }: { full?: boolean; onClick?: () => void }) {
   return (
-    <a
-      className={`brand${full ? ' brand--full' : ''}`}
+    <SmartLink
       href={url()}
+      onClick={onClick}
       aria-label={`${SITE.name}, home`}
+      className="inline-flex min-h-11 items-center gap-2.5 text-ink no-underline transition-opacity duration-200 hover:opacity-75"
     >
-      <img className="brand__mark" src={url('gcg-mark.svg')} alt="" width="36" height="36" />
-      <span className="brand__name brand__name--full">{SITE.name}</span>
-      {!full && <span className="brand__name brand__name--short">{SITE.shortName}</span>}
-    </a>
+      <span className="gcg-mark h-8 w-8 shrink-0" aria-hidden="true" />
+      <span
+        className={cn(
+          'font-display text-[0.8125rem] font-extrabold tracking-[0.08em] uppercase',
+          !full && 'hidden lg:inline',
+        )}
+      >
+        {SITE.name}
+      </span>
+      {!full && (
+        <span className="font-display text-lg font-extrabold tracking-[0.04em] lg:hidden">
+          {SITE.shortName}
+        </span>
+      )}
+    </SmartLink>
   )
 }

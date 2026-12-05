@@ -4,35 +4,51 @@ import { pathToFileURL } from 'node:url'
 import { build, type Connect, type Plugin, type ResolvedConfig } from 'vite'
 
 /**
- * Turns the React pages in src/ into plain HTML files.
+ * Writes every page of the site to its own HTML file.
  *
  * - `vite build`: after the browser assets are built, every page is rendered once and written to
- *   dist/<path>/index.html (plus dist/404.html and dist/sitemap.xml).
- * - `vite dev`: pages are rendered on request, so edits show up on reload.
- *
- * React only runs here, at build time. The browser receives HTML, one stylesheet and src/client.ts.
+ *   dist/<path>/index.html (plus dist/404.html and dist/sitemap.xml). The browser shows that
+ *   HTML at once, then React takes it over (src/main.tsx) so the page can move.
+ * - `vite dev`: the page shell is served with the right <head>, and React renders the page in
+ *   the browser, so edits show up at once.
  */
 
-interface RenderedPage {
+interface PageHead {
   status: number
   head: string
+}
+
+interface RenderedPage extends PageHead {
   body: string
+  location: string
 }
 
 interface RenderModule {
   pagePaths(): string[]
+  pageHead(pathname: string): PageHead
   renderPage(pathname: string): RenderedPage
   sitemap(): string
 }
 
-const RENDER_ENTRY = 'src/render.tsx'
+const RENDER_ENTRY = 'src/entry-server.tsx'
 const HEAD_SLOT = '<!--site:head-->'
 const BODY_SLOT = '<!--site:body-->'
+const ROOT = '<div id="root">'
 
-function fill(template: string, page: RenderedPage): string {
+function fillHead(template: string, page: PageHead): string {
   const build = process.env.GITHUB_SHA ?? 'local'
   const head = `${page.head}\n    <meta name="build" content="${build}" />`
-  return template.replace(HEAD_SLOT, head).replace(BODY_SLOT, page.body)
+  return template.replace(HEAD_SLOT, head)
+}
+
+/** Puts a rendered page into the shell and stamps #root with the address it was rendered for. */
+function fill(template: string, page: RenderedPage): string {
+  if (!template.includes(ROOT) || !template.includes(BODY_SLOT)) {
+    throw new Error('index.html must contain <div id="root"><!--site:body--></div>')
+  }
+  return fillHead(template, page)
+    .replace(ROOT, `<div id="root" data-prerendered="${page.location}">`)
+    .replace(BODY_SLOT, page.body)
 }
 
 export function sitePages(): Plugin {
@@ -74,21 +90,15 @@ export function sitePages(): Plugin {
             res.end()
             return
           }
-          const page = site.renderPage(rel)
+          const page = site.pageHead(rel)
           const template = readFileSync(path.resolve(config.root, 'index.html'), 'utf8')
-          const html = await server.transformIndexHtml(req.url ?? '/', fill(template, page))
+          const html = await server.transformIndexHtml(req.url ?? '/', fillHead(template, page))
           res.statusCode = page.status
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
           res.end(html)
         } catch (error) {
           server.ssrFixStacktrace(error as Error)
           next(error)
-        }
-      })
-
-      server.watcher.on('change', (file) => {
-        if (file.includes(`${path.sep}src${path.sep}`) && !file.endsWith('.css')) {
-          server.ws.send({ type: 'full-reload' })
         }
       })
     },
@@ -136,7 +146,7 @@ export function sitePages(): Plugin {
         build: { ssr: RENDER_ENTRY, outDir: renderDir, emptyOutDir: true },
       })
 
-      const entry = pathToFileURL(path.join(renderDir, 'render.js')).href
+      const entry = pathToFileURL(path.join(renderDir, 'entry-server.js')).href
       const site = (await import(`${entry}?t=${Date.now()}`)) as RenderModule
       const template = readFileSync(path.join(outDir, 'index.html'), 'utf8')
 

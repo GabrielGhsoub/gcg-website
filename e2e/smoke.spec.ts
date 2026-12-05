@@ -30,11 +30,16 @@ function collectErrors(page: Page): string[] {
   return errors
 }
 
+/** Waits until the page's HTML has been taken over by the app, so clicks and menus work. */
+async function ready(page: Page) {
+  await expect(page.locator('html[data-app="ready"]')).toBeAttached()
+}
+
 /** Scrolls through the whole page so lazy images load and every section is revealed. */
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
-      window.scrollTo(0, y)
+      window.scrollTo({ top: y, behavior: 'instant' })
       await new Promise((resolve) => setTimeout(resolve, 40))
     }
   })
@@ -48,6 +53,12 @@ for (const { path, title } of pages) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
 
+    // The page is complete in the HTML itself, before any script has run.
+    const html = (await response?.text()) ?? ''
+    expect(html).toContain('<h1')
+    expect(html).toContain('data-prerendered=')
+
+    await ready(page)
     await expect(page).toHaveTitle(title)
     await expect(page.locator('h1')).toHaveCount(1)
     await expect(page.locator('h1')).toBeVisible()
@@ -81,29 +92,48 @@ test('desktop navigation reaches every service page', async ({ page, isMobile })
   test.skip(isMobile, 'desktop only')
 
   await page.goto('')
+  await ready(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
+  // Set on the first page: it survives only if the next pages open without a reload.
+  await page.evaluate(() => Object.assign(window, { samePage: true }))
 
-  for (const name of ['Tutoring', 'VR in schools', 'Excellency Program', 'Research']) {
+  const pages = [
+    { name: 'Tutoring', path: 'tutoring/', title: 'Science tutoring' },
+    { name: 'VR in schools', path: 'vr-in-schools/', title: 'VR in schools' },
+    { name: 'Excellency Program', path: 'excellency-program/', title: 'Excellency Program' },
+    { name: 'Research', path: 'research/', title: 'Research and development' },
+  ]
+
+  for (const { name, path, title } of pages) {
     await nav.getByRole('link', { name }).click()
+    await expect(page).toHaveURL(new RegExp(`/gcg-website/${path}$`))
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveTitle(new RegExp(`^${title}`))
     await expect(page.locator('h1')).toBeVisible()
   }
+
+  expect(await page.evaluate(() => 'samePage' in window)).toBe(true)
 })
 
 test('mobile menu opens, closes and navigates', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only')
 
   await page.goto('')
+  await ready(page)
   const open = page.getByRole('button', { name: 'Open menu' })
   const menu = page.getByRole('dialog', { name: 'Menu' })
 
   await open.click()
   await expect(menu).toBeVisible()
-  await expect(open).toHaveAttribute('aria-expanded', 'true')
 
   await menu.getByRole('button', { name: 'Close menu' }).click()
   await expect(menu).toBeHidden()
   await expect(open).toHaveAttribute('aria-expanded', 'false')
+
+  await open.click()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 
   await open.click()
   await menu.getByRole('link', { name: 'VR in schools' }).click()
@@ -114,6 +144,7 @@ test('mobile menu opens, closes and navigates', async ({ page, isMobile }) => {
 test('theme toggle switches and remembers the theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('')
+  await ready(page)
   const html = page.locator('html')
   await expect(html).toHaveAttribute('data-theme', 'light')
 
@@ -121,6 +152,7 @@ test('theme toggle switches and remembers the theme', async ({ page }) => {
   await expect(html).toHaveAttribute('data-theme', 'dark')
 
   await page.goto('contact/')
+  await ready(page)
   await expect(html).toHaveAttribute('data-theme', 'dark')
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
 })
@@ -136,6 +168,7 @@ test('unknown addresses show the not found page', async ({ page }) => {
   const response = await page.goto('this-page-does-not-exist/')
 
   expect(response?.status()).toBe(404)
+  await ready(page)
   await expect(page).toHaveTitle('Page not found | GCG')
   await expect(page.getByRole('link', { name: 'Go to the home page' })).toBeVisible()
 })

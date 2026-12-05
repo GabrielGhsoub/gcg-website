@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!--site:head-->
-    <meta name="theme-color" content="#04043a" />
+    <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#05052b" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%BASE_URL%favicon.png" type="image/png" sizes="48x48" />
@@ -39,7 +40,7 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <!--site:body-->
-    <script type="module" src="/src/client.ts"></script>
+    <div id="root"><!--site:body--></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

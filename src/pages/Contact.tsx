@@ -1,5 +1,7 @@
-import { TextLink } from '../components/Blocks'
+import { Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { CARD, TextLink } from '../components/Blocks'
 import { Hero } from '../components/Hero'
+import { Reveal, stagger } from '../components/Reveal'
 import { Section } from '../components/Section'
 import { CONTACT, mailto, SOCIALS } from '../site'
 
@@ -10,70 +12,84 @@ const topics = [
   { label: 'Discuss a research project', subject: 'Research and development project' },
 ]
 
+const LABEL = 'font-display text-xs font-bold tracking-[0.1em] text-muted uppercase'
+const VALUE = 'mt-1 block text-lg leading-snug text-ink'
+
 export function Contact() {
+  const details = [
+    { icon: Mail, label: 'Email', value: <a href={mailto()}>{CONTACT.email}</a> },
+    ...CONTACT.phones.map((phone) => ({
+      icon: Phone,
+      label: phone.country,
+      value: <a href={phone.href}>{phone.display}</a>,
+    })),
+    {
+      icon: MapPin,
+      label: 'Office',
+      value: (
+        <>
+          {CONTACT.address[0]}
+          <br />
+          {CONTACT.address[1]}
+        </>
+      ),
+    },
+    { icon: Clock, label: 'Hours', value: CONTACT.hours },
+  ]
+
   return (
     <>
       <Hero
-        variant="compact"
         eyebrow="Contact"
         title="Talk to GCG."
+        accent="GCG"
         lead="Tell us who you are and what you need: a student or a parent, a school, or a partner with a project. A real person reads every message."
       />
 
       <Section>
-        <div className="split split--top">
-          <ul className="contact-list">
-            <li className="contact-item">
-              <span className="contact-item__label">Email</span>
-              <span className="contact-item__value">
-                <a href={mailto()}>{CONTACT.email}</a>
-              </span>
-            </li>
-            {CONTACT.phones.map((phone) => (
-              <li className="contact-item" key={phone.href}>
-                <span className="contact-item__label">{phone.country}</span>
-                <span className="contact-item__value">
-                  <a href={phone.href}>{phone.display}</a>
-                </span>
-              </li>
+        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {details.map((detail, index) => (
+              <Reveal
+                as="li"
+                key={detail.label}
+                delay={stagger(index)}
+                className={`${CARD} p-5 ${index === 0 ? 'sm:col-span-2' : ''}`}
+              >
+                <detail.icon size={22} aria-hidden="true" className="text-accent" />
+                <span className={`${LABEL} mt-3 block`}>{detail.label}</span>
+                <span className={VALUE}>{detail.value}</span>
+              </Reveal>
             ))}
-            <li className="contact-item">
-              <span className="contact-item__label">Office</span>
-              <span className="contact-item__value">
-                {CONTACT.address[0]}
-                <br />
-                {CONTACT.address[1]}
-              </span>
-            </li>
-            <li className="contact-item">
-              <span className="contact-item__label">Hours</span>
-              <span className="contact-item__value">{CONTACT.hours}</span>
-            </li>
           </ul>
 
-          <div className="panel">
-            <h2>Start with a subject line.</h2>
-            <p>These links open an email to us with the subject already filled in.</p>
-            <ul className="link-list">
+          <Reveal className={`${CARD} p-6 md:p-8`}>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+              Start with a subject line.
+            </h2>
+            <p className="mt-2 text-muted">
+              These links open an email to us with the subject already filled in.
+            </p>
+            <ul className="mt-4 divide-y divide-line border-y border-line">
               {topics.map((topic) => (
-                <li key={topic.subject}>
+                <li key={topic.subject} className="py-1">
                   <TextLink href={mailto(topic.subject)}>{topic.label}</TextLink>
                 </li>
               ))}
             </ul>
-            <p>
+            <p className="mt-5 text-muted">
               You can also find us on{' '}
               {SOCIALS.map((social, index) => (
                 <span key={social.href}>
                   {index > 0 && (index === SOCIALS.length - 1 ? ' and ' : ', ')}
-                  <a href={social.href} rel="noopener">
+                  <a href={social.href} target="_blank" rel="noopener noreferrer">
                     {social.label}
                   </a>
                 </span>
               ))}
               .
             </p>
-          </div>
+          </Reveal>
         </div>
       </Section>
     </>

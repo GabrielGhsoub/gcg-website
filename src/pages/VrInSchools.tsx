@@ -1,4 +1,26 @@
-import { ButtonLink, Cta, Definitions, Features, Photo } from '../components/Blocks'
+import {
+  BookOpenCheck,
+  Eye,
+  Focus,
+  GraduationCap,
+  Headset,
+  LifeBuoy,
+  Orbit,
+  Brain,
+  Shapes,
+  Users,
+} from 'lucide-react'
+import {
+  ButtonLink,
+  CARD,
+  Cta,
+  Definitions,
+  Features,
+  Photo,
+  Split,
+  SplitText,
+} from '../components/Blocks'
+import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
 import { mailto } from '../site'
@@ -6,18 +28,22 @@ import { mailto } from '../site'
 const service = [
   {
     title: 'Equipment, supplied and set up',
+    icon: Headset,
     text: 'VR headsets such as Meta Quest, with the apps installed and ready for class.',
   },
   {
     title: 'Teacher training',
+    icon: GraduationCap,
     text: 'Workshops and guides that give your teachers confidence with the tools.',
   },
   {
     title: 'Lesson plans',
+    icon: BookOpenCheck,
     text: 'Ready-to-use lessons aligned with the curriculum you already teach.',
   },
   {
     title: 'Ongoing support',
+    icon: LifeBuoy,
     text: 'Technical and teaching support after launch, with troubleshooting and updates.',
   },
 ]
@@ -25,26 +51,32 @@ const service = [
 const reasons = [
   {
     title: 'See the invisible',
+    icon: Eye,
     text: 'Atoms, molecules and planetary systems become things students can look at and move around.',
   },
   {
     title: 'Explore from the inside',
+    icon: Orbit,
     text: 'The human body, space and microscopic worlds, experienced instead of described.',
   },
   {
     title: 'Hold attention',
+    icon: Focus,
     text: 'Immersive lessons capture attention and build curiosity.',
   },
   {
     title: 'Remember more',
+    icon: Brain,
     text: 'Learning by experience helps knowledge stay.',
   },
   {
     title: 'Use it your way',
+    icon: Shapes,
     text: 'In lectures, labs, revision sessions and flipped classrooms.',
   },
   {
     title: 'Build wider skills',
+    icon: Users,
     text: 'Collaboration, inquiry and digital literacy grow alongside the science.',
   },
 ]
@@ -138,6 +170,7 @@ export function VrInSchools() {
       <Hero
         eyebrow="VR in schools"
         title="Virtual reality that fits the lessons you already teach."
+        accent="Virtual reality"
         lead="We help schools bring VR into science teaching: the equipment, the teacher training, the lesson plans, and the support that keeps it working."
       >
         <ButtonLink href={demo} arrow>
@@ -152,64 +185,59 @@ export function VrInSchools() {
         <Features items={service} />
       </Section>
 
-      <Section surface>
-        <div className="split">
-          <div className="split__text" data-reveal>
-            <p className="eyebrow">Why VR</p>
-            <h2>A new dimension in learning.</h2>
+      <Section>
+        <Split>
+          <SplitText eyebrow="Why VR" title="A new dimension in learning.">
             <p>
               Virtual reality goes beyond the textbook. Students learn complex ideas by experiencing
               them: standing beside a planet, looking inside the human body, turning a molecule
               around.
             </p>
-          </div>
-          <div className="split__media">
-            <Photo
-              name="vr-classroom"
-              alt="A class of secondary school students wearing VR headsets during a lesson"
-              width={883}
-              height={594}
-              eager
-            />
-          </div>
-        </div>
-        <div className="section__after">
+          </SplitText>
+          <Photo
+            name="vr-classroom"
+            alt="A class of secondary school students wearing VR headsets during a lesson"
+            width={883}
+            height={594}
+            eager
+          />
+        </Split>
+        <div className="mt-10 md:mt-14">
           <Features items={reasons} />
         </div>
       </Section>
 
       <Section eyebrow="In the classroom" title="Where VR earns its place.">
-        <div className="split split--top split--media-first">
-          <div className="split__media">
-            <Photo
-              name="vr-students"
-              alt="Two pupils putting on VR headsets at their desks"
-              width={960}
-              height={540}
-            />
-          </div>
+        <Split top>
+          <Photo
+            name="vr-students"
+            alt="Two pupils putting on VR headsets at their desks"
+            width={960}
+            height={540}
+          />
           <Definitions items={classroom} />
-        </div>
+        </Split>
       </Section>
 
       <Section
         id="evidence"
-        surface
         eyebrow="Research evidence"
         title="What the studies say."
         intro="Research on VR in education is growing fast. Three recent peer-reviewed studies:"
       >
-        <ul className="evidence">
-          {evidence.map((item) => (
-            <li className="evidence__item" key={item.doi} data-reveal>
-              <p className="evidence__finding">{item.finding}</p>
-              <p className="evidence__source">
-                {item.source}{' '}
-                <a href={`https://doi.org/${item.doi}`} rel="noopener">
-                  doi.org/{item.doi}
-                </a>
+        <ul className="grid gap-4 lg:grid-cols-3">
+          {evidence.map((item, index) => (
+            <Reveal
+              as="li"
+              key={item.doi}
+              delay={stagger(index)}
+              className={`${CARD} flex flex-col p-6`}
+            >
+              <p className="flex-1 text-lg leading-snug text-ink">{item.finding}</p>
+              <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted">
+                {item.source} <a href={`https://doi.org/${item.doi}`}>doi.org/{item.doi}</a>
               </p>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </Section>
@@ -219,7 +247,6 @@ export function VrInSchools() {
       </Section>
 
       <Section
-        surface
         eyebrow="Pricing"
         title="Every school gets its own quote."
         intro="Every school has different needs, so we build a package around yours. Three things shape the price:"

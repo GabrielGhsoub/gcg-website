@@ -1,6 +1,8 @@
 /** Facts about GCG and the site, kept in one place. */
 
 export const BASE = import.meta.env.BASE_URL
+/** The base without its closing slash, as react-router wants it. */
+export const BASENAME = BASE.replace(/\/$/, '')
 export const ORIGIN = 'https://gabrielghsoub.github.io'
 
 /** Address of a page or public file inside the site, e.g. url('tutoring/'). */

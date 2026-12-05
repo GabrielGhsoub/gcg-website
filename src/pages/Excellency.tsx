@@ -1,4 +1,6 @@
-import { ButtonLink, Cta, Features, Photo } from '../components/Blocks'
+import { Check, Compass, NotebookPen, Rocket } from 'lucide-react'
+import { ButtonLink, CARD, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
 import { mailto } from '../site'
@@ -37,14 +39,17 @@ const subjects = [
 const outcomes = [
   {
     title: 'A head start',
+    icon: Rocket,
     text: 'First-year university topics, met early and without the pressure of a first term.',
   },
   {
     title: 'A feel for the degree',
+    icon: Compass,
     text: 'A real sense of engineering, medicine and the sciences before choosing what to study.',
   },
   {
     title: 'University-style practice',
+    icon: NotebookPen,
     text: 'Problem sets of the kind universities set, worked through with guidance.',
   },
 ]
@@ -72,6 +77,7 @@ export function Excellency() {
       <Hero
         eyebrow="Excellency Program"
         title="Two weeks of university-level science for your strongest students."
+        accent="university-level"
         lead="An intensive programme in physics, mathematics, chemistry and biology for final-year students at the top of their class."
       >
         <ButtonLink href={enquiry} arrow>
@@ -83,10 +89,11 @@ export function Excellency() {
       </Hero>
 
       <Section>
-        <div className="split">
-          <div className="split__text" data-reveal>
-            <p className="eyebrow">Who it is for</p>
-            <h2>Students who are ready for more than the syllabus.</h2>
+        <Split>
+          <SplitText
+            eyebrow="Who it is for"
+            title="Students who are ready for more than the syllabus."
+          >
             <p>
               The Excellency Program is for final-year high school students at the top of their
               class: strong in mathematics and at least one science, and thinking about engineering,
@@ -96,36 +103,38 @@ export function Excellency() {
               Schools offer it to the students they want to stretch, and to show what the first year
               of university really asks of them.
             </p>
-          </div>
-          <div className="split__media">
-            <Photo
-              name="vr-engineering"
-              alt="Three students working together on a robotics project, one using a VR headset"
-              width={960}
-              height={524}
-              eager
-            />
-          </div>
-        </div>
+          </SplitText>
+          <Photo
+            name="vr-engineering"
+            alt="Three students working together on a robotics project, one using a VR headset"
+            width={960}
+            height={524}
+            eager
+          />
+        </Split>
       </Section>
 
       <Section
         id="subjects"
-        surface
         eyebrow="Subjects"
         title="Four sciences, at university pace."
         intro="The topics are matched to each school’s curriculum. These are the kind of subjects we cover:"
       >
-        <ul className="features features--4">
-          {subjects.map((subject) => (
-            <li className="feature" key={subject.name} data-reveal>
-              <h3 className="feature__title">{subject.name}</h3>
-              <ul className="ticks feature__text">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {subjects.map((subject, index) => (
+            <Reveal as="li" key={subject.name} delay={stagger(index)} className={`${CARD} p-5`}>
+              <h3 className="font-display text-lg leading-snug font-bold text-ink">
+                {subject.name}
+              </h3>
+              <ul className="mt-3 space-y-2">
                 {subject.topics.map((topic) => (
-                  <li key={topic}>{topic}</li>
+                  <li key={topic} className="flex gap-2.5 text-[0.9375rem] leading-snug text-muted">
+                    <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
+                    {topic}
+                  </li>
                 ))}
               </ul>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </Section>
@@ -134,7 +143,7 @@ export function Excellency() {
         <Features items={outcomes} />
       </Section>
 
-      <Section surface eyebrow="For schools" title="How a school books the programme.">
+      <Section eyebrow="For schools" title="How a school books the programme.">
         <Features items={booking} numbered />
       </Section>
 

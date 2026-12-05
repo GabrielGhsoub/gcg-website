@@ -6,14 +6,13 @@ export function Privacy() {
   return (
     <>
       <Hero
-        variant="compact"
         eyebrow="Legal"
         title="Privacy policy"
         lead="How GCG collects, uses, protects and keeps the information you share with us."
       />
       <Section>
-        <div className="prose">
-          <p className="prose__meta">Last updated: 5 December 2026</p>
+        <div className="prose max-w-3xl leading-relaxed">
+          <p className="text-sm text-muted">Last updated: 5 December 2026</p>
 
           <h2>Scope</h2>
           <p>

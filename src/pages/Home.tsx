@@ -1,51 +1,75 @@
-import { ButtonLink, Cta, Features, Photo } from '../components/Blocks'
+import {
+  ArrowRight,
+  Award,
+  DoorOpen,
+  FlaskConical,
+  Glasses,
+  GraduationCap,
+  HeartHandshake,
+  Lightbulb,
+  MessagesSquare,
+  Search,
+} from 'lucide-react'
+import { ButtonLink, CARD, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
 import { Hero } from '../components/Hero'
-import { ArrowIcon } from '../components/Icons'
+import { Reveal, stagger } from '../components/Reveal'
 import { Section } from '../components/Section'
-import { CONTACT_PATH, url } from '../site'
+import { SmartLink } from '../components/SmartLink'
+import { CONTACT_PATH, mailto, url } from '../site'
 
 const services = [
   {
     title: 'Science tutoring',
     text: 'Physics, mathematics, chemistry and biology, from school to university level, online or in person.',
     path: 'tutoring/',
+    icon: GraduationCap,
   },
   {
     title: 'VR in schools',
     text: 'Virtual reality in science lessons: headsets set up, teachers trained, lesson plans matched to your curriculum.',
     path: 'vr-in-schools/',
+    icon: Glasses,
   },
   {
     title: 'Excellency Program',
     text: 'Two intensive weeks of university-level science for the strongest final-year students.',
     path: 'excellency-program/',
+    icon: Award,
   },
   {
     title: 'Research and development',
     text: 'Applied research that carries an idea through to a tested solution, starting with renewable energy.',
     path: 'research/',
+    icon: FlaskConical,
   },
 ]
+
+const subjects = ['Physics', 'Mathematics', 'Chemistry', 'Biology']
 
 const values = [
   {
     title: 'Accessibility',
+    icon: DoorOpen,
     text: 'Science without barriers. Knowledge should be understandable and open to all.',
   },
   {
     title: 'Curiosity',
+    icon: Search,
     text: 'We encourage questions, exploration and critical thinking.',
   },
   {
     title: 'Engagement',
+    icon: MessagesSquare,
     text: 'Science is a dialogue, not a monologue.',
   },
   {
     title: 'Innovation',
+    icon: Lightbulb,
     text: 'Ideas matter, and the paths that turn them into action matter just as much.',
   },
   {
     title: 'Humanization',
+    icon: HeartHandshake,
     text: 'Science is done by people, for people.',
   },
 ]
@@ -54,10 +78,23 @@ export function Home() {
   return (
     <>
       <Hero
-        variant="home"
+        home
         eyebrow="Building the future of science"
         title="Where science becomes human."
+        accent="human"
         lead="GCG is a science education and research firm from Beirut. We tutor students, bring virtual reality into classrooms, stretch the strongest final-year students, and turn research into working solutions."
+        aside={
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Subjects">
+            {subjects.map((subject) => (
+              <li
+                key={subject}
+                className="rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted"
+              >
+                {subject}
+              </li>
+            ))}
+          </ul>
+        }
       >
         <ButtonLink href="#services" arrow>
           See what we do
@@ -72,29 +109,35 @@ export function Home() {
         eyebrow="What we do"
         title="Four ways we work with students, schools and partners."
       >
-        <ol className="rows">
+        <ul className="grid gap-4 md:grid-cols-2">
           {services.map((service, index) => (
-            <li key={service.path} data-reveal>
-              <a className="row" href={url(service.path)}>
-                <span className="row__number" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
+            <Reveal as="li" key={service.path} delay={stagger(index)}>
+              <SmartLink
+                href={url(service.path)}
+                className={`${CARD} group flex h-full flex-col p-6 no-underline md:p-7`}
+              >
+                <service.icon size={26} aria-hidden="true" className="text-accent" />
+                <h3 className="mt-4 font-display text-xl leading-snug font-bold text-ink md:text-2xl">
+                  {service.title}
+                </h3>
+                <p className="mt-2 flex-1 leading-relaxed text-muted">{service.text}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors duration-200 group-hover:text-accent">
+                  Learn more
+                  <ArrowRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
                 </span>
-                <h3 className="row__title">{service.title}</h3>
-                <p className="row__text">{service.text}</p>
-                <span className="row__arrow">
-                  <ArrowIcon />
-                </span>
-              </a>
-            </li>
+              </SmartLink>
+            </Reveal>
           ))}
-        </ol>
+        </ul>
       </Section>
 
-      <Section surface>
-        <div className="split">
-          <div className="split__text" data-reveal>
-            <p className="eyebrow">Who we are</p>
-            <h2>A science culture movement, born in Lebanon.</h2>
+      <Section>
+        <Split>
+          <SplitText eyebrow="Who we are" title="A science culture movement, born in Lebanon.">
             <p>
               GCG is a community where science becomes accessible, engaging and part of everyday
               life. We exist to rebuild trust, curiosity and confidence in science, and to show that
@@ -105,16 +148,14 @@ export function Home() {
               We are based in Beirut and work internationally, with operations in France, the United
               Kingdom, the United States, the United Arab Emirates and Canada.
             </p>
-          </div>
-          <div className="split__media">
-            <Photo
-              name="teacher-workshop"
-              alt="A teacher explaining to a group of adults seated in a bright room"
-              width={960}
-              height={640}
-            />
-          </div>
-        </div>
+          </SplitText>
+          <Photo
+            name="teacher-workshop"
+            alt="A teacher explaining to a group of adults seated in a bright room"
+            width={960}
+            height={640}
+          />
+        </Split>
       </Section>
 
       <Section
@@ -130,6 +171,9 @@ export function Home() {
       >
         <ButtonLink href={url(CONTACT_PATH)} arrow>
           Contact GCG
+        </ButtonLink>
+        <ButtonLink href={mailto()} outline>
+          Write an email
         </ButtonLink>
       </Cta>
     </>
