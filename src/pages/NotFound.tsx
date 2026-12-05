@@ -1,0 +1,20 @@
+import { ButtonLink } from '../components/Blocks'
+import { Hero } from '../components/Hero'
+import { CONTACT_PATH, url } from '../site'
+
+export function NotFound() {
+  return (
+    <Hero
+      eyebrow="Page not found"
+      title="This page is not here."
+      lead="The address may have changed, or the page may never have existed. The home page is the quickest way back."
+    >
+      <ButtonLink href={url()} arrow>
+        Go to the home page
+      </ButtonLink>
+      <ButtonLink href={url(CONTACT_PATH)} outline>
+        Contact us
+      </ButtonLink>
+    </Hero>
+  )
+}
