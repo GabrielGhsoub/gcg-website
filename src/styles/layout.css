@@ -390,6 +390,10 @@
   line-height: 1.55;
 }
 
+.section__intro--flush {
+  margin-top: 0;
+}
+
 .section__after {
   margin-top: clamp(3rem, 2rem + 4vw, 5rem);
 }

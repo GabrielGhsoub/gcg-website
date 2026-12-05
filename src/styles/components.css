@@ -402,6 +402,10 @@
   background: var(--gradient-brand), var(--navy);
 }
 
+.cta .orbits__dot {
+  display: none;
+}
+
 [data-theme='dark'] .cta {
   border-block: 1px solid var(--border);
 }

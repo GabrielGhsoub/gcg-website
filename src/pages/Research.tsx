@@ -79,9 +79,13 @@ export function Research() {
         </div>
       </Section>
 
-      <Section eyebrow="Working together" title="We believe in collaboration.">
-        <div className="prose" data-reveal>
-          <p>
+      <Section>
+        <div className="split split--top">
+          <div className="split__text" data-reveal>
+            <p className="eyebrow">Working together</p>
+            <h2>We believe in collaboration.</h2>
+          </div>
+          <p className="section__intro section__intro--flush" data-reveal>
             Good research brings the right minds together. We work with research institutions,
             universities and industry partners, and we welcome new ones: a company with a technical
             problem, a lab with a result that deserves an application, or a team that needs

@@ -35,9 +35,18 @@ const subjects = [
 ]
 
 const outcomes = [
-  'A head start on first-year university topics',
-  'A real feel for engineering, medicine and the sciences before choosing a degree',
-  'Practice with university-style problem sets',
+  {
+    title: 'A head start',
+    text: 'First-year university topics, met early and without the pressure of a first term.',
+  },
+  {
+    title: 'A feel for the degree',
+    text: 'A real sense of engineering, medicine and the sciences before choosing what to study.',
+  },
+  {
+    title: 'University-style practice',
+    text: 'Problem sets of the kind universities set, worked through with guidance.',
+  },
 ]
 
 const booking = [
@@ -122,11 +131,7 @@ export function Excellency() {
       </Section>
 
       <Section eyebrow="What students take away" title="A clearer view of what comes next.">
-        <ul className="ticks" data-reveal>
-          {outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
+        <Features items={outcomes} />
       </Section>
 
       <Section surface eyebrow="For schools" title="How a school books the programme.">
