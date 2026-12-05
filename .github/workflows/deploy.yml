@@ -21,8 +21,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      entry: ${{ steps.entry.outputs.entry }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,8 +31,8 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npm run build
-      - id: entry
-        run: echo "entry=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Check that the pages carry this commit's build stamp
+        run: grep -q "content=\"${GITHUB_SHA}\"" dist/index.html
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()
@@ -71,17 +69,15 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Wait until the live site serves this build
-        env:
-          ENTRY: ${{ needs.build.outputs.entry }}
         run: |
           for attempt in $(seq 1 30); do
-            if curl -fsSL "${SITE_URL}?build=${GITHUB_SHA}" | grep -q "$ENTRY"; then
-              echo "Live site serves $ENTRY"
+            if curl -fsSL "${SITE_URL}?build=${GITHUB_SHA}" | grep -q "content=\"${GITHUB_SHA}\""; then
+              echo "Live site serves build ${GITHUB_SHA}"
               exit 0
             fi
             sleep 10
           done
-          echo "Live site never served $ENTRY"
+          echo "Live site never served build ${GITHUB_SHA}"
           exit 1
       - run: npx playwright install --with-deps chromium
       - name: Smoke test the live site
