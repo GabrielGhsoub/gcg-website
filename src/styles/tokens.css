@@ -1,0 +1,114 @@
+/*
+ * Design tokens. Colours come from the GCG brand guidelines:
+ * deep blue #07075B, white, charcoal #4A4A4A, gold #BA9D6C, neutral #F2F4F7.
+ * Every text and background pair below meets WCAG AA.
+ */
+
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('/fonts/nunito-sans.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/roboto.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Brand */
+  --navy: #07075b;
+  --navy-deep: #04043a;
+  --navy-lift: #1d1b6e;
+  --gold-brand: #ba9d6c;
+  --gold-soft: #d2b98c;
+
+  /* The GCG gradient: the deep blue of the guidelines, from near-black navy to indigo. */
+  --gradient-brand:
+    radial-gradient(90% 120% at 100% 0%, rgb(42 42 140 / 0.55) 0%, transparent 60%),
+    linear-gradient(165deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-lift) 100%);
+
+  /* Text on the gradient and on the navy header and footer (same in both themes) */
+  --on-dark: #ffffff;
+  --on-dark-soft: #c9cce6;
+  --on-dark-line: rgb(255 255 255 / 0.14);
+
+  /* Light theme */
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --heading: #07075b;
+  --text: #33364a;
+  --muted: #5a5e73;
+  --gold: #ba9d6c;
+  --gold-text: #7a6233;
+  --border: #dde1ea;
+  --border-strong: #7c8299;
+  --primary: #07075b;
+  --primary-hover: #1d1b6e;
+  --on-primary: #ffffff;
+  --focus: #07075b;
+
+  /* Type */
+  --font-heading: 'Nunito Sans', 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+  --font-body: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-display: clamp(2.5rem, 1.5rem + 4.6vw, 4.75rem);
+  --text-h1: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-h3: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-small: 0.875rem;
+  --text-eyebrow: 0.8125rem;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --section: clamp(4rem, 2.5rem + 7vw, 8rem);
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 2.5rem);
+  --container: 75rem;
+  --measure: 65ch;
+
+  /* Shape and motion */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 160ms;
+  --slow: 500ms;
+
+  --header-height: 4.25rem;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #05052b;
+  --surface: #0b0b45;
+  --raised: #14145a;
+  --heading: #ffffff;
+  --text: #eceef6;
+  --muted: #a9aed0;
+  --gold: #d2b98c;
+  --gold-text: #d2b98c;
+  --border: #1e1e63;
+  --border-strong: #6e74a6;
+  --primary: #f2f4f7;
+  --primary-hover: #ffffff;
+  --on-primary: #07075b;
+  --focus: #d2b98c;
+  color-scheme: dark;
+}

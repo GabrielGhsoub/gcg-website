@@ -1,53 +1,159 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const pages = [
-  { path: '', title: 'GCG | Ghoussoub Consulting Group' },
-  { path: 'invest', title: 'Invest | Ghoussoub Consulting Group' },
-  { path: 'careers', title: 'Careers | Ghoussoub Consulting Group' },
-  { path: 'services/tutoring', title: 'Science Tutoring Services | Ghoussoub Consulting Group' },
-  { path: 'services/research', title: 'Research & Development | Ghoussoub Consulting Group' },
-  { path: 'privacy', title: 'Privacy Policy | GCG | Ghoussoub Consulting Group' },
+  { path: '', title: 'GCG | Ghoussoub Consulting Group, science education and research' },
+  { path: 'tutoring/', title: 'Science tutoring: physics, maths, chemistry, biology | GCG' },
+  { path: 'vr-in-schools/', title: 'VR in schools: virtual reality for science lessons | GCG' },
+  {
+    path: 'excellency-program/',
+    title: 'Excellency Program: two weeks of university-level science | GCG',
+  },
+  { path: 'research/', title: 'Research and development | GCG' },
+  { path: 'contact/', title: 'Contact GCG | Ghoussoub Consulting Group' },
+  { path: 'privacy/', title: 'Privacy policy | GCG' },
+  { path: 'terms/', title: 'Terms of use | GCG' },
 ]
 
+/** Collects script errors, console errors and failed requests while a page is used. */
 function collectErrors(page: Page): string[] {
   const errors: string[] = []
 
   page.on('pageerror', (error) => errors.push(`page error: ${error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console error: ${message.text()}`)
+  })
+  page.on('requestfailed', (request) => errors.push(`failed: ${request.url()}`))
   page.on('response', (response) => {
-    // GitHub Pages answers deep links with 404.html before the SPA redirect, so only assets count.
-    if (response.status() >= 400 && response.request().resourceType() !== 'document') {
-      errors.push(`${response.status()} ${response.url()}`)
-    }
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
   })
 
   return errors
+}
+
+/** Scrolls through the whole page so lazy images load and every section is revealed. */
+async function scrollThrough(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+      window.scrollTo(0, y)
+      await new Promise((resolve) => setTimeout(resolve, 40))
+    }
+  })
+  await page.waitForLoadState('networkidle')
 }
 
 for (const { path, title } of pages) {
   test(`/${path} renders without errors`, async ({ page }) => {
     const errors = collectErrors(page)
 
-    await page.goto(path)
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
 
     await expect(page).toHaveTitle(title)
-    await expect(page.locator('h1').first()).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
-    await expect(page.locator('footer')).toBeAttached()
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.getByRole('banner')).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toBeAttached()
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `https://gabrielghsoub.github.io/gcg-website/${path}`,
+    )
+
+    await scrollThrough(page)
+
+    const brokenImages = await page.evaluate(() =>
+      Array.from(document.images)
+        .filter((image) => !image.complete || image.naturalWidth === 0)
+        .map((image) => image.src),
+    )
+    expect(brokenImages).toEqual([])
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow, 'page must not scroll sideways').toBeLessThanOrEqual(0)
+
     expect(errors).toEqual([])
   })
 }
 
-test('unknown routes show the not found page', async ({ page }) => {
-  await page.goto('this-page-does-not-exist')
+test('desktop navigation reaches every service page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop only')
 
-  await expect(page).toHaveTitle('Page Not Found | GCG | Ghoussoub Consulting Group')
+  await page.goto('')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+
+  for (const name of ['Tutoring', 'VR in schools', 'Excellency Program', 'Research']) {
+    await nav.getByRole('link', { name }).click()
+    await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('h1')).toBeVisible()
+  }
 })
 
-test('mobile menu opens', async ({ page, isMobile }) => {
+test('mobile menu opens, closes and navigates', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only')
 
   await page.goto('')
-  await page.getByRole('button', { name: 'Open menu' }).click()
+  const open = page.getByRole('button', { name: 'Open menu' })
+  const menu = page.getByRole('dialog', { name: 'Menu' })
 
-  await expect(page.getByRole('dialog', { name: 'Mobile navigation' })).toBeVisible()
+  await open.click()
+  await expect(menu).toBeVisible()
+  await expect(open).toHaveAttribute('aria-expanded', 'true')
+
+  await menu.getByRole('button', { name: 'Close menu' }).click()
+  await expect(menu).toBeHidden()
+  await expect(open).toHaveAttribute('aria-expanded', 'false')
+
+  await open.click()
+  await menu.getByRole('link', { name: 'VR in schools' }).click()
+  await expect(page).toHaveURL(/\/vr-in-schools\/$/)
+  await expect(page.locator('h1')).toBeVisible()
+})
+
+test('theme toggle switches and remembers the theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('')
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-theme', 'light')
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+
+  await page.goto('contact/')
+  await expect(html).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+})
+
+test('dark system setting gives the dark theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('')
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('unknown addresses show the not found page', async ({ page }) => {
+  const response = await page.goto('this-page-does-not-exist/')
+
+  expect(response?.status()).toBe(404)
+  await expect(page).toHaveTitle('Page not found | GCG')
+  await expect(page.getByRole('link', { name: 'Go to the home page' })).toBeVisible()
+})
+
+test('addresses of the previous site lead to the new pages', async ({ page }) => {
+  await page.goto('services/tutoring')
+  await expect(page).toHaveURL(/\/gcg-website\/tutoring\/$/)
+
+  await page.goto('careers')
+  await expect(page).toHaveURL(/\/gcg-website\/contact\/$/)
+})
+
+test('search engine files are served', async ({ request }) => {
+  const sitemap = await request.get('sitemap.xml')
+  expect(sitemap.ok()).toBe(true)
+  expect(await sitemap.text()).toContain('https://gabrielghsoub.github.io/gcg-website/tutoring/')
+
+  const robots = await request.get('robots.txt')
+  expect(robots.ok()).toBe(true)
+  expect(await robots.text()).toContain('sitemap.xml')
 })
