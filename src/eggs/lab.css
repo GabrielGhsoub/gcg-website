@@ -1,0 +1,684 @@
+/*
+ * The hidden science surprises: the lab notebook (its note and its panel) and what each
+ * surprise puts on the page. This file arrives with the script of the surprises, after the
+ * page is alive, so none of it weighs on the first paint.
+ *
+ * Layers: the note sits under the top bar and the phone menu (z-index 30); the surprises
+ * play over the page but under the phone menu (45); the panel is a modal dialog.
+ */
+
+/* Read by screen readers only. */
+.lab-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lab-eyebrow {
+  font-family: var(--lab-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* A discovery's tile: its number and symbol, the way a periodic table shows an element. */
+.lab-tile {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-gold);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  padding-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.lab-tile-number {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.3125rem;
+  font-family: var(--lab-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.lab-tile[data-unknown] {
+  border-style: dashed;
+  border-color: var(--color-line-strong);
+  background: none;
+  color: var(--color-muted);
+}
+
+/* A text button, as quiet as a link. */
+.lab-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.lab-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The round close button of the note and of the panel. */
+.lab-x {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.lab-x:hover {
+  background: var(--color-sunken);
+  color: var(--color-ink);
+}
+
+/* ---------- The note of a discovery ---------- */
+
+.lab-toasts {
+  position: fixed;
+  z-index: 30;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* When the visitor is busy at the bottom of a narrow screen, the note goes to the top. */
+.lab-toasts[data-place='top'] {
+  top: 4.5rem;
+  bottom: auto;
+}
+
+@media (min-width: 64rem) {
+  .lab-toasts {
+    justify-content: flex-end;
+    padding: 1.5rem;
+  }
+}
+
+.lab-toast {
+  position: relative;
+  display: flex;
+  width: min(26rem, 100%);
+  align-items: flex-start;
+  gap: 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  padding: 0.875rem 2.75rem 0.25rem 0.875rem;
+  box-shadow:
+    0 18px 40px -18px rgb(4 4 58 / 0.45),
+    0 2px 6px rgb(4 4 58 / 0.08);
+  color: var(--color-body);
+  pointer-events: auto;
+  animation: lab-rise 0.5s var(--ease-reveal) both;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.lab-toast[data-leaving] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.lab-toast-title {
+  margin-top: 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.lab-toast-note {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lab-toast .lab-x {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+@keyframes lab-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------- The notebook panel ---------- */
+
+.lab-panel {
+  width: min(32rem, 100vw - 2rem);
+  max-width: none;
+  max-height: min(46rem, 100dvh - 2rem);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  padding: 0;
+  box-shadow: 0 30px 80px -30px rgb(4 4 58 / 0.6);
+  color: var(--color-body);
+}
+
+.lab-panel[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lab-rise 0.45s var(--ease-reveal) both;
+}
+
+.lab-panel::backdrop {
+  background: rgb(4 4 58 / 0.55);
+  animation: lab-fade 0.3s ease both;
+}
+
+@keyframes lab-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On a phone it is a sheet that rises from the bottom edge. */
+@media (max-width: 39.99rem) {
+  .lab-panel {
+    width: 100vw;
+    max-height: calc(100dvh - 3.5rem);
+    margin-bottom: 0;
+    border-width: 1px 0 0;
+    border-radius: 1rem 1rem 0 0;
+  }
+}
+
+.lab-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0.75rem 0.875rem 1.5rem;
+}
+
+.lab-panel-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.lab-panel-head .lab-eyebrow {
+  margin-top: 0.25rem;
+}
+
+.lab-panel-head .lab-x {
+  margin-top: -0.375rem;
+}
+
+/* Eight ticks, one per discovery, filled in gold as they are found. */
+.lab-progress {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 0.25rem;
+  margin-inline: 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.875rem;
+}
+
+.lab-progress span {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+
+.lab-progress span[data-found] {
+  background: var(--color-gold);
+}
+
+.lab-panel-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.lab-entry {
+  display: flex;
+  gap: 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-block: 0.875rem;
+}
+
+.lab-entry-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.lab-entry-note {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lab-entry:not([data-found]) .lab-entry-title {
+  font-family: var(--lab-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.lab-entry:not([data-found]) .lab-entry-note {
+  font-style: italic;
+}
+
+/* "Try a word": the way in for the typed surprises where there is no keyboard. */
+.lab-bench {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 1rem 0.75rem;
+}
+
+.lab-word {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.5rem;
+  background: var(--color-page);
+  padding-inline: 0.75rem;
+  /* 16px keeps phones from zooming in on the field. */
+  font-family: var(--lab-mono);
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+.lab-bench-help,
+.lab-bench-status,
+.lab-panel-foot {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.lab-bench-status:empty {
+  display: none;
+}
+
+.lab-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+
+/* ---------- What the surprises draw over the page ---------- */
+
+.lab-overlay {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.lab-overlay[data-leaving] {
+  opacity: 0;
+}
+
+/* Newton's apple. Its place and turn are set by the script, frame by frame. */
+.lab-apple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  color: var(--color-ink);
+  transition: opacity 0.7s ease;
+  animation: lab-fade 0.3s ease both;
+  will-change: transform;
+}
+
+.lab-apple[data-leaving] {
+  opacity: 0;
+}
+
+.lab-apple-body {
+  fill: var(--color-surface);
+  stroke: currentColor;
+}
+
+.lab-apple-stem {
+  stroke: currentColor;
+}
+
+.lab-apple-leaf {
+  fill: var(--color-surface);
+  stroke: var(--color-gold);
+}
+
+/* The marks of the fall, one per quarter second: a hairline and its reading. */
+.lab-mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--color-surface);
+  padding: 0.1875rem 0.375rem 0.1875rem 0;
+  font-family: var(--lab-mono);
+  font-size: 0.625rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-body);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.2s ease;
+}
+
+.lab-mark::before {
+  width: 0.875rem;
+  height: 1px;
+  background: var(--color-gold);
+  content: '';
+}
+
+.lab-mark[data-side='left'] {
+  flex-direction: row-reverse;
+  padding-right: 0;
+  padding-left: 0.375rem;
+}
+
+.lab-mark[data-shown] {
+  opacity: 1;
+}
+
+.lab-caption {
+  position: absolute;
+  top: 4.75rem;
+  left: 50%;
+  display: grid;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  gap: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
+  font-family: var(--lab-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--color-body);
+  transform: translateX(-50%);
+  animation: lab-fade 0.4s ease both;
+}
+
+/* The top of a narrow screen already holds the badge of the superposition mode. */
+html[data-quantum] .lab-caption,
+html[data-quantum] .lab-toasts[data-place='top'] {
+  top: 9.5rem;
+}
+
+@media (min-width: 64rem) {
+  .lab-caption {
+    top: auto;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    transform: none;
+  }
+
+  html[data-quantum] .lab-caption {
+    top: auto;
+  }
+}
+
+/* The local value of g, added once the apple has landed. */
+.lab-caption-more {
+  display: none;
+  color: var(--color-muted);
+}
+
+.lab-caption[data-landed] .lab-caption-more {
+  display: block;
+  animation: lab-fade 0.5s ease both;
+}
+
+/* Periodic spelling: tiles above the double-clicked word. */
+.lab-elements {
+  position: fixed;
+  z-index: 45;
+  top: 0;
+  left: 0;
+  display: grid;
+  max-width: calc(100vw - 1rem);
+  justify-items: center;
+  gap: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.lab-elements[data-shown] {
+  opacity: 1;
+}
+
+.lab-elements-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1875rem;
+}
+
+.lab-element {
+  position: relative;
+  display: flex;
+  width: 4.25rem;
+  height: 4.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border: 1px solid var(--color-gold);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  padding-bottom: 0.3125rem;
+  box-shadow: 0 10px 22px -12px rgb(4 4 58 / 0.5);
+  color: var(--color-ink);
+}
+
+.lab-elements[data-shown] .lab-element {
+  animation: lab-rise 0.4s var(--ease-reveal) both;
+  animation-delay: calc(var(--lab-order) * 45ms);
+}
+
+.lab-element-number {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.3125rem;
+  font-family: var(--lab-mono);
+  font-size: 0.5625rem;
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+.lab-element-symbol {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.lab-element-name {
+  max-width: 100%;
+  overflow: hidden;
+  padding-inline: 0.125rem;
+  font-size: 0.5625rem;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-body);
+}
+
+.lab-elements[data-compact] .lab-element {
+  width: 2.5rem;
+  height: 2.75rem;
+}
+
+.lab-elements[data-compact] .lab-element-symbol {
+  font-size: 1.0625rem;
+}
+
+.lab-elements-names {
+  border: 1px solid var(--color-line);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--color-body);
+}
+
+/* ---------- Superposition mode ---------- */
+
+/* How far apart the two ghosts are: breathes between a quarter and the whole. */
+@property --lab-spread {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.6;
+}
+
+html[data-quantum] {
+  animation: lab-superposed 5s ease-in-out infinite alternate;
+}
+
+html[data-quantum][data-motion='paused'] {
+  animation-play-state: paused;
+}
+
+@keyframes lab-superposed {
+  from {
+    --lab-spread: 0.25;
+  }
+
+  to {
+    --lab-spread: 1;
+  }
+}
+
+/* Headings: one ghost in the colour of the text, one in gold, either side of the real one. */
+html[data-quantum] main :is(h1, h2, h3) {
+  text-shadow:
+    calc(var(--lab-spread) * 0.16em) calc(var(--lab-spread) * -0.04em) 0
+      color-mix(in srgb, currentColor 26%, transparent),
+    calc(var(--lab-spread) * -0.16em) calc(var(--lab-spread) * 0.04em) 0
+      color-mix(in srgb, var(--color-gold) 60%, transparent);
+}
+
+/* Cards: the same two ghosts, as outlines that peek out behind the card. */
+html[data-quantum] main :is([class~='rounded-xl'], [class~='rounded-2xl']) {
+  box-shadow:
+    calc(var(--lab-spread) * 11px) calc(var(--lab-spread) * -4px) 0 -1px
+      color-mix(in srgb, var(--color-line-strong) 55%, transparent),
+    calc(var(--lab-spread) * -11px) calc(var(--lab-spread) * 4px) 0 -1px
+      color-mix(in srgb, var(--color-gold) 38%, transparent);
+}
+
+/* Observed: under the pointer or the keyboard now, or looked at earlier (the script marks
+   those). The element collapses to one sharp state, and takes its headings with it. */
+html[data-quantum] main :is(h1, h2, h3):is(:hover, :focus-within, [data-observed]),
+html[data-quantum]
+  main
+  :is([class~='rounded-xl'], [class~='rounded-2xl']):is(:hover, :focus-within, [data-observed])
+  :is(h1, h2, h3) {
+  text-shadow: none;
+}
+
+html[data-quantum]
+  main
+  :is([class~='rounded-xl'], [class~='rounded-2xl']):is(:hover, :focus-within, [data-observed]) {
+  box-shadow: none;
+}
+
+.lab-badge {
+  position: fixed;
+  z-index: 30;
+  top: 4.75rem;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  align-items: baseline;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.375rem 0.875rem;
+  box-shadow: 0 10px 24px -14px rgb(4 4 58 / 0.45);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-body);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: lab-fade 0.4s ease both;
+}
+
+.lab-badge-symbol {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+/*
+ * "Pause motion" in the footer holds every animation at its current frame. An entrance held
+ * at its first frame would leave the note or the panel invisible: they appear at once.
+ */
+[data-motion='paused'] :is(.lab-toast, .lab-panel, .lab-caption, .lab-caption-more, .lab-badge),
+[data-motion='paused'] .lab-elements .lab-element,
+[data-motion='paused'] .lab-panel::backdrop {
+  animation: none !important;
+}

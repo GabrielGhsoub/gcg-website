@@ -1,1 +1,122 @@
-/* eggs */
+/*
+ * The row of physical constants in the footer (src/components/FooterConstants.tsx): small and
+ * muted, like notes in the margin of a lab notebook. Its tooltips need no script. The styles
+ * of the hidden surprises themselves arrive later, with their script (src/eggs/lab.css).
+ */
+:root {
+  --lab-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.lab-margin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-block: 0.25rem;
+  font-family: var(--lab-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* The tooltip is placed against the whole row, so it can never leave the screen sideways. */
+.lab-constants {
+  position: relative;
+  display: flex;
+  /* The first symbol lines up with the text above it; its touch area reaches further left. */
+  margin-left: -1rem;
+}
+
+.lab-constant {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: inherit;
+  cursor: help;
+  transition: color 0.2s ease;
+}
+
+.lab-constant sub {
+  font-size: 0.7em;
+  font-style: normal;
+}
+
+.lab-constant:is(:hover, :focus-visible, [data-open]) {
+  color: var(--color-ink);
+}
+
+.lab-tip {
+  position: absolute;
+  bottom: calc(100% + 0.125rem);
+  left: 1rem;
+  display: none;
+  width: max-content;
+  max-width: min(100vw - 3rem, 24rem);
+  flex-direction: column;
+  gap: 0.125rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 10px 24px -14px rgb(4 4 58 / 0.4);
+  font-size: 0.75rem;
+  font-style: normal;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--color-body);
+  cursor: default;
+}
+
+.lab-constant:is(:hover, :focus-visible, [data-open]):not([data-hushed]) .lab-tip {
+  display: flex;
+}
+
+.lab-tip-name {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* How far light has travelled since the page opened: filled in after a click on c. */
+.lab-tip-light {
+  margin-top: 0.25rem;
+  border-top: 1px dashed var(--color-line-strong);
+  padding-top: 0.375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.lab-tip-light:empty {
+  display: none;
+}
+
+/* The button that opens the lab notebook of the site's hidden surprises. */
+.lab-open {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.lab-open:hover {
+  color: var(--color-ink);
+}
+
+.lab-open svg {
+  color: var(--color-gold);
+}
+
+.lab-open-count:not(:empty)::before {
+  content: '· ';
+}
