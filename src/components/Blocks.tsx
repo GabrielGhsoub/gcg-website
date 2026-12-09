@@ -59,6 +59,9 @@ export function ButtonLink({ href, children, outline, arrow }: ButtonLinkProps) 
     : outline
       ? 'gcg-btn-outline'
       : 'gcg-btn-solid'
+  // In the closing card the label stays on one line, with a little less padding on small
+  // phones so the longest one still fits.
+  const fit = onGradient && 'whitespace-nowrap max-[399px]:px-5'
 
   return (
     <SmartLink
@@ -66,6 +69,7 @@ export function ButtonLink({ href, children, outline, arrow }: ButtonLinkProps) 
       className={cn(
         'gcg-btn relative isolate inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full border px-6 font-display text-base font-bold no-underline',
         look,
+        fit,
       )}
     >
       {children}
@@ -101,11 +105,13 @@ export interface Feature {
   icon?: LucideIcon
 }
 
+/* Column counts that never leave one card alone on the last row. Three cards stay one column
+   until all three fit side by side; five have their own grid (blocks.css). */
 const COLUMNS: Record<number, string> = {
   2: 'sm:grid-cols-2',
-  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  3: 'md:grid-cols-3',
   4: 'sm:grid-cols-2 lg:grid-cols-4',
-  5: 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
+  5: 'gcg-grid-5',
   6: 'sm:grid-cols-2 lg:grid-cols-3',
 }
 
@@ -199,14 +205,16 @@ export function Features({ items, numbered }: { items: Feature[]; numbered?: boo
  */
 export function Definitions({ items }: { items: Feature[] }) {
   return (
-    <ul className="gcg-defs">
+    // Term and description sit side by side only when the list itself is wide enough, so
+    // the terms are not squeezed when the list shares a row with a photo.
+    <ul className="gcg-defs @container">
       {items.map((item, index) => (
         <Reveal
           as="li"
           key={item.title}
           variant="fade"
           delay={stagger(index)}
-          className="gcg-def grid gap-x-10 gap-y-1 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          className="gcg-def grid gap-x-10 gap-y-1 py-5 @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           style={{ '--i': index } as CSSProperties}
         >
           <span aria-hidden="true" className="gcg-def-rule" />
@@ -243,7 +251,7 @@ export function Photo({ name, alt, width, height, eager }: PhotoProps) {
         <img
           src={url(`images/${name}-960.webp`)}
           srcSet={`${url(`images/${name}-640.webp`)} 640w, ${url(`images/${name}-960.webp`)} 960w`}
-          sizes="(min-width: 768px) 560px, 100vw"
+          sizes="(min-width: 1024px) 560px, 100vw"
           alt={alt}
           width={width}
           height={height}
@@ -258,11 +266,11 @@ export function Photo({ name, alt, width, height, eager }: PhotoProps) {
   )
 }
 
-/** Two columns side by side on wide screens, stacked on phones. */
+/** Two columns side by side on wide screens, stacked on phones and tablets. */
 export function Split({ children, top }: { children: ReactNode; top?: boolean }) {
   return (
     <div
-      className={cn('grid gap-8 md:grid-cols-2 md:gap-14', top ? 'items-start' : 'items-center')}
+      className={cn('grid gap-8 lg:grid-cols-2 lg:gap-14', top ? 'items-start' : 'items-center')}
     >
       {children}
     </div>
@@ -280,9 +288,15 @@ export function SplitText({
   children?: ReactNode
 }) {
   return (
-    <Reveal variant="blur">
+    // A comfortable line length when the column spans the whole width (tablets).
+    <Reveal variant="blur" className="max-w-2xl">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
+      <h2
+        className={cn(
+          'font-display text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl',
+          eyebrow && 'mt-2',
+        )}
+      >
         {title}
       </h2>
       {children && <div className="[&>p]:mt-4 [&>p]:leading-relaxed">{children}</div>}
@@ -322,10 +336,10 @@ export function Cta({
   // The orbits, the halo and the stars only move while the card is on screen (or nearly).
   const [section, onScreen] = useOnScreen<HTMLElement>()
   return (
-    <section ref={section} data-live={onScreen} className="px-6 py-12 md:py-20">
+    <section ref={section} data-live={onScreen} className="px-4 py-12 min-[400px]:px-6 md:py-20">
       <Reveal
         variant="scale"
-        className="gcg-cta relative isolate mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-white/10 bg-brand-gradient p-8 text-white md:p-14"
+        className="gcg-cta relative isolate mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-white/10 bg-brand-gradient p-6 text-white min-[400px]:p-8 md:p-14"
       >
         <span aria-hidden="true" className="gcg-cta-grid" />
         <span aria-hidden="true" className="gcg-cta-stars" />

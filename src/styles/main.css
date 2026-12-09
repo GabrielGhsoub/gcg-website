@@ -114,10 +114,11 @@
     linear-gradient(180deg, #07075b 0%, transparent 100%);
   --band-paper: #09093a;
   --band-grid: rgb(255 255 255 / 0.06);
-  /* On the dark page a navy band has to be lighter than the page to stand out. */
+  /* On the dark page a navy band is a deep navy a little lighter than the page; its edge
+     hairlines and grid carry the rest of the separation. */
   --band-navy:
-    radial-gradient(80% 130% at 100% 0%, rgb(72 72 190 / 0.4) 0%, transparent 62%),
-    linear-gradient(165deg, #0c0c62 0%, #17177e 55%, #222294 100%);
+    radial-gradient(80% 130% at 100% 0%, rgb(60 60 150 / 0.28) 0%, transparent 62%),
+    linear-gradient(165deg, #10105a 0%, #14146a 55%, #1a1a70 100%);
   --band-navy-edge: rgb(255 255 255 / 0.18);
   color-scheme: dark;
 }

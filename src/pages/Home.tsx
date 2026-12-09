@@ -141,9 +141,9 @@ export function Home() {
         </ul>
       </Section>
 
-      <Section tone="navy" decor="orbit">
+      <Section tone="navy" decor="orbit" eyebrow="Who we are">
         <Split>
-          <SplitText eyebrow="Who we are" title="A science culture movement, born in Lebanon.">
+          <SplitText title="A science culture movement, born in Lebanon.">
             <p>
               GCG is a community where science becomes accessible, engaging and part of everyday
               life. We exist to rebuild trust, curiosity and confidence in science, and to show that

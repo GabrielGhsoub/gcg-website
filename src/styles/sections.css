@@ -92,6 +92,16 @@ main div:has(> .section) {
   pointer-events: none;
 }
 
+/* Under the equation strip the paper needs no second border or ruler: the strip's own
+   hairline already closes it off. */
+.eq-band + .section--paper {
+  border-top: 0;
+}
+
+.eq-band + .section--paper::after {
+  display: none;
+}
+
 /* Navy: the GCG gradient from edge to edge. Text, hairlines and cards switch to their light form. */
 .section--navy {
   --color-page: #07075b;
@@ -123,7 +133,7 @@ main div:has(> .section) {
   pointer-events: none;
 }
 
-/* The dark theme's band is a lighter indigo: small text needs a little more light to stay AA. */
+/* On the dark theme's band small text gets a little more light, for headroom on its cards. */
 [data-theme='dark'] .section--navy {
   --color-muted: #d3d7ee;
   --color-accent: #dcc59c;
@@ -382,12 +392,6 @@ main div:has(> .section) {
 
 /* ---------- Margin ruler (wide screens) ---------- */
 
-@property --lab-p {
-  syntax: '<integer>';
-  inherits: false;
-  initial-value: 0;
-}
-
 .sec-rail {
   display: none;
 }
@@ -431,21 +435,6 @@ main div:has(> .section) {
     border-radius: 1px;
     background: var(--color-gold);
   }
-
-  /* Its readout: how far through the section the reader is, in percent. */
-  .sec-rail-cursor::before {
-    content: counter(lab-readout, decimal-leading-zero);
-    content: counter(lab-readout, decimal-leading-zero) / '';
-    position: absolute;
-    bottom: -0.45rem;
-    left: calc(100% + 0.75rem);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    color: var(--color-accent);
-    counter-reset: lab-readout var(--lab-p);
-  }
 }
 
 /* ---------- Drawings in the margin ---------- */
@@ -476,24 +465,38 @@ main div:has(> .section) {
   transform: rotate(16deg);
 }
 
-/* Small, in the right margin: only where there is a margin to sit in. */
-@media (min-width: 1340px) {
+/*
+ * Small, in the right margin: only where the margin is wide enough to hold it whole, 1.5rem
+ * clear of the content. It sits low, beside the content rather than beside the header, which
+ * already has the outlined number on that side.
+ */
+@media (min-width: 1520px) {
   .sec-decor--margin {
-    top: 46%;
-    right: max(-1.5rem, calc(50% - 600px - 7.5rem));
+    bottom: 14%;
+    right: calc(50% - 600px - 8.5rem);
     display: block;
     width: 7rem;
     color: var(--color-line-strong);
   }
 }
 
-/* Large and faint, in the top right corner of a navy band. */
+/* Large and faint, in the top right corner of a navy band. On phones the text runs the
+   full width, so it is smaller, further into the corner and fainter. */
 .sec-decor--mark {
-  top: -3rem;
-  right: -4.5rem;
+  top: -2.5rem;
+  right: -3rem;
   display: block;
-  width: clamp(15rem, 28vw, 25rem);
-  color: rgb(255 255 255 / 0.2);
+  width: 9rem;
+  color: rgb(255 255 255 / 0.12);
+}
+
+@media (min-width: 640px) {
+  .sec-decor--mark {
+    top: -3rem;
+    right: -4.5rem;
+    width: clamp(15rem, 28vw, 25rem);
+    color: rgb(255 255 255 / 0.2);
+  }
 }
 
 /* At this size the gold point of a drawing would be a disc: keep it a point. */
@@ -842,12 +845,6 @@ main div:has(> .section) {
       animation-range: cover;
     }
 
-    .sec-rail-cursor::before {
-      animation: lab-rail-readout linear;
-      animation-timeline: --lab-section;
-      animation-range: cover;
-    }
-
     /* Drawings drift at their own speed and turn a little on the way. */
     .sec-decor {
       animation: lab-decor-drift linear both;
@@ -903,16 +900,6 @@ main div:has(> .section) {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes lab-rail-readout {
-  from {
-    --lab-p: 0;
-  }
-
-  to {
-    --lab-p: 100;
   }
 }
 
@@ -1023,7 +1010,6 @@ main div:has(> .section) {
  */
 [data-motion='paused'] .sec-ghost,
 [data-motion='paused'] .sec-rail-cursor,
-[data-motion='paused'] .sec-rail-cursor::before,
 [data-motion='paused'] .sec-decor,
 [data-motion='paused'] .sec-decor-svg,
 [data-motion='paused'] .decor-swing,

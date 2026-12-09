@@ -119,7 +119,7 @@ export function Tutoring() {
         <Definitions items={programmes} />
       </Section>
 
-      <Section tone="navy" decor="orbit">
+      <Section tone="navy" decor="orbit" eyebrow="Why families choose GCG">
         <Split>
           <Photo
             name="teacher-workshop"
@@ -127,10 +127,7 @@ export function Tutoring() {
             width={960}
             height={640}
           />
-          <SplitText
-            eyebrow="Why families choose GCG"
-            title="Experienced tutors, personal attention, real results."
-          >
+          <SplitText title="Experienced tutors, personal attention, real results.">
             <p>
               Our tutors hold degrees in physics, chemistry and engineering, and teach the subjects
               they know best. Each student gets teaching matched to the way they learn, at times

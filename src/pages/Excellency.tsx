@@ -90,12 +90,9 @@ export function Excellency() {
         </ButtonLink>
       </Hero>
 
-      <Section decor="triangle">
+      <Section decor="triangle" eyebrow="Who it is for">
         <Split>
-          <SplitText
-            eyebrow="Who it is for"
-            title="Students who are ready for more than the syllabus."
-          >
+          <SplitText title="Students who are ready for more than the syllabus.">
             <p>
               The Excellency Program is for final-year high school students at the top of their
               class: strong in mathematics and at least one science, and thinking about engineering,

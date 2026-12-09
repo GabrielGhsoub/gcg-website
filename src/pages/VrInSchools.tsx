@@ -191,9 +191,9 @@ export function VrInSchools() {
         <Features items={service} />
       </Section>
 
-      <Section tone="navy" decor="orbit">
+      <Section tone="navy" decor="orbit" eyebrow="Why VR">
         <Split>
-          <SplitText eyebrow="Why VR" title="A new dimension in learning.">
+          <SplitText title="A new dimension in learning.">
             <p>
               Virtual reality goes beyond the textbook. Students learn complex ideas by experiencing
               them: standing beside a planet, looking inside the human body, turning a molecule

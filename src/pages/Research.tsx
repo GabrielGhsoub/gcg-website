@@ -58,9 +58,9 @@ export function Research() {
         <Features items={work} />
       </Section>
 
-      <Section id="projects" tone="navy" decor="wave">
+      <Section id="projects" tone="navy" decor="orbit" eyebrow="Current project">
         <Split>
-          <SplitText eyebrow="Current project" title="Renewable energy optimisation.">
+          <SplitText title="Renewable energy optimisation.">
             <p>
               Solar and wind power rise and fall with the weather, which makes them hard to fit into
               a power grid. We are developing an energy management system built to solve that.
@@ -87,9 +87,9 @@ export function Research() {
 
       <EquationBand topic="energy" />
 
-      <Section tone="paper" decor="lens">
+      <Section tone="paper" decor="lens" eyebrow="Working together">
         <Split top>
-          <SplitText eyebrow="Working together" title="We believe in collaboration." />
+          <SplitText title="We believe in collaboration." />
           <Reveal>
             <p className="text-lg leading-relaxed text-muted">
               Good research brings the right minds together. We work with research institutions,

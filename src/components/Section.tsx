@@ -29,7 +29,7 @@ interface SectionProps {
   tone?: SectionTone
   layout?: SectionLayout
   /**
-   * Number the section (01, 02 … counted per page) and rule a hairline across its top.
+   * Number the section (01, 02 … counted per page) in its rule, beside the label.
    * On by default; turn it off for pages that are one long text.
    */
   index?: boolean
@@ -69,7 +69,8 @@ export function Section({
   children,
 }: SectionProps) {
   const enter = useEnter<HTMLDivElement>()
-  const hasRule = index || Boolean(eyebrow)
+  // The rule carries the label: a number alone above a block reads as a stray mark.
+  const hasRule = Boolean(eyebrow)
   const side = layout === 'side' && Boolean(title)
   const hasHead = hasRule || Boolean(title)
 
