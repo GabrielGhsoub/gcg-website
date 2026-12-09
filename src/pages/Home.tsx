@@ -1,52 +1,20 @@
 import {
-  ArrowRight,
   Atom,
-  Award,
   Dna,
   DoorOpen,
   FlaskConical,
-  Glasses,
-  GraduationCap,
   HeartHandshake,
   Lightbulb,
   MessagesSquare,
   Search,
   Sigma,
 } from 'lucide-react'
-import { ButtonLink, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { ButtonLink, Features, Photo, Split, SplitText } from '../components/Blocks'
 import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
-import { Reveal, stagger } from '../components/Reveal'
 import { Section } from '../components/Section'
-import { SmartLink } from '../components/SmartLink'
-import { CONTACT_PATH, mailto, url } from '../site'
-
-const services = [
-  {
-    title: 'Science tutoring',
-    text: 'Physics, mathematics, chemistry and biology, from school to university level, online or in person.',
-    path: 'tutoring/',
-    icon: GraduationCap,
-  },
-  {
-    title: 'VR in schools',
-    text: 'Virtual reality in science lessons: headsets set up, teachers trained, lesson plans matched to your curriculum.',
-    path: 'vr-in-schools/',
-    icon: Glasses,
-  },
-  {
-    title: 'Excellency Program',
-    text: 'Two intensive weeks of university-level science for the strongest final-year students.',
-    path: 'excellency-program/',
-    icon: Award,
-  },
-  {
-    title: 'Research and development',
-    text: 'Applied research that carries an idea through to a tested solution, starting with renewable energy.',
-    path: 'research/',
-    icon: FlaskConical,
-  },
-]
+import { ContactCta, ServicesSection } from '../components/ServicesSection'
+import { CONTACT_PATH, url } from '../site'
 
 const subjects = [
   { name: 'Physics', icon: Atom },
@@ -114,32 +82,7 @@ export function Home() {
 
       <EquationBand topic="classic" />
 
-      <Section
-        id="services"
-        eyebrow="What we do"
-        title="Four ways we work with students, schools and partners."
-        decor="hexagon"
-      >
-        <ul className="service-list">
-          {services.map((service, index) => (
-            <Reveal as="li" key={service.path} delay={stagger(index)}>
-              <SmartLink href={url(service.path)} className="service-row">
-                <span className="service-row-icon">
-                  <service.icon size={22} aria-hidden="true" />
-                </span>
-                <h3 className="service-row-title">{service.title}</h3>
-                <p className="service-row-text">{service.text}</p>
-                <span className="service-row-more">
-                  Learn more
-                  <span className="service-row-arrow">
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </span>
-                </span>
-              </SmartLink>
-            </Reveal>
-          ))}
-        </ul>
-      </Section>
+      <ServicesSection id="services" />
 
       <Section tone="navy" decor="orbit" eyebrow="Who we are">
         <Split>
@@ -173,17 +116,7 @@ export function Home() {
         <Features items={values} />
       </Section>
 
-      <Cta
-        title="Tell us what you are working on."
-        text="A student who needs support, a school that wants to teach science differently, or a research idea looking for a partner: we would like to hear about it."
-      >
-        <ButtonLink href={url(CONTACT_PATH)} arrow>
-          Contact GCG
-        </ButtonLink>
-        <ButtonLink href={mailto()} outline>
-          Write an email
-        </ButtonLink>
-      </Cta>
+      <ContactCta />
     </>
   )
 }
