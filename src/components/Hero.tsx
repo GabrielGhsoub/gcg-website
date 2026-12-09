@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { discover, type DiscoveryId } from '../lib/discovery'
 import { Eyebrow } from './Blocks'
@@ -39,6 +39,13 @@ const FIGURES: Record<HeroScene, { label: string; note?: string }> = {
 
 /** The drawings with a hidden surprise, and what finding it is called. */
 const SECRETS: Partial<Record<HeroScene, DiscoveryId>> = { atom: 'atom', lost: 'electron' }
+
+/**
+ * True until the first hero of the visit has shown. The build never runs effects, so every
+ * prerendered page (and the first render in the browser) gets the full entrance; heroes of
+ * later pages, reached by a click, get the quick one.
+ */
+let firstHero = true
 
 /**
  * The headline, one word at a time, so each word can rise into place on its own (hero.css).
@@ -108,13 +115,17 @@ export function Hero({
 }: HeroProps) {
   const stage = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState(false)
+  const [quick] = useState(() => !firstHero)
+  useEffect(() => {
+    firstHero = false
+  }, [])
   useScene(stage, scene)
 
   const figure = FIGURES[scene]
   const secret = SECRETS[scene]
   const headline = words(title, accent)
-  // Long headlines start their words closer together, so every headline lands in about a second.
-  const step = Math.min(70, Math.round(440 / headline.count))
+  // Long headlines start their words closer together, so every headline lands in under a second.
+  const step = Math.min(70, Math.round(360 / headline.count))
 
   return (
     <section
@@ -125,6 +136,7 @@ export function Hero({
       )}
       data-scene={scene}
       data-found={found ? 'true' : undefined}
+      data-quick={quick ? '' : undefined}
       style={{ '--hero-step': `${step}ms`, '--hero-words': headline.count } as CSSProperties}
     >
       <div aria-hidden="true" className="hero-wash" />

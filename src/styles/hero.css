@@ -477,7 +477,7 @@
   }
 
   .hero-word > span {
-    animation: hero-rise 0.85s var(--ease-reveal) both;
+    animation: hero-rise 0.75s var(--ease-reveal) both;
     animation-delay: calc(60ms + var(--i) * var(--hero-step));
   }
 
@@ -509,6 +509,34 @@
 
   .hero-art {
     animation: hero-art 1.5s var(--ease-reveal) both;
+  }
+
+  /*
+   * After the first page the visitor is moving around, not arriving: the same entrance,
+   * played quickly, so the new headline is readable in about a third of a second.
+   */
+  .hero[data-quick] .hero-eyebrow,
+  .hero[data-quick] .hero-lead,
+  .hero[data-quick] .hero-aside,
+  .hero[data-quick] .hero-actions,
+  .hero[data-quick] .hero-caption,
+  .hero[data-quick] .hero-caption-rule {
+    animation-duration: 0.45s;
+    animation-delay: 0.06s;
+  }
+
+  .hero[data-quick] .hero-word > span {
+    animation-duration: 0.5s;
+    animation-delay: calc(var(--i) * 16ms);
+  }
+
+  .hero[data-quick] .hero-accent {
+    animation-duration: 0.5s;
+    animation-delay: calc(220ms + var(--j) * 120ms);
+  }
+
+  .hero[data-quick] .hero-art {
+    animation-duration: 0.9s;
   }
 
   /*
