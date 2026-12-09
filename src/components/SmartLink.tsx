@@ -33,6 +33,9 @@ export function SmartLink({ href, children, ...rest }: SmartLinkProps) {
       event.preventDefault()
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+      // Keyboard users carry on from the section they asked for, not from the link.
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
       window.history.replaceState(window.history.state, '', href)
     }
     return (

@@ -31,8 +31,10 @@ html[data-theme='dark'] ::selection {
   }
 }
 
-/* The page content takes keyboard focus after a change of page; it needs no ring for that. */
-#main-content:focus {
+/* The page content takes keyboard focus after a change of page, and a section after an in-page
+   link; neither needs a ring for that. */
+#main-content:focus,
+section[tabindex='-1']:focus {
   outline: none;
 }
 
@@ -432,11 +434,11 @@ html[data-theme-switch] ::after {
 /* ---------- The atom sketch (menu and footer) ---------- */
 
 .orbit-sketch-spin {
-  transform-origin: 200px 200px;
+  transform-origin: 50% 50%;
   animation: orbit-sketch-spin 120s linear infinite;
 }
 
-.orbit-sketch[data-paused] .orbit-sketch-spin {
+.orbit-sketch-spin[data-paused] {
   animation-play-state: paused;
 }
 
@@ -482,7 +484,9 @@ html[data-theme-switch] ::after {
 /* Links: a gold dash slides in from the left and the text makes room for it. */
 .footer-link {
   position: relative;
-  transition: color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    padding-left 0.3s var(--ease-reveal);
 }
 
 .footer-link::before {
@@ -510,8 +514,8 @@ html[data-theme-switch] ::after {
   transform: scaleX(1);
 }
 
-.footer-link:focus-visible :is(.footer-link-text, .footer-link-out) {
-  transform: translateX(14px);
+.footer-link:focus-visible {
+  padding-left: 14px;
 }
 
 @media (hover: hover) {
