@@ -1,1 +1,1155 @@
-/* blocks */
+/*
+ * The building blocks of every page (src/components/Blocks.tsx): cards, buttons, links,
+ * photos, steps, ruled lists, the closing card, and the ways a block arrives (Reveal).
+ *
+ * Colours come from the tokens only, so a block looks right in both themes and inside a
+ * section that re-declares the tokens (the paper and navy bands of sections.css).
+ *
+ * Three states drive the entrances (src/hooks/useReveal.ts):
+ *   no `data-seen`      the block is simply there (no JavaScript, in view at load, or settled)
+ *   data-seen="no"      waiting out of view: its parts are held at their starting place
+ *   data-seen="yes"     in view: the parts travel to their place, then the attribute goes
+ * Everything that moves sits behind `prefers-reduced-motion: no-preference`; without it a
+ * block only fades.
+ */
+
+/* ---------- Reveal: the ways a block arrives ---------- */
+
+/*
+ * Blocks that came with the page's HTML and were still below the fold. These rules are not
+ * in a layer, like the plain reveal in main.css they extend; the framer-motion numbers for
+ * blocks mounted later are in useReveal.ts.
+ */
+[data-reveal][data-reveal-kind='rise'] {
+  transition:
+    opacity 0.5s var(--ease-reveal),
+    transform 0.7s var(--ease-reveal);
+}
+
+[data-reveal='armed'][data-reveal-kind='rise'] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+[data-reveal][data-reveal-kind='scale'] {
+  transition:
+    opacity 0.5s var(--ease-reveal),
+    transform 0.8s var(--ease-reveal);
+}
+
+[data-reveal='armed'][data-reveal-kind='scale'] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+[data-reveal][data-reveal-kind='blur'] {
+  transition:
+    opacity 0.5s var(--ease-reveal),
+    transform 0.8s var(--ease-reveal),
+    filter 0.8s var(--ease-reveal);
+}
+
+[data-reveal='armed'][data-reveal-kind='blur'] {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(10px);
+}
+
+/*
+ * The wipe leaves a strip on the left while it waits (the block is transparent then), so
+ * the browser still counts the block as on screen and still loads the photo inside it early.
+ */
+[data-reveal][data-reveal-kind='wipe'] {
+  transition:
+    opacity 0.5s var(--ease-reveal),
+    clip-path 0.9s var(--ease-reveal);
+}
+
+[data-reveal='armed'][data-reveal-kind='wipe'] {
+  opacity: 0;
+  transform: none;
+  clip-path: inset(-2.5rem 92% -2.5rem -2.5rem);
+}
+
+[data-reveal='shown'][data-reveal-kind='wipe'] {
+  clip-path: inset(-2.5rem 0% -2.5rem -2.5rem);
+}
+
+[data-reveal][data-reveal-kind='fade'] {
+  transition: opacity 0.5s var(--ease-reveal);
+}
+
+[data-reveal='armed'][data-reveal-kind='fade'] {
+  opacity: 0;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal][data-reveal-kind] {
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+}
+
+/* On the gradient the gold of the brand is the focus ring that shows. */
+.gcg-cta :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+/*
+ * Photos are numbered PLATE 01, 02 … down each page: plates, as photographs are called in a
+ * science book, so they never clash with the figure numbers of the hero drawings.
+ */
+html {
+  counter-reset: gcg-plate;
+}
+
+@layer components {
+  /* ---------- Eyebrow ---------- */
+
+  .gcg-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .gcg-eyebrow-tick {
+    flex: none;
+    width: 1.125rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-gold);
+    transform-origin: left center;
+  }
+
+  /* A section header already rules a line beside its label (sections.css): no second tick. */
+  .sec-label .gcg-eyebrow-tick {
+    display: none;
+  }
+
+  /* ---------- Arrow ---------- */
+
+  .gcg-arrow {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+  }
+
+  .gcg-arrow svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The second arrow waits out of sight on the left. */
+  .gcg-arrow svg + svg {
+    translate: -140% 0;
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .gcg-btn {
+    --btn-ring: color-mix(in srgb, var(--color-gold) 42%, transparent);
+    transition:
+      color 0.3s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.3s ease,
+      scale 0.2s var(--ease-reveal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gcg-btn::before,
+  .gcg-btn::after {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .gcg-btn-solid {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .gcg-btn-solid.gcg-btn-light {
+    border-color: #ffffff;
+    background-color: #ffffff;
+    color: var(--color-navy);
+  }
+
+  /* A band of gold light, parked left of the button until it is hovered. */
+  .gcg-btn-solid::after {
+    content: '';
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in srgb, var(--color-gold) 45%, transparent) 50%,
+      transparent 70%
+    );
+    translate: -101% 0;
+  }
+
+  /* An outline button fills with the text colour; its label takes the page colour. */
+  .gcg-btn-outline {
+    --btn-fill: var(--color-ink);
+    --btn-on-fill: var(--color-page);
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+  }
+
+  .gcg-btn-outline.gcg-btn-light {
+    --btn-fill: #ffffff;
+    --btn-on-fill: var(--color-navy);
+    border-color: rgb(255 255 255 / 0.4);
+    color: #ffffff;
+  }
+
+  /* The fill: a disc that grows from where the pointer is (the middle, without a pointer). */
+  .gcg-btn-outline::before {
+    content: '';
+    top: var(--y, 50%);
+    left: var(--x, 50%);
+    width: 220%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--btn-fill);
+    translate: -50% -50%;
+    scale: 0;
+    transition: scale 0.6s var(--ease-reveal);
+  }
+
+  .gcg-btn:active {
+    scale: 0.97;
+  }
+
+  .gcg-btn-outline:focus-visible {
+    border-color: var(--btn-fill);
+  }
+
+  @media (hover: hover) {
+    .gcg-btn:hover {
+      box-shadow: 0 0 0 4px var(--btn-ring);
+    }
+
+    .gcg-btn-solid:hover {
+      border-color: var(--color-primary-hover);
+      background-color: var(--color-primary-hover);
+    }
+
+    .gcg-btn-solid.gcg-btn-light:hover {
+      border-color: #ffffff;
+      background-color: #ffffff;
+    }
+
+    .gcg-btn-outline:hover {
+      border-color: var(--btn-fill);
+      color: var(--btn-on-fill);
+    }
+
+    .gcg-btn-outline:hover::before {
+      scale: 1;
+    }
+  }
+
+  /* A finger has no hover: the fill answers the press instead. */
+  @media (hover: none) {
+    .gcg-btn-outline:active {
+      border-color: var(--btn-fill);
+      color: var(--btn-on-fill);
+    }
+
+    .gcg-btn-outline:active::before {
+      scale: 1;
+      transition-duration: 0.25s;
+    }
+  }
+
+  /* ---------- Text link ---------- */
+
+  .gcg-link {
+    color: var(--color-ink);
+    transition: color 0.25s ease;
+  }
+
+  /* The underline is a 1px background that grows from the left and leaves to the right. */
+  .gcg-link-text {
+    padding-block: 0.125rem;
+    background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0% 1px;
+    transition: background-size 0.5s var(--ease-reveal);
+  }
+
+  .gcg-link:focus-visible .gcg-link-text {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+
+  @media (hover: hover) {
+    .gcg-link:hover {
+      color: var(--color-accent);
+    }
+
+    .gcg-link:hover .gcg-link-text {
+      background-position: 0 100%;
+      background-size: 100% 1px;
+    }
+  }
+
+  @media (hover: none) {
+    .gcg-link:active {
+      color: var(--color-accent);
+    }
+  }
+
+  /* ---------- Card ---------- */
+
+  .gcg-card {
+    border-color: var(--color-line);
+    transition:
+      border-color 0.25s ease,
+      scale 0.5s var(--ease-reveal);
+  }
+
+  /* Two layers of light, both centred on the pointer (`--x`, `--y` from usePointerGlow). */
+  .gcg-card::before,
+  .gcg-card::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  /* A soft glow on the surface, and the shadow of a card that has come closer. */
+  .gcg-card::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      20rem circle at var(--x, 50%) var(--y, 0%),
+      color-mix(in srgb, var(--color-gold) 17%, transparent),
+      transparent 70%
+    );
+    box-shadow: 0 1.5rem 2.5rem -1.75rem color-mix(in srgb, var(--color-navy-deep) 60%, transparent);
+  }
+
+  /* The border, lit near the pointer: a gradient that shows only through a 1px ring. */
+  .gcg-card::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      15rem circle at var(--x, 50%) var(--y, 0%),
+      var(--color-gold),
+      transparent 72%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* The keyboard gets the same light as the mouse, from the top edge. */
+  .gcg-card:focus-visible,
+  .gcg-card:has(:focus-visible) {
+    border-color: var(--color-line-strong);
+  }
+
+  .gcg-card:focus-visible::before,
+  .gcg-card:focus-visible::after,
+  .gcg-card:has(:focus-visible)::before,
+  .gcg-card:has(:focus-visible)::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcg-card:hover {
+      border-color: var(--color-line-strong);
+    }
+
+    .gcg-card:hover::before,
+    .gcg-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Touch: no light to follow, the card gives a little under the finger. */
+  @media (hover: none) {
+    .gcg-card:active {
+      border-color: var(--color-line-strong);
+      scale: 0.985;
+      transition-duration: 0.15s;
+    }
+
+    .gcg-card:active::before {
+      opacity: 1;
+    }
+  }
+
+  /* The icon of a card, on a small tile with a wash of gold. */
+  .gcg-icon {
+    position: relative;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    color: var(--color-accent);
+    transition:
+      border-color 0.25s ease,
+      rotate 0.6s var(--ease-reveal),
+      scale 0.6s var(--ease-reveal);
+  }
+
+  .gcg-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-gold) 26%, transparent);
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+  }
+
+  .gcg-icon svg {
+    position: relative;
+  }
+
+  /* An icon a page puts straight into a card. */
+  .gcg-card > svg.lucide {
+    transition:
+      rotate 0.6s var(--ease-reveal),
+      scale 0.6s var(--ease-reveal);
+  }
+
+  .gcg-card:focus-visible .gcg-icon,
+  .gcg-card:has(:focus-visible) .gcg-icon {
+    border-color: var(--color-gold);
+  }
+
+  .gcg-card:focus-visible .gcg-icon::before,
+  .gcg-card:has(:focus-visible) .gcg-icon::before {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcg-card:hover .gcg-icon {
+      border-color: var(--color-gold);
+    }
+
+    .gcg-card:hover .gcg-icon::before {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Numbered steps ---------- */
+
+  /*
+   * `--r` is 0 for the column (phones) and 1 for the row (wide screens). The rail, the dots
+   * and the paddings are all computed from it, so the two layouts share every rule below.
+   */
+  .gcg-steps {
+    --r: 0;
+    --cols: 1;
+    --gap: 2rem;
+    --dot: 0.5625rem;
+    /* Time between two steps: short in the column, where scrolling already spaces them. */
+    --step-gap: 70ms;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  @media (min-width: 768px) {
+    .gcg-steps[data-row='md'] {
+      --r: 1;
+      --cols: var(--n);
+      --step-gap: 170ms;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .gcg-steps[data-row='lg'] {
+      --r: 1;
+      --cols: var(--n);
+      --step-gap: 170ms;
+    }
+  }
+
+  .gcg-step {
+    /* Where the dot sits: beside the numeral in the column, above it in the row. */
+    --dot-top: calc((1 - var(--r)) * 1.3rem);
+    position: relative;
+    padding: calc(var(--r) * 2rem) 0 calc((1 - var(--r)) * 2.25rem) calc((1 - var(--r)) * 2.25rem);
+  }
+
+  .gcg-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .gcg-step-dot,
+  .gcg-step-line {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .gcg-step-dot {
+    top: var(--dot-top);
+    left: 0;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--color-gold);
+    outline: 1px solid color-mix(in srgb, var(--color-gold) 50%, transparent);
+    outline-offset: 3px;
+    transition: scale 0.4s var(--ease-reveal);
+  }
+
+  /* From this dot to the next one, leaving a little air around both. */
+  .gcg-step-line {
+    --air: 0.5rem;
+    --run: calc(var(--dot) + 2 * var(--air));
+    top: calc(
+      var(--dot-top) + var(--r) * (var(--dot) / 2 - 0.5px) + (1 - var(--r)) *
+        (var(--dot) + var(--air))
+    );
+    left: calc((1 - var(--r)) * (var(--dot) / 2 - 0.5px) + var(--r) * (var(--dot) + var(--air)));
+    width: calc(1px + var(--r) * (100% + var(--gap) - var(--run) - 1px));
+    height: calc(1px + (1 - var(--r)) * (100% - var(--run) - 1px));
+    background: var(--color-line-strong);
+    transform-origin: left top;
+  }
+
+  .gcg-step:last-child .gcg-step-line {
+    display: none;
+  }
+
+  /* 01, 02, 03: outlined, in the display face. */
+  .gcg-step-num {
+    display: flex;
+    height: 1.1em;
+    /* Room for the outline of the first digit inside the mask. */
+    margin-left: -2px;
+    padding-left: 2px;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 2.3rem + 1.6vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    color: transparent;
+    -webkit-text-stroke: 1.25px var(--color-accent-display);
+    transition: color 0.4s ease;
+  }
+
+  .gcg-step-roll {
+    display: block;
+    height: 1.1em;
+  }
+
+  /* The strip of digits, moved up so that its last one shows. */
+  .gcg-step-roll > span {
+    display: flex;
+    flex-direction: column;
+    translate: 0 calc(var(--k) * -1.1em);
+  }
+
+  .gcg-step-roll > span > span {
+    display: block;
+    height: 1.1em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcg-step:hover .gcg-step-num {
+      color: color-mix(in srgb, var(--color-gold) 38%, transparent);
+    }
+
+    .gcg-step:hover .gcg-step-dot {
+      scale: 1.45;
+    }
+  }
+
+  /* ---------- Ruled list of definitions ---------- */
+
+  .gcg-def {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The highlight of the row under the pointer: it slides in from the left. */
+  .gcg-def::before {
+    content: '';
+    position: absolute;
+    inset: 1px -0.75rem 0;
+    z-index: -1;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-gold) 16%, transparent),
+      transparent 92%
+    );
+    transform-origin: left center;
+    scale: 0 1;
+    transition: scale 0.55s var(--ease-reveal);
+    pointer-events: none;
+  }
+
+  /* A hairline above every row, and one below the last. */
+  .gcg-def-rule {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .gcg-def-rule::before,
+  .gcg-def:last-child > .gcg-def-rule::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--color-line);
+    transform-origin: left center;
+  }
+
+  .gcg-def-rule::before {
+    top: 0;
+  }
+
+  .gcg-def-rule::after {
+    bottom: 0;
+  }
+
+  .gcg-def-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    transition: translate 0.5s var(--ease-reveal);
+  }
+
+  /* The marker: a small gold diamond. */
+  .gcg-def-mark {
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--color-gold);
+    translate: 0 -0.125em;
+    rotate: 45deg;
+    transition:
+      rotate 0.6s var(--ease-reveal),
+      scale 0.6s var(--ease-reveal);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcg-def:hover::before {
+      scale: 1 1;
+    }
+  }
+
+  /* ---------- Photo ---------- */
+
+  .gcg-photo {
+    /* The size the picture rests at inside its frame. */
+    --photo-rest: 1;
+    counter-increment: gcg-plate;
+  }
+
+  /* `clip`, not `hidden`: a scrolling box here would swallow the scroll-driven drift below. */
+  .gcg-photo-frame {
+    position: relative;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .gcg-photo-img {
+    scale: var(--photo-rest);
+    transition: scale 1.2s var(--ease-reveal);
+  }
+
+  /* Four corner ticks just outside the frame, like the registration marks of a plate. */
+  .gcg-photo-ticks {
+    --tick: var(--color-gold);
+    --len: 0.875rem;
+    position: absolute;
+    inset: -0.5rem;
+    background:
+      linear-gradient(var(--tick) 0 0) left top / var(--len) 1px,
+      linear-gradient(var(--tick) 0 0) left top / 1px var(--len),
+      linear-gradient(var(--tick) 0 0) right top / var(--len) 1px,
+      linear-gradient(var(--tick) 0 0) right top / 1px var(--len),
+      linear-gradient(var(--tick) 0 0) left bottom / var(--len) 1px,
+      linear-gradient(var(--tick) 0 0) left bottom / 1px var(--len),
+      linear-gradient(var(--tick) 0 0) right bottom / var(--len) 1px,
+      linear-gradient(var(--tick) 0 0) right bottom / 1px var(--len);
+    background-repeat: no-repeat;
+    pointer-events: none;
+    transition: scale 0.7s var(--ease-reveal);
+  }
+
+  /* PLATE 01: a small label on the corner of the picture. */
+  .gcg-photo-label {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--color-page) 88%, transparent);
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    color: var(--color-ink);
+    pointer-events: none;
+  }
+
+  .gcg-photo-label::before {
+    content: 'PLATE ' counter(gcg-plate, decimal-leading-zero);
+  }
+
+  /* ---------- Closing card ---------- */
+
+  .gcg-cta-grid,
+  .gcg-cta-stars,
+  .gcg-cta-stars::before,
+  .gcg-cta-stars::after,
+  .gcg-cta-glow,
+  .gcg-cta-orbits,
+  .gcg-cta::before {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* A dot grid, like the page of a lab notebook, fading away from the top right corner. */
+  .gcg-cta-grid {
+    inset: 0;
+    z-index: -3;
+    background-image: radial-gradient(rgb(255 255 255 / 0.2) 1px, transparent 1.5px);
+    background-size: 1.5rem 1.5rem;
+    mask-image: radial-gradient(95% 130% at 100% 0%, #000 5%, transparent 72%);
+  }
+
+  /* A few stars in two groups that glimmer in turn. */
+  .gcg-cta-stars {
+    inset: 0;
+    z-index: -3;
+  }
+
+  .gcg-cta-stars::before,
+  .gcg-cta-stars::after {
+    content: '';
+    inset: 0;
+  }
+
+  .gcg-cta-stars::before {
+    background-image:
+      radial-gradient(circle at 58% 82%, #ffffff 0 1px, transparent 1.75px),
+      radial-gradient(circle at 71% 22%, #e3cfa6 0 1.25px, transparent 2px),
+      radial-gradient(circle at 93% 64%, #ffffff 0 1px, transparent 1.75px),
+      radial-gradient(circle at 36% 12%, #ffffff 0 0.75px, transparent 1.5px);
+  }
+
+  .gcg-cta-stars::after {
+    background-image:
+      radial-gradient(circle at 82% 88%, #e3cfa6 0 1.25px, transparent 2px),
+      radial-gradient(circle at 66% 56%, #ffffff 0 0.75px, transparent 1.5px),
+      radial-gradient(circle at 47% 91%, #ffffff 0 1px, transparent 1.75px),
+      radial-gradient(circle at 88% 9%, #ffffff 0 1px, transparent 1.75px);
+    opacity: 0.6;
+  }
+
+  /* A warm halo that rests in the top right corner. */
+  .gcg-cta::before {
+    content: '';
+    top: -14rem;
+    right: -12rem;
+    z-index: -2;
+    width: 38rem;
+    height: 38rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(186 157 108 / 0.2), transparent);
+  }
+
+  /* The glow that follows the pointer: moved with a transform, never repainted. */
+  .gcg-cta-glow {
+    top: 0;
+    left: 0;
+    z-index: -2;
+    width: 36rem;
+    height: 36rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(186 157 108 / 0.34),
+      rgb(186 157 108 / 0.08) 60%,
+      transparent
+    );
+    translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - 50%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gcg-cta:hover .gcg-cta-glow {
+      opacity: 1;
+    }
+  }
+
+  .gcg-cta-orbits {
+    top: -9rem;
+    right: -10rem;
+    z-index: -1;
+    width: 30rem;
+    height: 30rem;
+    color: rgb(255 255 255 / 0.2);
+    /* On a phone the drawing would cross the text: it fades out before it gets there. */
+    mask-image: linear-gradient(to bottom left, #000 30%, transparent 58%);
+  }
+
+  @media (min-width: 768px) {
+    .gcg-cta-orbits {
+      top: -11rem;
+      right: -8rem;
+      width: 40rem;
+      height: 40rem;
+      mask-image: linear-gradient(to left, #000 62%, transparent 96%);
+    }
+  }
+
+  /* ---------- Everything that moves ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Eyebrow: the tick draws itself, at first paint or when its block comes into view. */
+    .gcg-eyebrow-tick {
+      animation: gcg-tick 0.7s var(--ease-reveal) 0.15s backwards;
+    }
+
+    [data-seen='no'] .gcg-eyebrow-tick {
+      scale: 0 1;
+    }
+
+    [data-seen='yes'] .gcg-eyebrow-tick {
+      transition: scale 0.7s var(--ease-reveal) 0.2s;
+    }
+
+    /* Arrow: one leaves to the right as the other arrives from the left. */
+    .gcg-arrow svg {
+      transition: translate 0.5s var(--ease-reveal);
+    }
+
+    @media (hover: hover) {
+      :is(a, button, .gcg-card):hover .gcg-arrow svg {
+        translate: 140% 0;
+      }
+
+      :is(a, button, .gcg-card):hover .gcg-arrow svg + svg {
+        translate: 0 0;
+      }
+
+      /* The band of light crosses the button once; it returns unseen when the pointer goes. */
+      .gcg-btn-solid:hover::after {
+        translate: 101% 0;
+        transition: translate 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    /* Card: it comes a little closer (a scale, so its edge never slips from the pointer). */
+    @media (hover: hover) and (pointer: fine) {
+      .gcg-card:hover {
+        scale: 1.015;
+      }
+
+      .gcg-card:hover .gcg-icon,
+      .gcg-card:hover > svg.lucide {
+        rotate: -8deg;
+        scale: 1.08;
+      }
+
+      .gcg-def:hover .gcg-def-title {
+        translate: 0.375rem 0;
+      }
+
+      .gcg-def:hover .gcg-def-mark {
+        rotate: 225deg;
+        scale: 1.3;
+      }
+
+      .gcg-photo:hover .gcg-photo-img {
+        scale: calc(var(--photo-rest) + 0.025);
+      }
+
+      .gcg-photo:hover .gcg-photo-ticks {
+        scale: 1.02;
+      }
+    }
+
+    /* Card icons draw their own lines when the card arrives. */
+    [data-seen='yes'] .gcg-icon svg > *,
+    [data-seen='yes'] .gcg-card > svg.lucide > *,
+    .gcg-card[data-seen='yes'] > svg.lucide > * {
+      animation: gcg-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s backwards;
+    }
+
+    /* Steps: the dot lands, the number counts up, the line runs on to the next step. */
+    .gcg-step[data-seen='no'] .gcg-step-dot {
+      scale: 0;
+    }
+
+    .gcg-step[data-seen='no'] .gcg-step-line {
+      scale: calc(1 - var(--r)) var(--r);
+    }
+
+    .gcg-step[data-seen='no'] .gcg-step-num {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+
+    .gcg-step[data-seen='no'] .gcg-step-roll > span {
+      translate: 0 0;
+    }
+
+    .gcg-step[data-seen='no'] > :is(h3, p) {
+      opacity: 0;
+      translate: 0 0.625rem;
+    }
+
+    .gcg-step[data-seen='yes'] .gcg-step-dot {
+      transition: scale 0.5s var(--ease-reveal) calc(var(--i) * var(--step-gap));
+    }
+
+    .gcg-step[data-seen='yes'] .gcg-step-line {
+      transition: scale 0.8s var(--ease-reveal) calc(var(--i) * var(--step-gap) + 0.2s);
+    }
+
+    .gcg-step[data-seen='yes'] .gcg-step-num {
+      transition:
+        opacity 0.5s var(--ease-reveal) calc(var(--i) * var(--step-gap)),
+        translate 0.7s var(--ease-reveal) calc(var(--i) * var(--step-gap));
+    }
+
+    .gcg-step[data-seen='yes'] .gcg-step-roll > span {
+      transition: translate 1s var(--ease-reveal) calc(var(--i) * var(--step-gap) + 0.1s);
+    }
+
+    .gcg-step[data-seen='yes'] > :is(h3, p) {
+      transition:
+        opacity 0.6s var(--ease-reveal) calc(var(--i) * var(--step-gap) + 0.15s),
+        translate 0.7s var(--ease-reveal) calc(var(--i) * var(--step-gap) + 0.15s);
+    }
+
+    /* Definitions: the hairline draws, the marker lands, the words follow. */
+    .gcg-def[data-seen='no'] > .gcg-def-rule::before,
+    .gcg-def[data-seen='no'] > .gcg-def-rule::after {
+      scale: 0 1;
+    }
+
+    .gcg-def[data-seen='no'] .gcg-def-mark {
+      scale: 0;
+    }
+
+    .gcg-def[data-seen='no'] > :is(.gcg-def-title, .gcg-def-text) {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+
+    .gcg-def[data-seen='yes'] > .gcg-def-rule::before,
+    .gcg-def[data-seen='yes'] > .gcg-def-rule::after {
+      transition: scale 1s var(--ease-reveal) calc(min(var(--i), 5) * 60ms);
+    }
+
+    .gcg-def[data-seen='yes'] .gcg-def-mark {
+      transition: scale 0.6s var(--ease-reveal) calc(min(var(--i), 5) * 60ms + 0.25s);
+    }
+
+    .gcg-def[data-seen='yes'] > :is(.gcg-def-title, .gcg-def-text) {
+      transition:
+        opacity 0.6s var(--ease-reveal) calc(min(var(--i), 5) * 60ms + 0.1s),
+        translate 0.7s var(--ease-reveal) calc(min(var(--i), 5) * 60ms + 0.1s);
+    }
+
+    .gcg-def[data-seen='yes'] > .gcg-def-text {
+      transition-delay: calc(min(var(--i), 5) * 60ms + 0.18s);
+    }
+
+    /* Photo: the picture settles from a little too close; ticks and label arrive last. */
+    .gcg-photo[data-seen='no'] .gcg-photo-img {
+      scale: calc(var(--photo-rest) + 0.14);
+    }
+
+    .gcg-photo[data-seen='yes'] .gcg-photo-img {
+      transition: scale 1.6s var(--ease-reveal);
+    }
+
+    .gcg-photo[data-seen='no'] .gcg-photo-ticks {
+      opacity: 0;
+      scale: 1.05;
+    }
+
+    .gcg-photo[data-seen='yes'] .gcg-photo-ticks {
+      transition:
+        opacity 0.5s ease 0.6s,
+        scale 0.8s var(--ease-reveal) 0.6s;
+    }
+
+    .gcg-photo[data-seen='no'] .gcg-photo-label {
+      opacity: 0;
+      translate: -0.5rem 0;
+    }
+
+    .gcg-photo[data-seen='yes'] .gcg-photo-label {
+      transition:
+        opacity 0.5s ease 0.75s,
+        translate 0.6s var(--ease-reveal) 0.75s;
+    }
+
+    /*
+     * Where the browser can tie an animation to scrolling, the picture is a little larger
+     * than its frame and drifts a few percent as the frame crosses the screen. Elsewhere it
+     * sits still at its natural size.
+     */
+    @supports (animation-timeline: view()) {
+      .gcg-photo {
+        --photo-rest: 1.09;
+      }
+
+      .gcg-photo-img {
+        animation: gcg-photo-drift linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+
+    /* Closing card: the heading rises word by word, then the text, then the buttons. */
+    [data-seen] .gcg-word {
+      display: inline-block;
+      clip-path: inset(-0.12em -0.1em -0.12em);
+    }
+
+    [data-seen] .gcg-word > span {
+      display: inline-block;
+    }
+
+    [data-seen='no'] .gcg-word > span {
+      translate: 0 118%;
+    }
+
+    [data-seen='yes'] .gcg-word > span {
+      transition: translate 0.75s var(--ease-reveal) calc(min(var(--i), 14) * 45ms + 0.2s);
+    }
+
+    .gcg-cta[data-seen='no'] :is(.gcg-cta-text, .gcg-cta-actions) {
+      opacity: 0;
+      translate: 0 0.875rem;
+    }
+
+    .gcg-cta[data-seen='yes'] :is(.gcg-cta-text, .gcg-cta-actions) {
+      transition:
+        opacity 0.6s var(--ease-reveal) 0.5s,
+        translate 0.7s var(--ease-reveal) 0.5s;
+    }
+
+    .gcg-cta[data-seen='yes'] .gcg-cta-actions {
+      transition-delay: 0.65s;
+    }
+
+    .gcg-cta[data-seen='no'] .gcg-cta-orbits {
+      opacity: 0;
+      rotate: -24deg;
+      scale: 0.86;
+    }
+
+    .gcg-cta[data-seen='yes'] .gcg-cta-orbits {
+      transition:
+        opacity 1.2s ease 0.2s,
+        rotate 1.8s var(--ease-reveal) 0.2s,
+        scale 1.8s var(--ease-reveal) 0.2s;
+    }
+
+    /* Ambient: the halo breathes and the two groups of stars glimmer in turn. Slow. */
+    .gcg-cta::before {
+      animation: gcg-breathe 14s ease-in-out infinite alternate;
+    }
+
+    .gcg-cta-stars::before {
+      animation: gcg-glimmer 9s ease-in-out infinite alternate;
+    }
+
+    .gcg-cta-stars::after {
+      animation: gcg-glimmer 11s ease-in-out -5s infinite alternate-reverse;
+    }
+
+    /* Out of sight, or paused by the visitor (the button in the footer): hold still. */
+    [data-live='false'] .gcg-cta::before,
+    [data-live='false'] .gcg-cta-stars::before,
+    [data-live='false'] .gcg-cta-stars::after,
+    [data-motion='paused'] .gcg-cta::before,
+    [data-motion='paused'] .gcg-cta-stars::before,
+    [data-motion='paused'] .gcg-cta-stars::after {
+      animation-play-state: paused;
+    }
+
+    /*
+     * That button holds every animation where it is. An entrance held at its first frame
+     * would leave a tick or an icon undrawn, so these are skipped instead.
+     */
+    [data-motion='paused'] .gcg-eyebrow-tick,
+    [data-motion='paused'] .gcg-icon svg > *,
+    [data-motion='paused'] .gcg-card > svg.lucide > * {
+      animation: none !important;
+    }
+  }
+
+  @keyframes gcg-tick {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  /* Longer than any stroke of a 24px icon, so each line starts hidden and ends whole. */
+  @keyframes gcg-draw {
+    from {
+      stroke-dasharray: 80;
+      stroke-dashoffset: 80;
+    }
+
+    to {
+      stroke-dasharray: 80;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes gcg-photo-drift {
+    from {
+      translate: 0 -3.5%;
+    }
+
+    to {
+      translate: 0 3.5%;
+    }
+  }
+
+  @keyframes gcg-breathe {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+
+    to {
+      opacity: 1;
+      scale: 1.14;
+    }
+  }
+
+  @keyframes gcg-glimmer {
+    from {
+      opacity: 0.2;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}

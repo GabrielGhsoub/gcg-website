@@ -1,5 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from 'react'
 import { ArrowRight, type LucideIcon } from 'lucide-react'
+import { useOnScreen } from '../hooks/useOnScreen'
+import { usePointerGlow } from '../hooks/usePointerGlow'
 import { cn } from '../lib/cn'
 import { url } from '../site'
 import { Orbits } from './Orbits'
@@ -9,12 +11,26 @@ import { SmartLink } from './SmartLink'
 /** True inside the gradient contact card, where buttons and text switch to their light form. */
 const OnGradient = createContext(false)
 
-/** Small uppercase label above a heading. */
+/** Small uppercase label above a heading, after a short gold tick. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-display text-[0.8125rem] font-bold tracking-[0.1em] text-accent uppercase">
+    <p className="gcg-eyebrow font-display text-[0.8125rem] font-bold tracking-[0.1em] text-accent uppercase">
+      <span aria-hidden="true" className="gcg-eyebrow-tick" />
       {children}
     </p>
+  )
+}
+
+/**
+ * The arrow at the end of a button or link. On hover it leaves to the right while a second
+ * one arrives from the left. It moves when the link, button or card around it is hovered.
+ */
+export function Arrow({ size = 16 }: { size?: number }) {
+  return (
+    <span aria-hidden="true" className="gcg-arrow" style={{ width: size, height: size }}>
+      <ArrowRight size={size} />
+      <ArrowRight size={size} />
+    </span>
   )
 }
 
@@ -23,61 +39,61 @@ interface ButtonLinkProps {
   children: ReactNode
   /** Outline instead of filled. */
   outline?: boolean
-  /** Add an arrow that nudges forward on hover. */
+  /** Add an arrow that travels forward on hover. */
   arrow?: boolean
 }
 
-/** A pill-shaped link that looks like a button. */
+/**
+ * A pill-shaped link that looks like a button. Filled: a gold light sweeps across on hover.
+ * Outline: it fills from where the pointer came in. Both give a little when pressed
+ * (blocks.css).
+ */
 export function ButtonLink({ href, children, outline, arrow }: ButtonLinkProps) {
   const onGradient = useContext(OnGradient)
+  // An outline button fills from where the pointer came in.
+  usePointerGlow()
   const look = onGradient
     ? outline
-      ? 'border-white/40 text-white hover:border-white'
-      : 'border-white bg-white text-navy hover:border-[#e6e8f4] hover:bg-[#e6e8f4]'
+      ? 'gcg-btn-outline gcg-btn-light'
+      : 'gcg-btn-solid gcg-btn-light'
     : outline
-      ? 'border-line-strong text-ink hover:border-ink'
-      : 'border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover'
+      ? 'gcg-btn-outline'
+      : 'gcg-btn-solid'
 
   return (
     <SmartLink
       href={href}
       className={cn(
-        'group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 font-display text-base font-bold no-underline transition-colors duration-200',
+        'gcg-btn relative isolate inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full border px-6 font-display text-base font-bold no-underline',
         look,
       )}
     >
       {children}
-      {arrow && (
-        <ArrowRight
-          size={16}
-          aria-hidden="true"
-          className="transition-transform duration-200 group-hover:translate-x-0.5"
-        />
-      )}
+      {arrow && <Arrow />}
     </SmartLink>
   )
 }
 
-/** A text link that ends in an arrow. */
+/** A text link that ends in an arrow; its underline draws itself on hover. */
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <SmartLink
       href={href}
-      className="group inline-flex min-h-11 items-center gap-2 font-medium text-ink no-underline transition-colors duration-200 hover:text-accent"
+      className="gcg-link inline-flex min-h-11 items-center gap-2 font-medium no-underline"
     >
-      {children}
-      <ArrowRight
-        size={16}
-        aria-hidden="true"
-        className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-      />
+      <span className="gcg-link-text">{children}</span>
+      <Arrow />
     </SmartLink>
   )
 }
 
-/** The card every list on the site is made of: a hairline, a raised surface, a quiet hover. */
-export const CARD =
-  'rounded-xl border border-line bg-surface transition-colors duration-200 hover:border-line-strong'
+/**
+ * The card every list on the site is made of: a hairline and a raised surface. Under a mouse
+ * a soft gold light follows the pointer across it and along its border, and the card lifts a
+ * little; a finger gets a pressed state, the keyboard the same light as the mouse
+ * (blocks.css). Works on any element that carries these classes.
+ */
+export const CARD = 'gcg-card relative isolate rounded-xl border bg-surface'
 
 export interface Feature {
   title: string
@@ -93,30 +109,79 @@ const COLUMNS: Record<number, string> = {
   6: 'sm:grid-cols-2 lg:grid-cols-3',
 }
 
-/** A grid of cards. `numbered` shows 1, 2, 3 for steps; otherwise a card can carry an icon. */
-export function Features({ items, numbered }: { items: Feature[]; numbered?: boolean }) {
-  const List = numbered ? 'ol' : 'ul'
+/**
+ * Numbered steps: large outlined numerals that count up into place, joined by a line that
+ * draws itself from one step to the next. A row on wide screens, a column on phones.
+ */
+function Steps({ items }: { items: Feature[] }) {
   return (
-    <List className={cn('grid gap-4', COLUMNS[items.length] ?? COLUMNS[3])}>
+    // Without list bullets some screen readers stop announcing a list: say it again.
+    <ol
+      role="list"
+      className="gcg-steps"
+      data-row={items.length <= 3 ? 'md' : 'lg'}
+      style={{ '--n': items.length } as CSSProperties}
+    >
+      {items.map((item, index) => {
+        const number = String(index + 1).padStart(2, '0')
+        const last = Number(number.slice(-1))
+        return (
+          <Reveal
+            as="li"
+            key={item.title}
+            variant="fade"
+            delay={stagger(index)}
+            className="gcg-step"
+            style={{ '--i': index } as CSSProperties}
+          >
+            <span aria-hidden="true" className="gcg-step-dot" />
+            <span aria-hidden="true" className="gcg-step-line" />
+            {/* The last digit sits on a strip of 0 to itself, which rolls up to show it. */}
+            <span aria-hidden="true" className="gcg-step-num">
+              {number.slice(0, -1)}
+              <span className="gcg-step-roll">
+                <span style={{ '--k': last } as CSSProperties}>
+                  {Array.from({ length: last + 1 }, (_, digit) => (
+                    <span key={digit}>{digit}</span>
+                  ))}
+                </span>
+              </span>
+            </span>
+            <h3 className="mt-3 font-display text-lg leading-snug font-bold text-ink">
+              {item.title}
+            </h3>
+            <p className="mt-1.5 max-w-md text-[0.9375rem] leading-relaxed text-muted">
+              {item.text}
+            </p>
+          </Reveal>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** A grid of cards, each with an optional icon. `numbered` shows them as steps 01, 02, 03. */
+export function Features({ items, numbered }: { items: Feature[]; numbered?: boolean }) {
+  if (numbered) return <Steps items={items} />
+  return (
+    <ul className={cn('grid gap-4', COLUMNS[items.length] ?? COLUMNS[3])}>
       {items.map((item, index) => {
         const Icon = item.icon
         return (
-          <Reveal as="li" key={item.title} delay={stagger(index)} className={cn(CARD, 'p-5')}>
-            {numbered ? (
-              <span
-                aria-hidden="true"
-                className="block font-display text-2xl leading-none font-extrabold text-accent"
-              >
-                {index + 1}
+          <Reveal
+            as="li"
+            key={item.title}
+            variant="rise"
+            delay={stagger(index)}
+            className={cn(CARD, 'p-5')}
+          >
+            {Icon && (
+              <span aria-hidden="true" className="gcg-icon">
+                <Icon size={22} />
               </span>
-            ) : (
-              Icon && <Icon size={22} aria-hidden="true" className="text-accent" />
             )}
             <h3
-              className={cn(
-                'font-display text-lg leading-snug font-bold text-ink',
-                (numbered || Icon) && 'mt-3',
-              )}
+              className={cn('font-display text-lg leading-snug font-bold text-ink', Icon && 'mt-4')}
             >
               {item.title}
             </h3>
@@ -124,23 +189,32 @@ export function Features({ items, numbered }: { items: Feature[]; numbered?: boo
           </Reveal>
         )
       })}
-    </List>
+    </ul>
   )
 }
 
-/** A ruled list of terms and their descriptions. */
+/**
+ * A ruled list of terms and their descriptions. The hairlines draw themselves as the rows
+ * come into view; a row under the pointer gets a soft highlight that slides in.
+ */
 export function Definitions({ items }: { items: Feature[] }) {
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="gcg-defs">
       {items.map((item, index) => (
         <Reveal
           as="li"
           key={item.title}
+          variant="fade"
           delay={stagger(index)}
-          className="grid gap-x-10 gap-y-1 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          className="gcg-def grid gap-x-10 gap-y-1 py-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+          style={{ '--i': index } as CSSProperties}
         >
-          <h3 className="font-display text-lg leading-snug font-bold text-ink">{item.title}</h3>
-          <p className="leading-relaxed text-muted">{item.text}</p>
+          <span aria-hidden="true" className="gcg-def-rule" />
+          <h3 className="gcg-def-title font-display text-lg leading-snug font-bold text-ink">
+            <span aria-hidden="true" className="gcg-def-mark" />
+            {item.title}
+          </h3>
+          <p className="gcg-def-text leading-relaxed text-muted">{item.text}</p>
         </Reveal>
       ))}
     </ul>
@@ -157,21 +231,29 @@ interface PhotoProps {
   eager?: boolean
 }
 
-/** A photo in a rounded frame, served in two sizes. */
+/**
+ * A photo framed like a plate in a lab notebook: corner ticks and a plate number, counted
+ * per page. It is uncovered from left to right and settles; where the browser can tie an
+ * animation to scrolling, the picture drifts a little inside its frame (blocks.css).
+ */
 export function Photo({ name, alt, width, height, eager }: PhotoProps) {
   return (
-    <Reveal as="figure" className="overflow-hidden rounded-xl border border-line bg-sunken">
-      <img
-        src={url(`images/${name}-960.webp`)}
-        srcSet={`${url(`images/${name}-640.webp`)} 640w, ${url(`images/${name}-960.webp`)} 960w`}
-        sizes="(min-width: 768px) 560px, 100vw"
-        alt={alt}
-        width={width}
-        height={height}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        className="block h-auto w-full"
-      />
+    <Reveal as="figure" variant="wipe" className="gcg-photo relative">
+      <div className="gcg-photo-frame rounded-xl border border-line bg-sunken">
+        <img
+          src={url(`images/${name}-960.webp`)}
+          srcSet={`${url(`images/${name}-640.webp`)} 640w, ${url(`images/${name}-960.webp`)} 960w`}
+          sizes="(min-width: 768px) 560px, 100vw"
+          alt={alt}
+          width={width}
+          height={height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          className="gcg-photo-img block h-auto w-full"
+        />
+      </div>
+      <span aria-hidden="true" className="gcg-photo-ticks" />
+      <span aria-hidden="true" className="gcg-photo-label" />
     </Reveal>
   )
 }
@@ -198,7 +280,7 @@ export function SplitText({
   children?: ReactNode
 }) {
   return (
-    <Reveal>
+    <Reveal variant="blur">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
         {title}
@@ -208,7 +290,26 @@ export function SplitText({
   )
 }
 
-/** The closing card of a page, on the GCG gradient. */
+/**
+ * A heading one word at a time, so each word can rise from behind a mask. The words stay
+ * ordinary text with ordinary spaces between them: the heading reads and copies as before.
+ */
+function Words({ text }: { text: string }) {
+  return text.split(' ').map((word, index) => (
+    <Fragment key={index}>
+      {index > 0 && ' '}
+      <span className="gcg-word" style={{ '--i': index } as CSSProperties}>
+        <span>{word}</span>
+      </span>
+    </Fragment>
+  ))
+}
+
+/**
+ * The closing card of a page, on the GCG gradient: the atom's orbits turn with their
+ * electrons, a few stars glimmer over a dot grid, a gold glow follows the pointer and the
+ * heading rises word by word.
+ */
 export function Cta({
   title,
   text,
@@ -218,18 +319,23 @@ export function Cta({
   text: string
   children: ReactNode
 }) {
+  // The orbits, the halo and the stars only move while the card is on screen (or nearly).
+  const [section, onScreen] = useOnScreen<HTMLElement>()
   return (
-    <section className="px-6 py-12 md:py-20">
-      <Reveal className="relative isolate mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-white/10 bg-brand-gradient p-8 text-white md:p-14">
-        <Orbits
-          electrons={false}
-          className="pointer-events-none absolute top-[-9rem] right-[-9rem] -z-10 h-[30rem] w-[30rem] text-white/15"
-        />
+    <section ref={section} data-live={onScreen} className="px-6 py-12 md:py-20">
+      <Reveal
+        variant="scale"
+        className="gcg-cta relative isolate mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-white/10 bg-brand-gradient p-8 text-white md:p-14"
+      >
+        <span aria-hidden="true" className="gcg-cta-grid" />
+        <span aria-hidden="true" className="gcg-cta-stars" />
+        <span aria-hidden="true" className="gcg-cta-glow" />
+        <Orbits alive={onScreen} className="gcg-cta-orbits" />
         <h2 className="max-w-3xl font-display text-3xl font-extrabold tracking-tight text-balance md:text-4xl">
-          {title}
+          <Words text={title} />
         </h2>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-[#c9cce6]">{text}</p>
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <p className="gcg-cta-text mt-4 max-w-xl text-lg leading-relaxed text-[#c9cce6]">{text}</p>
+        <div className="gcg-cta-actions mt-7 flex flex-wrap items-center gap-3">
           <OnGradient.Provider value={true}>{children}</OnGradient.Provider>
         </div>
       </Reveal>
