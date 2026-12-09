@@ -50,9 +50,9 @@ section[tabindex='-1']:focus {
 /* ---------- From page to page ---------- */
 
 /* The new page rises into place. Only pages opened by a click get this class, never the page
-   that came as HTML. */
+   that came as HTML. It starts already partly there, so a click never flashes a blank page. */
 .page-enter {
-  animation: page-enter 0.55s var(--ease-reveal);
+  animation: page-enter 0.35s var(--ease-reveal);
 }
 
 /* After the back button the page returns to its old scroll position: fade, do not move. */
@@ -62,14 +62,14 @@ section[tabindex='-1']:focus {
 
 @keyframes page-enter {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: 0.4;
+    transform: translateY(8px);
   }
 }
 
 @keyframes page-fade {
   from {
-    opacity: 0;
+    opacity: 0.4;
   }
 }
 
@@ -417,6 +417,15 @@ html[data-theme-switch] ::after {
   pointer-events: none;
 }
 
+/* Short screens: a smaller atom, lower down, so it stays under the last link. */
+@media (max-height: 52rem) {
+  .drawer-orbits {
+    bottom: 5.5rem;
+    width: clamp(10rem, calc(100dvh - 32rem), 19rem);
+    height: clamp(10rem, calc(100dvh - 32rem), 19rem);
+  }
+}
+
 .drawer-link-number {
   min-width: 1.25rem;
   color: var(--color-accent);
@@ -696,11 +705,6 @@ html[data-theme-switch] ::after {
   display: flow-root;
 }
 
-.footer-plate-label {
-  margin-bottom: 0.5rem;
-  color: var(--color-muted);
-}
-
 /* A hairline with a short tick every 10 px and a longer one every 50 px. */
 .footer-ruler {
   height: 10px;
@@ -739,6 +743,19 @@ html[data-theme-switch] ::after {
   width: clamp(14rem, 30vw, 24rem);
   aspect-ratio: 1;
   color: var(--color-line-strong);
+}
+
+/* Phones: smaller letters, and a smaller atom further out, so the two sit side by side. */
+@media (max-width: 639.98px) {
+  .footer-wordmark {
+    font-size: 7.5rem;
+  }
+
+  .footer-orbits {
+    right: -3rem;
+    bottom: -45%;
+    width: 9rem;
+  }
 }
 
 /* Where the browser can follow the scroll position, the letters rise out of the bottom edge

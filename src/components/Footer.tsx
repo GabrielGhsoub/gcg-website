@@ -42,8 +42,10 @@ export function Footer() {
       className="site-footer relative isolate border-t border-line px-6"
     >
       <div className="mx-auto max-w-[1200px] pt-10 pb-8">
-        <div className="grid gap-8 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-          <div>
+        {/* Phones: Explore and Follow side by side under the name, Contact below them. Tablets:
+            the name across the top and the three lists in a row. Wide screens: one row. */}
+        <div className="grid grid-cols-2 gap-8 border-b border-line pb-8 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Brand full />
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
               {SITE.tagline}. Science education and research, from Beirut.
@@ -63,7 +65,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div>
+          <div className="order-last col-span-2 sm:order-none sm:col-span-1">
             <h2 className={HEADING}>Contact</h2>
             <ul>
               <li>
@@ -124,7 +126,6 @@ export function Footer() {
           outline rising from the bottom edge, and the atom turning beside them. */}
       <div className="footer-plate" aria-hidden="true">
         <div className="footer-plate-inner mx-auto max-w-[1200px]">
-          <p className="chrome-label footer-plate-label">Beirut · 33.90° N, 35.50° E</p>
           <div className="footer-ruler" />
           <span className="footer-wordmark">{SITE.shortName}</span>
           <OrbitSketch className="footer-orbits" offScreen={!onScreen} />
