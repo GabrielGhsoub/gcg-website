@@ -93,8 +93,7 @@ export function FooterConstants() {
 
       <button type="button" className="lab-open" aria-haspopup="dialog" onClick={openNotebook}>
         <FlaskConical size={15} strokeWidth={1.5} aria-hidden="true" />
-        Lab notebook
-        {/* The count is written here once the notebook has loaded. */}
+        Lab notebook {/* The count is written here once the notebook has loaded. */}
         <span className="lab-open-count" data-lab-count="" />
       </button>
     </div>

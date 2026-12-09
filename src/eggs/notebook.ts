@@ -188,21 +188,30 @@ export function showNote(id: DiscoveryId): void {
 let panel: HTMLDialogElement | null = null
 let opener: HTMLElement | null = null
 let words: readonly string[] = []
-let runWord: (word: string) => void = () => {}
+let runWord: (word: string) => boolean = () => false
+let spellWord: (word: string) => Promise<boolean> = async () => false
 let unlockScroll = () => {}
 
-/** The words the "Try a word" field of the panel answers to, and what they start. */
-export function setWords(known: readonly string[], run: (word: string) => void): void {
+/**
+ * The words the "Try a word" field of the panel answers to, and what they start (`run` says
+ * whether anything happened). Any other word is offered to the periodic table on Enter, so
+ * the surprises that need a pointer can be found from the keyboard too.
+ */
+export function setWords(
+  known: readonly string[],
+  run: (word: string) => boolean,
+  spell: (word: string) => Promise<boolean>,
+): void {
   words = known
   runWord = run
+  spellWord = spell
 }
 
+const cleanWord = (value: string) => value.toLowerCase().replace(/[^a-z]/g, '')
+
 function tryWord(value: string): boolean {
-  const word = value.toLowerCase().replace(/[^a-z]/g, '')
-  if (!words.includes(word)) return false
-  closeNotebook()
-  runWord(word)
-  return true
+  const word = cleanWord(value)
+  return words.includes(word) && runWord(word)
 }
 
 function entry({ discovery, found: known }: { discovery: Discovery; found: boolean }): HTMLElement {
@@ -262,7 +271,7 @@ function renderPanel(dialog: HTMLDialogElement): void {
     h(
       'p',
       { id: 'lab-word-help', class: 'lab-bench-help' },
-      'Some discoveries answer to a word. On a keyboard you can also type it anywhere on a page.',
+      'Some discoveries answer to a word. On a keyboard you can also type it anywhere on a page. Press Enter to see whether a word can be written with chemical elements.',
     ),
     status,
   )
@@ -272,7 +281,10 @@ function renderPanel(dialog: HTMLDialogElement): void {
   })
   bench.addEventListener('submit', (event) => {
     event.preventDefault()
-    if (!tryWord(input.value)) status.textContent = 'Nothing stirs. Try another word.'
+    if (tryWord(input.value)) return
+    void spellWord(cleanWord(input.value)).then((spelled) => {
+      if (!spelled) status.textContent = 'Nothing stirs. Try another word, or another page.'
+    })
   })
 
   const foot = h(
@@ -310,7 +322,13 @@ function renderPanel(dialog: HTMLDialogElement): void {
       close,
     ),
     progress,
-    h('div', { class: 'lab-panel-body' }, list, bench, foot),
+    h(
+      'div',
+      { class: 'lab-panel-body', tabindex: '0', role: 'group', 'aria-label': 'Discoveries' },
+      list,
+      bench,
+      foot,
+    ),
   )
 }
 

@@ -24,6 +24,8 @@
 .lab-constants {
   position: relative;
   display: flex;
+  /* On the narrowest phones (or zoomed in) the eighth symbol goes to a second line. */
+  flex-wrap: wrap;
   /* The first symbol lines up with the text above it; its touch area reaches further left. */
   margin-left: -1rem;
 }
@@ -53,10 +55,13 @@
 
 .lab-tip {
   position: absolute;
-  bottom: calc(100% + 0.125rem);
+  /* Flush with the row and as wide as it, so the pointer can move up onto the tip from any
+     symbol without passing over another one (WCAG 1.4.13). */
+  bottom: 100%;
   left: 1rem;
   display: none;
   width: max-content;
+  min-width: min(21rem, calc(100vw - 3rem));
   max-width: min(100vw - 3rem, 24rem);
   flex-direction: column;
   gap: 0.125rem;
@@ -118,5 +123,5 @@
 }
 
 .lab-open-count:not(:empty)::before {
-  content: '· ';
+  content: '· ' / '';
 }

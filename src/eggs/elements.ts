@@ -136,7 +136,16 @@ export function dismissElements(): boolean {
 /** A double click at this point of the window: shows the tiles if the word there allows. */
 export function showElementsAt(x: number, y: number): void {
   const word = wordAtPoint(x, y) ?? selectedWord()
-  if (!word || !/^[a-z]{3,24}$/i.test(word.text)) return
+  if (word) showTiles(word)
+}
+
+/** Shows `text` in element tiles above (or below) the box `box` of the window. */
+export function showElementsFor(text: string, box: DOMRect): void {
+  showTiles({ text, box })
+}
+
+function showTiles(word: FoundWord): void {
+  if (!/^[a-z]{3,24}$/i.test(word.text)) return
   const tiles = spell(word.text)
   if (!tiles) return
 

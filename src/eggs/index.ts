@@ -54,17 +54,48 @@ function quantum(): void {
   enterQuantum()
 }
 
-function runWord(word: string): void {
+/** Words only the notebook's field answers to: keyboard routes to the drawings' secrets. */
+const FIELD_WORDS = [...WORDS, 'nucleus', 'atom', 'electron'] as const
+
+// The atom's nucleus (home page) and the stray electron (404 page) answer a click on the
+// drawing; from the notebook, the same click is made for the visitor, on the right page.
+function touchDrawing(scene: 'atom' | 'lost'): boolean {
+  const spot = document.querySelector<HTMLElement>(`.hero[data-scene='${scene}'] [data-scene-hit]`)
+  if (!spot) return false
+  closeNotebook()
+  spot.click()
+  return true
+}
+
+function runWord(word: string): boolean {
+  if (word === 'nucleus' || word === 'atom') return touchDrawing('atom')
+  if (word === 'electron') return touchDrawing('lost')
   // Typed while the notebook is open: it steps aside so the surprise can be seen.
   closeNotebook()
   if (word === 'newton') newton()
   else if (word === 'quantum') quantum()
   else if (word === 'bigbang') bigBang()
+  return true
+}
+
+/** A word entered in the notebook, shown in element tiles over the notebook button. */
+async function spellWord(word: string): Promise<boolean> {
+  if (!/^[a-z]{3,24}$/.test(word)) return false
+  const module = await import('./elements')
+  periodicTable = module
+  if (!module.spell(word)) return false
+  closeNotebook()
+  // After the dialog has handed focus back, so the tiles are not swept away by that.
+  window.setTimeout(() => {
+    const anchor = document.querySelector('.lab-open') ?? document.querySelector('h1')
+    if (anchor) module.showElementsFor(word, anchor.getBoundingClientRect())
+  }, 120)
+  return true
 }
 
 // The notebook's "Try a word" field works as soon as the panel can open, even when the
 // button in the footer is clicked before the surprises have started.
-setWords(WORDS, runWord)
+setWords(FIELD_WORDS, runWord, spellWord)
 
 export function startEggs(): () => void {
   const stopNotebook = startNotebook()
@@ -73,7 +104,7 @@ export function startEggs(): () => void {
 
   const stopKeys = startKeys({
     words: WORDS,
-    onWord: runWord,
+    onWord: (word) => void runWord(word),
     onKonami: bigBang,
     // One press closes one thing, the most recent first.
     onEscape() {

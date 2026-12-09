@@ -22,7 +22,7 @@ export const DISCOVERIES: Discovery[] = [
     symbol: 'p⁺',
     title: 'The nucleus',
     note: 'A nucleus holds more than 99.9% of its atom’s mass, yet it is tens of thousands of times narrower than the atom.',
-    hint: 'Every atom has a heart. The one on the home page answers a click.',
+    hint: 'Every atom has a heart. The one on the home page answers a click, or its name typed below.',
   },
   {
     id: 'constants',
@@ -36,7 +36,7 @@ export const DISCOVERIES: Discovery[] = [
     symbol: 'Og',
     title: 'Periodic spelling',
     note: '118 elements are known, from hydrogen (1) to oganesson (118). Some words can be written with their symbols alone.',
-    hint: 'Some words are made of elements. Double-click a word to test it: “Physics” passes.',
+    hint: 'Some words are made of elements. Double-click a word, or enter one below: “Physics” passes.',
   },
   {
     id: 'newton',
@@ -67,7 +67,7 @@ export const DISCOVERIES: Discovery[] = [
     symbol: 'e⁻',
     title: 'Stray electron',
     note: 'Every electron carries the same charge, −1.602 176 634 × 10⁻¹⁹ C: an exact value since 2019.',
-    hint: 'One electron has wandered off. Look for it on a page that does not exist.',
+    hint: 'One electron has wandered off. Look for it on a page that does not exist, then click it or name it below.',
   },
   {
     id: 'console',
