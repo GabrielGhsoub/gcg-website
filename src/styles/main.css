@@ -78,7 +78,6 @@
     linear-gradient(165deg, #04043a 0%, #07075b 55%, #1d1b6e 100%);
   /* Soft wash of the same blue behind the hero. */
   --hero-glow: radial-gradient(55% 75% at 88% 8%, rgb(7 7 91 / 0.09) 0%, transparent 70%);
-  --hero-orbits: rgb(7 7 91 / 0.16);
   /* Headline sizes: the home page, then every other page. */
   --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
   --text-title: clamp(2.25rem, 1.7rem + 2.6vw, 3.75rem);
@@ -113,7 +112,6 @@
   --hero-glow:
     radial-gradient(60% 90% at 90% 0%, rgb(58 58 170 / 0.55) 0%, transparent 65%),
     linear-gradient(180deg, #07075b 0%, transparent 100%);
-  --hero-orbits: rgb(255 255 255 / 0.16);
   --band-paper: #09093a;
   --band-grid: rgb(255 255 255 / 0.06);
   /* On the dark page a navy band has to be lighter than the page to stand out. */
@@ -179,12 +177,6 @@ a:not([class]):hover {
   mask: url('/gcg-mark.svg') center / contain no-repeat;
 }
 
-/* Theme button: both icons are in the HTML, the theme set before first paint shows one. */
-[data-theme='dark'] .theme-icon-to-dark,
-:root:not([data-theme='dark']) .theme-icon-to-light {
-  display: none;
-}
-
 /* Top bar once the page has scrolled: frosted glass. */
 .glass {
   background: color-mix(in srgb, var(--color-surface) 80%, transparent);
@@ -207,27 +199,6 @@ a:not([class]):hover {
 [data-reveal='armed'] {
   opacity: 0;
   transform: translateY(16px);
-}
-
-/* Hero decoration: the orbits of the GCG atom turn very slowly. */
-.hero-glow {
-  background: var(--hero-glow);
-}
-
-.hero-orbits {
-  color: var(--hero-orbits);
-  mask-image: radial-gradient(ellipse 70% 70% at 60% 45%, #000 45%, transparent 100%);
-}
-
-.orbits-spin {
-  transform-origin: 300px 300px;
-  animation: orbits-spin 140s linear infinite;
-}
-
-@keyframes orbits-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* The closing contact card and other gradient surfaces. */
