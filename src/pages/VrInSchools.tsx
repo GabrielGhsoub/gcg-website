@@ -168,6 +168,7 @@ export function VrInSchools() {
   return (
     <>
       <Hero
+        scene="solid"
         eyebrow="VR in schools"
         title="Virtual reality that fits the lessons you already teach."
         accent="Virtual reality"

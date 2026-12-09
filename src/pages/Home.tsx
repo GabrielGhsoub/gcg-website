@@ -78,6 +78,7 @@ export function Home() {
   return (
     <>
       <Hero
+        scene="atom"
         home
         eyebrow="Building the future of science"
         title="Where science becomes human."

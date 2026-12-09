@@ -40,6 +40,7 @@ export function Contact() {
   return (
     <>
       <Hero
+        scene="signal"
         eyebrow="Contact"
         title="Talk to GCG."
         accent="GCG"

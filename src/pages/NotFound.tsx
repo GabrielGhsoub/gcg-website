@@ -5,6 +5,7 @@ import { CONTACT_PATH, url } from '../site'
 export function NotFound() {
   return (
     <Hero
+      scene="lost"
       eyebrow="Page not found"
       title="This page is not here."
       lead="The address may have changed, or the page may never have existed. The home page is the quickest way back."

@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+@import './hero.css';
+@import './sections.css';
+@import './blocks.css';
+@import './chrome.css';
+@import './eggs.css';
 
 /* Headings: Nunito Sans stands in for Avenir from the GCG brand guidelines. Text: Roboto. */
 @font-face {
@@ -44,6 +49,9 @@
   /* Gold that is readable as text: small labels and links, then the large hero word. */
   --color-accent: #7a6233;
   --color-accent-display: #9a7b45;
+  /* The two sparks of the brand guidelines: rare, small, never for text on light surfaces. */
+  --color-teal: #1fa2a6;
+  --color-sun: #fbb61b;
 
   /* Filled buttons */
   --color-primary: #07075b;

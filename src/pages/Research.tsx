@@ -39,6 +39,7 @@ export function Research() {
   return (
     <>
       <Hero
+        scene="field"
         eyebrow="Research and development"
         title="Turning ideas into working solutions."
         accent="working solutions"

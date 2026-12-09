@@ -23,6 +23,26 @@ export default function App() {
     document.documentElement.dataset.app = 'ready'
   }, [])
 
+  // The hidden science surprises arrive once the page is alive and the browser is idle.
+  useEffect(() => {
+    let stop = () => {}
+    let cancelled = false
+    const load = () => {
+      void import('./eggs').then((module) => {
+        if (!cancelled) stop = module.startEggs()
+      })
+    }
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(load, { timeout: 3000 })
+      : window.setTimeout(load, 1500)
+    return () => {
+      cancelled = true
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+      stop()
+    }
+  }, [])
+
   useEffect(() => {
     document.title = titleFor(location.pathname)
   }, [location.pathname])

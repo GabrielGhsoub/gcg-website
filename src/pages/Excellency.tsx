@@ -75,6 +75,7 @@ export function Excellency() {
   return (
     <>
       <Hero
+        scene="helix"
         eyebrow="Excellency Program"
         title="Two weeks of university-level science for your strongest students."
         accent="university-level"

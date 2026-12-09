@@ -83,6 +83,7 @@ export function Tutoring() {
   return (
     <>
       <Hero
+        scene="wave"
         eyebrow="Science tutoring"
         title="Tutoring that makes science click."
         accent="click"

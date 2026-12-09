@@ -1,5 +1,6 @@
 import { CONTACT, CONTACT_PATH, NAV, SITE, SOCIALS, url } from '../site'
 import { Brand } from './Brand'
+import { FooterConstants } from './FooterConstants'
 import { SmartLink } from './SmartLink'
 
 const LINK =
@@ -63,6 +64,8 @@ export function Footer() {
             </ul>
           </div>
         </div>
+
+        <FooterConstants />
 
         <div className="flex flex-wrap items-center justify-between gap-x-6 pt-4 text-sm text-muted">
           {/* The year is read in the browser too, so a page built in December stays right. */}

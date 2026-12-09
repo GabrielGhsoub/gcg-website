@@ -3,12 +3,17 @@ import { cn } from '../lib/cn'
 import { Eyebrow } from './Blocks'
 import { Orbits } from './Orbits'
 
+/** The science drawing behind a page's headline. */
+export type HeroScene = 'atom' | 'wave' | 'solid' | 'helix' | 'field' | 'signal' | 'lost' | 'orbits'
+
 interface HeroProps {
   eyebrow?: string
   title: string
   /** One word or phrase of the title to set in gold. */
   accent?: string
   lead: string
+  /** The drawing behind the headline; plain orbits when left out. */
+  scene?: HeroScene
   /** The home page gets the largest headline. */
   home?: boolean
   /** Buttons under the lead. */

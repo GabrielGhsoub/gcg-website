@@ -1,22 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 
 const ORBIT = 'M 15 300 A 285 112 0 1 1 585 300 A 285 112 0 1 1 15 300'
 const TILTS = [-28, 32, 92]
-
-/** True once the browser reports that the visitor asked for reduced motion. */
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-
-  return reduced
-}
 
 /**
  * Orbit lines drawn after the atom in the GCG mark: the one decoration of the site.
