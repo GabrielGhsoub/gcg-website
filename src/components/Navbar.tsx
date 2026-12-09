@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
@@ -14,8 +14,11 @@ import { SmartLink } from './SmartLink'
 
 const MENU_LINKS = [{ label: 'Home', path: '' }, ...NAV, { label: 'Contact', path: CONTACT_PATH }]
 
-// The current page's underline slides from link to link.
-const INDICATOR_TRANSITION = { type: 'spring' as const, stiffness: 350, damping: 30 }
+// The current page's underline slides over from the link of the page before.
+const INDICATOR_SLIDE: KeyframeAnimationOptions = {
+  duration: 450,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+}
 // The phone menu slides in from the right over a backdrop; its links arrive one by one.
 const DRAWER_TRANSITION = { type: 'spring' as const, stiffness: 300, damping: 30 }
 const DRAWER_HIDDEN = { x: '100%' }
@@ -35,6 +38,8 @@ const LINK_TRANSITIONS = MENU_LINKS.map((_, index) => ({
 }))
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
+
+const currentPathOf = (pathname: string) => pathname.replace(/^\/+|\/+$/g, '')
 
 function ThemeButton({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme()
@@ -66,11 +71,39 @@ export function Navbar() {
   const pageChanges = usePageChanges()
   const drawerRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLSpanElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(currentPathOf(pathname))
   const openButtonRef = useRef<HTMLButtonElement>(null)
 
-  const currentPath = pathname.replace(/^\/+|\/+$/g, '')
+  const currentPath = currentPathOf(pathname)
   const isCurrent = (path: string) => path.replace(/\/+$/, '') === currentPath
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // On a new page the underline starts under the link of the page before and slides across.
+  // Both links are measured now, before the paint: the bar is fixed, so where they are on
+  // screen does not depend on how far down the previous page had been scrolled.
+  useLayoutEffect(() => {
+    const before = previousPath.current
+    previousPath.current = currentPath
+    const nav = navRef.current
+    const mark = nav?.querySelector<HTMLElement>('[data-indicator]')
+    if (!nav || !mark || before === currentPath) return
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.motion === 'paused'
+    const from = [...nav.querySelectorAll<HTMLElement>('[data-path]')]
+      .find((link) => link.dataset.path?.replace(/\/+$/, '') === before)
+      ?.getBoundingClientRect()
+    const to = mark.getBoundingClientRect()
+    if (still || !from || !to.width) return
+    mark.animate(
+      [
+        { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` },
+        { transform: 'none' },
+      ],
+      INDICATOR_SLIDE,
+    )
+  }, [currentPath])
 
   // Transparent over the hero, frosted glass once the page has moved. The gold line under the
   // bar fills as the page scrolls: CSS does that by itself where it can follow the scroll
@@ -167,13 +200,18 @@ export function Navbar() {
         <div className="mx-auto flex max-w-[1200px] items-center justify-between py-3 md:py-4">
           <Brand />
 
-          <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-8">
+          <nav
+            ref={navRef}
+            aria-label="Main"
+            className="hidden items-center gap-5 md:flex lg:gap-8"
+          >
             {NAV.map((link) => {
               const current = isCurrent(link.path)
               return (
                 <SmartLink
                   key={link.path}
                   href={url(link.path)}
+                  data-path={link.path}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
                     'nav-link relative inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap no-underline transition-colors duration-200',
@@ -182,10 +220,9 @@ export function Navbar() {
                 >
                   {link.label}
                   {current && (
-                    <m.span
-                      layoutId="navbar-indicator"
-                      transition={INDICATOR_TRANSITION}
-                      className="absolute inset-x-0 bottom-2 h-px bg-current"
+                    <span
+                      data-indicator=""
+                      className="absolute inset-x-0 bottom-2 h-px origin-left bg-current"
                     />
                   )}
                 </SmartLink>
