@@ -10,8 +10,8 @@ export function Terms() {
         title="Terms of use"
         lead="The terms that apply when you browse this website or contact GCG through it."
       />
-      <Section>
-        <div className="prose max-w-3xl leading-relaxed">
+      <Section index={false}>
+        <div className="prose prose-numbered max-w-3xl leading-relaxed">
           <p className="text-sm text-muted">Last updated: 5 December 2026</p>
 
           <h2>Using this website</h2>

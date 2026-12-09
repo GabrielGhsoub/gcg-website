@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { CARD, TextLink } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Reveal, stagger } from '../components/Reveal'
 import { Section } from '../components/Section'
@@ -47,7 +48,9 @@ export function Contact() {
         lead="Tell us who you are and what you need: a student or a parent, a school, or a partner with a project. A real person reads every message."
       />
 
-      <Section>
+      <EquationBand topic="signal" />
+
+      <Section tone="paper" decor="wave">
         <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
           <ul className="grid gap-4 sm:grid-cols-2">
             {details.map((detail, index) => (

@@ -1,1 +1,1045 @@
-/* sections */
+/*
+ * The body of a page, as pages of a lab notebook: bands in three tones, numbered headers that
+ * draw themselves, a ruler down the margin, small drawings beside the text and a strip of
+ * equations between two sections. Components: Section, SectionDecor, EquationBand.
+ */
+
+/* Sections are numbered 01, 02 … per page; a wrapper around a page restarts the count. */
+main,
+main div:has(> .section) {
+  counter-reset: lab-section;
+}
+
+/* ---------- Section: surface ---------- */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  /* Drawings and grids may stick out; they must never widen the page. */
+  overflow: clip;
+  padding: 3.25rem 1.5rem;
+  color: var(--color-body);
+  scroll-margin-top: 6rem;
+  /* How far the middle of the screen has travelled through this section (the margin ruler). */
+  view-timeline: --lab-section block;
+  view-timeline-inset: 50%;
+}
+
+.section--indexed {
+  counter-increment: lab-section;
+}
+
+.section-inner {
+  margin-inline: auto;
+  max-width: 1200px;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: 4.75rem;
+  }
+}
+
+/* Paper: a sunken sheet, ruled like graph paper, with a ruler along its top edge. */
+.section--paper {
+  --color-sunken: #e6e9f0;
+  --color-line: #d3d8e4;
+  border-block: 1px solid var(--color-line);
+  background-color: var(--band-paper);
+}
+
+[data-theme='dark'] .section--paper {
+  --color-surface: #0e0e4e;
+  --color-sunken: #131359;
+  --color-line: #24246c;
+}
+
+/* The grid is two plain repeating gradients (cheap to paint however tall the section is); a
+   wash of the paper colour over them makes the lines fade towards the bottom. */
+.section--paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--band-paper) 70%, transparent) 100%
+    ),
+    linear-gradient(var(--band-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--band-grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    28px 28px,
+    28px 28px;
+  background-position: center top;
+  pointer-events: none;
+}
+
+.section--paper::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 11px;
+  background:
+    repeating-linear-gradient(90deg, var(--color-line-strong) 0 1px, transparent 1px 10px) left
+      top / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--color-line-strong) 0 1px, transparent 1px 50px) left
+      top / 100% 11px no-repeat;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Navy: the GCG gradient from edge to edge. Text, hairlines and cards switch to their light form. */
+.section--navy {
+  --color-page: #07075b;
+  --color-surface: rgb(255 255 255 / 0.07);
+  --color-sunken: rgb(255 255 255 / 0.05);
+  --color-ink: #ffffff;
+  --color-body: #e6e8f4;
+  --color-muted: #c5c9e4;
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-line-strong: rgb(255 255 255 / 0.38);
+  --color-accent: #d2b98c;
+  --color-accent-display: #d2b98c;
+  --color-primary: #f2f4f7;
+  --color-primary-hover: #ffffff;
+  --color-on-primary: #07075b;
+  color-scheme: dark;
+}
+
+/* The gradient is a layer of its own, so opening the band (below) repaints nothing else. */
+.section--navy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--band-navy);
+  box-shadow:
+    inset 0 1px 0 var(--band-navy-edge),
+    inset 0 -1px 0 var(--band-navy-edge);
+  pointer-events: none;
+}
+
+/* The dark theme's band is a lighter indigo: small text needs a little more light to stay AA. */
+[data-theme='dark'] .section--navy {
+  --color-muted: #d3d7ee;
+  --color-accent: #dcc59c;
+  --color-accent-display: #dcc59c;
+}
+
+/* The page's navy selection colour would vanish on a navy band. */
+.section--navy ::selection {
+  background-color: var(--color-gold);
+  color: var(--color-navy-deep);
+}
+
+.section--navy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .section--paper,
+  .section--navy {
+    padding-block: 6.5rem;
+  }
+}
+
+/* ---------- Section: header ---------- */
+
+.sec-head {
+  margin-bottom: 2.25rem;
+}
+
+.sec-head--bare {
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .sec-head {
+    margin-bottom: 3.25rem;
+  }
+
+  .sec-head--bare {
+    margin-bottom: 2.5rem;
+  }
+}
+
+/* 01 / LABEL ────────────────────┤ */
+.sec-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.sec-index {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+.sec-index::before {
+  content: counter(lab-section, decimal-leading-zero);
+  /* Where supported, an empty spoken form: the number is decoration. */
+  content: counter(lab-section, decimal-leading-zero) / '';
+}
+
+.sec-index::after {
+  content: '';
+  width: 1px;
+  height: 0.875rem;
+  background: var(--color-line-strong);
+  transform: rotate(20deg);
+}
+
+.sec-line {
+  position: relative;
+  flex: 1;
+  min-width: 1.5rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-gold) 0 2.25rem,
+    var(--color-line-strong) 2.25rem 100%
+  );
+  transform-origin: left center;
+}
+
+/* The end stop of the rule, like the jaw of a caliper. */
+.sec-line::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 1px;
+  height: 7px;
+  background: var(--color-line-strong);
+}
+
+.sec-title {
+  margin-top: 1.5rem;
+  max-width: 46rem;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.sec-intro {
+  margin-top: 1.125rem;
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.625;
+  color: var(--color-muted);
+}
+
+/* The section's number again, very large and only outlined, behind the right of the header. */
+.sec-ghost {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sec-head {
+    position: relative;
+  }
+
+  .sec-ghost {
+    position: absolute;
+    top: 2rem;
+    right: -0.25rem;
+    z-index: -1;
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(5.5rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-line-strong);
+    opacity: 0.75;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sec-ghost::before {
+    content: counter(lab-section, decimal-leading-zero);
+    content: counter(lab-section, decimal-leading-zero) / '';
+  }
+}
+
+/* A navy band already has its large drawing in that corner. */
+.section--navy .sec-ghost {
+  display: none;
+}
+
+/* Header in a narrow left column that stays in view while the content scrolls past. */
+@media (min-width: 1024px) {
+  .section--side > .section-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .section--side .sec-head {
+    position: sticky;
+    top: 7rem;
+    margin-bottom: 0;
+  }
+}
+
+/*
+ * The header's entrance (src/hooks/useEnter.ts). Without JavaScript, or when the header is in
+ * view at load, there is no `data-enter` and everything is simply visible. "armed" hides the
+ * parts (no transition: it happens below the fold); "shown" lets them travel to their place.
+ */
+.sec-head[data-enter='armed'] .sec-index,
+.sec-head[data-enter='armed'] .sec-label {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.sec-head[data-enter='armed'] .sec-line {
+  transform: scaleX(0);
+}
+
+.sec-head[data-enter='armed'] .sec-intro {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.sec-head[data-enter='armed'] .sec-ghost {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+/* Only while the words travel do they need a box (and a mask) of their own. */
+.sec-head[data-enter='armed'] .sec-word,
+.sec-head[data-enter='shown'] .sec-word {
+  display: inline-block;
+  clip-path: inset(-0.12em -0.1em -0.12em);
+}
+
+.sec-head[data-enter='armed'] .sec-word > span,
+.sec-head[data-enter='shown'] .sec-word > span {
+  display: inline-block;
+}
+
+.sec-head[data-enter='armed'] .sec-word > span {
+  transform: translateY(118%);
+}
+
+.sec-head[data-enter='shown'] .sec-index,
+.sec-head[data-enter='shown'] .sec-label {
+  transition:
+    opacity 0.5s var(--ease-reveal),
+    transform 0.5s var(--ease-reveal);
+}
+
+.sec-head[data-enter='shown'] .sec-label {
+  transition-delay: 0.08s;
+}
+
+.sec-head[data-enter='shown'] .sec-line {
+  transition: transform 0.9s var(--ease-reveal) 0.12s;
+}
+
+.sec-head[data-enter='shown'] .sec-word > span {
+  transition: transform 0.75s var(--ease-reveal);
+  transition-delay: calc(min(var(--i), 14) * 45ms + 140ms);
+}
+
+.sec-head[data-enter='shown'] .sec-intro {
+  transition:
+    opacity 0.6s var(--ease-reveal) 0.45s,
+    transform 0.6s var(--ease-reveal) 0.45s;
+}
+
+.sec-head[data-enter='shown'] .sec-ghost {
+  transition:
+    opacity 0.9s var(--ease-reveal) 0.2s,
+    transform 0.9s var(--ease-reveal) 0.2s;
+}
+
+/* ---------- Margin ruler (wide screens) ---------- */
+
+@property --lab-p {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.sec-rail {
+  display: none;
+}
+
+@media (min-width: 1340px) {
+  .sec-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 600px - 3.25rem);
+    z-index: -1;
+    display: block;
+    width: 9px;
+    /* A spine with a tick every 12px and a longer one every 60px. */
+    background:
+      linear-gradient(var(--color-line-strong), var(--color-line-strong)) right top / 1px 100%
+        no-repeat,
+      repeating-linear-gradient(180deg, var(--color-line-strong) 0 1px, transparent 1px 12px) right
+        top / 5px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--color-line-strong) 0 1px, transparent 1px 60px) right
+        top / 9px 100% no-repeat;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  /* Still when nothing drives it: the cursor only exists with scroll-driven animations. */
+  .sec-rail-cursor {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  /* The reading line: a short gold stroke across the spine. */
+  .sec-rail-cursor::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    bottom: -1px;
+    width: 23px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-gold);
+  }
+
+  /* Its readout: how far through the section the reader is, in percent. */
+  .sec-rail-cursor::before {
+    content: counter(lab-readout, decimal-leading-zero);
+    content: counter(lab-readout, decimal-leading-zero) / '';
+    position: absolute;
+    bottom: -0.45rem;
+    left: calc(100% + 0.75rem);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+    counter-reset: lab-readout var(--lab-p);
+  }
+}
+
+/* ---------- Drawings in the margin ---------- */
+
+.sec-decor {
+  position: absolute;
+  z-index: -1;
+  display: none;
+  pointer-events: none;
+}
+
+.sec-decor-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Thin strokes whatever the size of the drawing. */
+.sec-decor-svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The pendulum hangs a little off its rest position. */
+.decor-swing {
+  transform-box: view-box;
+  transform-origin: 60px 16px;
+  transform: rotate(16deg);
+}
+
+/* Small, in the right margin: only where there is a margin to sit in. */
+@media (min-width: 1340px) {
+  .sec-decor--margin {
+    top: 46%;
+    right: max(-1.5rem, calc(50% - 600px - 7.5rem));
+    display: block;
+    width: 7rem;
+    color: var(--color-line-strong);
+  }
+}
+
+/* Large and faint, in the top right corner of a navy band. */
+.sec-decor--mark {
+  top: -3rem;
+  right: -4.5rem;
+  display: block;
+  width: clamp(15rem, 28vw, 25rem);
+  color: rgb(255 255 255 / 0.2);
+}
+
+/* At this size the gold point of a drawing would be a disc: keep it a point. */
+.sec-decor--mark circle[stroke='none'] {
+  r: 1.5px;
+}
+
+/* ---------- Equation strip ---------- */
+
+.eq-band {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid var(--color-line);
+  padding-block: 1.125rem;
+  color: var(--color-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The row and its hairlines fade into the page at both edges. */
+.eq-band::before,
+.eq-band::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  z-index: 1;
+  width: 9%;
+  min-width: 2rem;
+}
+
+.eq-band::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--color-page), transparent);
+}
+
+.eq-band::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--color-page), transparent);
+}
+
+.eq-track {
+  display: flex;
+  width: max-content;
+  animation: eq-drift var(--eq-time, 80s) linear infinite;
+}
+
+.eq-group {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-right: 2.75rem;
+  white-space: nowrap;
+}
+
+/* A gold point between two equations. */
+.eq::after {
+  content: '';
+  align-self: center;
+  width: 5px;
+  height: 5px;
+  margin-left: 2rem;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+
+.eq-math {
+  font-family: var(--font-math);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.eq-math sub,
+.eq-math sup {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+.eq-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* One of the three copies of the row. */
+@keyframes eq-drift {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+/* ---------- Bits that live in the pages ---------- */
+
+/* Home: the four services as large ruled rows. */
+.service-list {
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.service-row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  padding: 1.5rem 0;
+  text-decoration: none;
+}
+
+/* A soft wash behind the row, and a gold line that draws itself along its base. */
+.service-row::before,
+.service-row::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.service-row::before {
+  inset: 0 -1rem;
+  z-index: -1;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.service-row::after {
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-reveal);
+}
+
+.service-row-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  color: var(--color-accent);
+  transition:
+    border-color 0.2s ease,
+    transform 0.6s var(--ease-reveal);
+}
+
+.service-row-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  transition: transform 0.6s var(--ease-reveal);
+}
+
+.service-row-text {
+  grid-column: 1 / -1;
+  line-height: 1.625;
+  color: var(--color-muted);
+}
+
+.service-row-more {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.service-row-arrow {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.service-row-arrow svg {
+  transition: transform 0.4s var(--ease-reveal);
+}
+
+@media (min-width: 900px) {
+  .service-row {
+    grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 6fr) auto;
+    column-gap: 2rem;
+    padding: 2rem 0;
+  }
+
+  .service-row-text,
+  .service-row-more {
+    grid-column: auto;
+  }
+}
+
+@media (hover: hover) {
+  .service-row:hover::before {
+    opacity: 1;
+  }
+
+  .service-row:hover::after {
+    transform: scaleX(1);
+  }
+
+  .service-row:hover .service-row-icon {
+    border-color: var(--color-gold);
+    transform: rotate(-10deg) scale(1.06);
+  }
+
+  .service-row:hover .service-row-title {
+    transform: translateX(0.5rem);
+  }
+
+  .service-row:hover .service-row-arrow {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .service-row:hover .service-row-arrow svg {
+    transform: translateX(3px);
+  }
+}
+
+.service-row:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Home: the subject chips under the headline. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.5s var(--ease-reveal);
+}
+
+.chip svg {
+  flex: none;
+  color: var(--color-accent);
+  transition: transform 0.6s var(--ease-reveal);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-gold);
+    color: var(--color-ink);
+    transform: translateY(-2px);
+  }
+
+  .chip:hover svg {
+    transform: rotate(-14deg) scale(1.12);
+  }
+}
+
+/* VR in schools: the reference number of a study, as in a paper. */
+.cite-index {
+  display: block;
+  margin-bottom: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+/* Legal pages: numbered clauses under a hairline. */
+.prose-numbered {
+  counter-reset: legal-clause;
+}
+
+.prose-numbered h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+  counter-increment: legal-clause;
+}
+
+.prose-numbered h2::before {
+  content: '§' counter(legal-clause, decimal-leading-zero);
+  content: '§' counter(legal-clause, decimal-leading-zero) / '';
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+/* ---------- Scroll-linked motion ---------- */
+
+/*
+ * Everything below is driven by the scroll position itself, on the compositor, with no script.
+ * Browsers without scroll-driven animations, and visitors who ask for reduced motion, keep the
+ * still drawing above.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* A navy band arrives as a rounded panel and opens out to the full width of the page. */
+    .section--navy::after {
+      animation: lab-band-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+
+    /* The outlined number slides against the heading. */
+    .sec-ghost {
+      animation: lab-ghost-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    /* The gold reading line stays at mid-screen while the ruler runs past it. */
+    .sec-rail-cursor {
+      animation: lab-rail-cursor linear;
+      animation-timeline: --lab-section;
+      animation-range: cover;
+    }
+
+    .sec-rail-cursor::before {
+      animation: lab-rail-readout linear;
+      animation-timeline: --lab-section;
+      animation-range: cover;
+    }
+
+    /* Drawings drift at their own speed and turn a little on the way. */
+    .sec-decor {
+      animation: lab-decor-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+
+    .sec-decor--mark {
+      animation-name: lab-decor-drift-slow;
+    }
+
+    /* Turning the whole drawing is a plain transform; turning a part of it would repaint it. */
+    .sec-decor-svg--hexagon,
+    .sec-decor-svg--triangle,
+    .sec-decor-svg--orbit {
+      animation: lab-decor-turn linear both;
+      animation-timeline: --lab-section;
+      animation-range: cover;
+    }
+
+    .decor-swing {
+      animation: lab-decor-swing linear both;
+      animation-timeline: --lab-section;
+      animation-range: cover;
+    }
+
+    /* The equation strip leans into the scroll on top of its own slow drift. */
+    .eq-shift {
+      animation: lab-eq-shift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes lab-band-open {
+  from {
+    clip-path: inset(1.25rem 3.5% 0 round 1.75rem);
+  }
+
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+/* `translate`, not `transform`: the entrance of the header uses the latter. */
+@keyframes lab-ghost-drift {
+  from {
+    translate: 0 1.25rem;
+  }
+
+  to {
+    translate: 0 -1.25rem;
+  }
+}
+
+@keyframes lab-rail-cursor {
+  from {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lab-rail-readout {
+  from {
+    --lab-p: 0;
+  }
+
+  to {
+    --lab-p: 100;
+  }
+}
+
+@keyframes lab-decor-drift {
+  from {
+    transform: translateY(5rem);
+  }
+
+  to {
+    transform: translateY(-5rem);
+  }
+}
+
+@keyframes lab-decor-drift-slow {
+  from {
+    transform: translateY(-2.5rem);
+  }
+
+  to {
+    transform: translateY(4.5rem);
+  }
+}
+
+@keyframes lab-decor-turn {
+  from {
+    transform: rotate(-24deg);
+  }
+
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+/* Three swings of the pendulum on the way through a section. */
+@keyframes lab-decor-swing {
+  0%,
+  33.3%,
+  66.6%,
+  100% {
+    transform: rotate(20deg);
+  }
+
+  16.6%,
+  50%,
+  83.3% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes lab-eq-shift {
+  from {
+    transform: translateX(3rem);
+  }
+
+  to {
+    transform: translateX(-3rem);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still row of equations. */
+  .eq-track {
+    animation: none;
+  }
+
+  /* Header parts appear in place, all at once. */
+  .sec-head[data-enter] .sec-index,
+  .sec-head[data-enter] .sec-label,
+  .sec-head[data-enter] .sec-line,
+  .sec-head[data-enter] .sec-intro,
+  .sec-head[data-enter] .sec-ghost,
+  .sec-head[data-enter] .sec-word > span {
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .sec-head[data-enter='armed'] .sec-line,
+  .sec-head[data-enter='armed'] .sec-word > span {
+    opacity: 0;
+  }
+
+  .service-row::after,
+  .service-row-icon,
+  .service-row-title,
+  .service-row-arrow svg,
+  .chip,
+  .chip svg {
+    transition: none;
+  }
+
+  .service-row:hover .service-row-icon,
+  .service-row:hover .service-row-title,
+  .service-row:hover .service-row-arrow svg,
+  .chip:hover,
+  .chip:hover svg {
+    transform: none;
+  }
+}
+
+/* ---------- Motion paused from the footer ---------- */
+
+/*
+ * The "Pause motion" button holds every animation where it is. That suits the equation strip
+ * (a still row), but a scroll-linked animation held half-way would leave a band half open or
+ * the reading line stranded: show the still page instead.
+ */
+[data-motion='paused'] .section--navy::after,
+[data-motion='paused'] .sec-ghost,
+[data-motion='paused'] .sec-rail-cursor,
+[data-motion='paused'] .sec-rail-cursor::before,
+[data-motion='paused'] .sec-decor,
+[data-motion='paused'] .sec-decor-svg,
+[data-motion='paused'] .decor-swing,
+[data-motion='paused'] .eq-shift {
+  animation: none !important;
+}

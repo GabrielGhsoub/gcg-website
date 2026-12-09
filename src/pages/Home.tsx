@@ -1,6 +1,8 @@
 import {
   ArrowRight,
+  Atom,
   Award,
+  Dna,
   DoorOpen,
   FlaskConical,
   Glasses,
@@ -9,8 +11,10 @@ import {
   Lightbulb,
   MessagesSquare,
   Search,
+  Sigma,
 } from 'lucide-react'
-import { ButtonLink, CARD, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { ButtonLink, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Reveal, stagger } from '../components/Reveal'
 import { Section } from '../components/Section'
@@ -44,7 +48,12 @@ const services = [
   },
 ]
 
-const subjects = ['Physics', 'Mathematics', 'Chemistry', 'Biology']
+const subjects = [
+  { name: 'Physics', icon: Atom },
+  { name: 'Mathematics', icon: Sigma },
+  { name: 'Chemistry', icon: FlaskConical },
+  { name: 'Biology', icon: Dna },
+]
 
 const values = [
   {
@@ -87,11 +96,9 @@ export function Home() {
         aside={
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Subjects">
             {subjects.map((subject) => (
-              <li
-                key={subject}
-                className="rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted"
-              >
-                {subject}
+              <li key={subject.name} className="chip">
+                <subject.icon size={15} aria-hidden="true" />
+                {subject.name}
               </li>
             ))}
           </ul>
@@ -105,30 +112,28 @@ export function Home() {
         </ButtonLink>
       </Hero>
 
+      <EquationBand topic="classic" />
+
       <Section
         id="services"
         eyebrow="What we do"
         title="Four ways we work with students, schools and partners."
+        decor="hexagon"
       >
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="service-list">
           {services.map((service, index) => (
             <Reveal as="li" key={service.path} delay={stagger(index)}>
-              <SmartLink
-                href={url(service.path)}
-                className={`${CARD} group flex h-full flex-col p-6 no-underline md:p-7`}
-              >
-                <service.icon size={26} aria-hidden="true" className="text-accent" />
-                <h3 className="mt-4 font-display text-xl leading-snug font-bold text-ink md:text-2xl">
-                  {service.title}
-                </h3>
-                <p className="mt-2 flex-1 leading-relaxed text-muted">{service.text}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-ink transition-colors duration-200 group-hover:text-accent">
+              <SmartLink href={url(service.path)} className="service-row">
+                <span className="service-row-icon">
+                  <service.icon size={22} aria-hidden="true" />
+                </span>
+                <h3 className="service-row-title">{service.title}</h3>
+                <p className="service-row-text">{service.text}</p>
+                <span className="service-row-more">
                   Learn more
-                  <ArrowRight
-                    size={16}
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5"
-                  />
+                  <span className="service-row-arrow">
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </span>
                 </span>
               </SmartLink>
             </Reveal>
@@ -136,7 +141,7 @@ export function Home() {
         </ul>
       </Section>
 
-      <Section>
+      <Section tone="navy" decor="orbit">
         <Split>
           <SplitText eyebrow="Who we are" title="A science culture movement, born in Lebanon.">
             <p>
@@ -160,8 +165,10 @@ export function Home() {
       </Section>
 
       <Section
+        tone="paper"
         eyebrow="What we stand for"
         title="Five values behind everything we teach and build."
+        decor="pendulum"
       >
         <Features items={values} />
       </Section>

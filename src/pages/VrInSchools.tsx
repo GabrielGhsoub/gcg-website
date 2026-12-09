@@ -20,6 +20,7 @@ import {
   Split,
   SplitText,
 } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
@@ -182,11 +183,15 @@ export function VrInSchools() {
         </ButtonLink>
       </Hero>
 
-      <Section eyebrow="The service" title="Everything a school needs to start, and to keep going.">
+      <Section
+        eyebrow="The service"
+        title="Everything a school needs to start, and to keep going."
+        decor="lens"
+      >
         <Features items={service} />
       </Section>
 
-      <Section>
+      <Section tone="navy" decor="orbit">
         <Split>
           <SplitText eyebrow="Why VR" title="A new dimension in learning.">
             <p>
@@ -208,7 +213,7 @@ export function VrInSchools() {
         </div>
       </Section>
 
-      <Section eyebrow="In the classroom" title="Where VR earns its place.">
+      <Section eyebrow="In the classroom" title="Where VR earns its place." decor="hexagon">
         <Split top>
           <Photo
             name="vr-students"
@@ -220,8 +225,11 @@ export function VrInSchools() {
         </Split>
       </Section>
 
+      <EquationBand topic="sight" />
+
       <Section
         id="evidence"
+        tone="paper"
         eyebrow="Research evidence"
         title="What the studies say."
         intro="Research on VR in education is growing fast. Three recent peer-reviewed studies:"
@@ -234,6 +242,9 @@ export function VrInSchools() {
               delay={stagger(index)}
               className={`${CARD} flex flex-col p-6`}
             >
+              <span aria-hidden="true" className="cite-index">
+                [{index + 1}]
+              </span>
               <p className="flex-1 text-lg leading-snug text-ink">{item.finding}</p>
               <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted">
                 {item.source} <a href={`https://doi.org/${item.doi}`}>doi.org/{item.doi}</a>
@@ -243,11 +254,13 @@ export function VrInSchools() {
         </ul>
       </Section>
 
-      <Section eyebrow="Implementation" title="Step-by-step support.">
+      <Section eyebrow="Implementation" title="Step-by-step support." decor="pendulum">
         <Features items={steps} numbered />
       </Section>
 
       <Section
+        tone="paper"
+        layout="side"
         eyebrow="Pricing"
         title="Every school gets its own quote."
         intro="Every school has different needs, so we build a package around yours. Three things shape the price:"

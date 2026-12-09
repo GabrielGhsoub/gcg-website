@@ -10,8 +10,8 @@ export function Privacy() {
         title="Privacy policy"
         lead="How GCG collects, uses, protects and keeps the information you share with us."
       />
-      <Section>
-        <div className="prose max-w-3xl leading-relaxed">
+      <Section index={false}>
+        <div className="prose prose-numbered max-w-3xl leading-relaxed">
           <p className="text-sm text-muted">Last updated: 5 December 2026</p>
 
           <h2>Scope</h2>

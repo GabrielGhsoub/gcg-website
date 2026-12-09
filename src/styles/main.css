@@ -62,6 +62,11 @@
   --font-display: 'Nunito Sans', 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
   --font-body: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /* Lab labels (indices, figure numbers, units) and typeset equations: system fonts only. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-math:
+    'STIX Two Text', 'Cambria Math', Cambria, 'Times New Roman', Times, 'Noto Serif', serif;
+
   /* The one easing curve used for every reveal. */
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -77,6 +82,17 @@
   /* Headline sizes: the home page, then every other page. */
   --text-display: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
   --text-title: clamp(2.25rem, 1.7rem + 2.6vw, 3.75rem);
+  /* The heading of a section. */
+  --text-heading: clamp(1.875rem, 1.45rem + 1.7vw, 2.875rem);
+  /*
+   * Section bands (sections.css). "Paper" is a sunken sheet with a faint grid; "navy" is the
+   * GCG gradient from edge to edge. Inside a band the colour tokens above are re-declared, so
+   * cards and text adapt on their own.
+   */
+  --band-paper: #f2f4f7;
+  --band-grid: rgb(7 7 91 / 0.075);
+  --band-navy: var(--gradient-brand);
+  --band-navy-edge: transparent;
   color-scheme: light;
 }
 
@@ -98,6 +114,13 @@
     radial-gradient(60% 90% at 90% 0%, rgb(58 58 170 / 0.55) 0%, transparent 65%),
     linear-gradient(180deg, #07075b 0%, transparent 100%);
   --hero-orbits: rgb(255 255 255 / 0.16);
+  --band-paper: #09093a;
+  --band-grid: rgb(255 255 255 / 0.06);
+  /* On the dark page a navy band has to be lighter than the page to stand out. */
+  --band-navy:
+    radial-gradient(80% 130% at 100% 0%, rgb(72 72 190 / 0.4) 0%, transparent 62%),
+    linear-gradient(165deg, #0c0c62 0%, #17177e 55%, #222294 100%);
+  --band-navy-edge: rgb(255 255 255 / 0.18);
   color-scheme: dark;
 }
 
@@ -210,6 +233,15 @@ a:not([class]):hover {
 /* The closing contact card and other gradient surfaces. */
 .bg-brand-gradient {
   background: var(--gradient-brand);
+}
+
+/* A tiny instrument label: figure numbers, indices, units. */
+.lab-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* Long legal text. */
