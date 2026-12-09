@@ -1,1 +1,519 @@
-/* hero */
+/*
+ * The top of every page (src/components/Hero.tsx): a headline that rises into place word by
+ * word, in front of a science drawing (src/components/scenes).
+ *
+ * The entrance is plain CSS, so it runs at first paint, before any script. Everything that
+ * moves sits behind `prefers-reduced-motion: no-preference`: without it the headline and the
+ * still drawing are simply there.
+ */
+
+.hero {
+  /* The two colours of the drawings, as "r g b" so each line can pick its own strength. */
+  --scene-ink: 7 7 91;
+  --scene-gold: 166 132 72;
+  /* Drawings stick out to the right and below: cut them off without making a scroll box. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+[data-theme='dark'] .hero {
+  --scene-ink: 255 255 255;
+  --scene-gold: 218 194 150;
+}
+
+/* A soft wash of the brand blue behind everything. */
+.hero-wash {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--hero-glow);
+}
+
+/* ---------- The drawing ---------- */
+
+/* Everything behind the text. On wide screens the drawing fades out before the hero ends. */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/*
+ * The square the drawing lives in. On phones and tablets it sits in the top right corner,
+ * above the headline, and fades out before it reaches the text. On wide screens it takes the
+ * right of the hero, about as tall as the hero itself. No transform here: the clickable spot
+ * of a drawing sits in a second box like this one and has to rise above the text.
+ */
+.hero-stage {
+  /* How far the square is pulled above the top of the page. */
+  --stage-lift: 3.25rem;
+  position: absolute;
+  top: calc(-1 * var(--stage-lift));
+  right: -3rem;
+  width: 21rem;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+/* The sum of the two waves is the point of this drawing: lift it clear of the label. */
+.hero[data-scene='wave'] .hero-stage {
+  --stage-lift: 5.5rem;
+}
+
+.hero-figure,
+.hero-art,
+.hero-still,
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * The text starts 10rem down the page (the top padding of the hero). The drawing is whole
+ * down to 7.5rem and gone by 11.75rem, wherever its square has been lifted to: faint behind
+ * the small label, absent behind the headline.
+ */
+.hero-art {
+  opacity: 0.9;
+  mask-image:
+    radial-gradient(closest-side, #000 55%, transparent 100%),
+    linear-gradient(
+      to bottom,
+      #000 calc(7.5rem + var(--stage-lift)),
+      transparent calc(11.75rem + var(--stage-lift))
+    );
+  mask-composite: intersect;
+}
+
+/* Graph paper under the drawing, as on the page of a lab notebook. */
+.hero-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(var(--scene-ink) / 0.17) 1px, transparent 1.5px);
+  background-size: 1.5rem 1.5rem;
+  background-position: center;
+  mask-image: radial-gradient(closest-side, #000 20%, transparent 88%);
+}
+
+.hero-still,
+.hero-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.7s ease;
+}
+
+/* The canvas takes over from the still drawing once it has painted its first frame. */
+.hero-canvas {
+  opacity: 0;
+}
+
+.hero-stage[data-live='true'] .hero-canvas {
+  opacity: 1;
+}
+
+.hero-stage[data-live='true'] .hero-still {
+  opacity: 0;
+}
+
+/* Lines keep their width in pixels however large the drawing is, like those of the canvas. */
+.hero-still :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.25px;
+}
+
+.hero-still .s-ink {
+  stroke: rgb(var(--scene-ink));
+}
+
+.hero-still .s-gold {
+  stroke: rgb(var(--scene-gold));
+}
+
+.hero-still .s-ink-fill {
+  fill: rgb(var(--scene-ink));
+}
+
+.hero-still .s-gold-fill {
+  fill: rgb(var(--scene-gold));
+}
+
+.hero-still .s-thin {
+  stroke-width: 1px;
+}
+
+.hero-still .s-bold {
+  stroke-width: 1.6px;
+}
+
+.hero-still .s-dashed {
+  stroke-dasharray: 3 5;
+}
+
+/* Dots made of zero-length strokes: these do grow with the drawing. */
+.hero-still .s-dots {
+  vector-effect: none;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+/* 404 page, still drawing: the electron is beside the atom until the visitor finds it. */
+.hero-still :is(.lost-away, .lost-back) {
+  transition: opacity 0.6s ease;
+}
+
+.hero-still .lost-back,
+.hero[data-found] .lost-away {
+  opacity: 0;
+}
+
+.hero[data-found] .lost-back {
+  opacity: 1;
+}
+
+/*
+ * The one part of a drawing that can be clicked (the nucleus on the home page, the stray
+ * electron on the 404 page). It lies above the text column so the click reaches it; the rest
+ * of the drawing lets clicks and text selection through.
+ */
+.hero-hit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 3.5rem;
+  height: 3.5rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero[data-scene='lost'] .hero-hit {
+  top: 44.7%;
+  left: 15.3%;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.hero[data-found] .hero-hit {
+  pointer-events: none;
+}
+
+/* A ring closes around it under the mouse: the only hint that it does something. */
+.hero-hit::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border: 1px solid rgb(var(--scene-gold) / 0.75);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 1.5;
+  transition:
+    opacity 0.3s ease,
+    scale 0.5s var(--ease-reveal);
+}
+
+@media (hover: hover) {
+  .hero-hit:hover::after {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ---------- The text ---------- */
+
+.hero-content {
+  position: relative;
+}
+
+.hero-title {
+  max-width: 56rem;
+}
+
+.hero-lead {
+  max-width: 42rem;
+}
+
+/*
+ * Each word is a window (clip-path, which unlike overflow leaves the baseline alone) and the
+ * word inside rises into it. The window is a little larger than the word, for descenders
+ * and for the underline of the gold phrase.
+ */
+.hero-word {
+  display: inline-block;
+  clip-path: inset(-0.12em -0.4em -0.22em -0.1em);
+}
+
+.hero-word > span {
+  display: inline-block;
+}
+
+/* The gold phrase is underlined by a line that draws itself once the words have landed. */
+.hero-accent {
+  background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - 0.23em);
+  background-size: 100% 0.05em;
+}
+
+.hero-accent-joined {
+  margin-right: -0.3em;
+  padding-right: 0.3em;
+}
+
+/* The lab caption of the drawing: under the buttons, or bottom right on wide screens. */
+.hero-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 2.25rem;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.hero-caption-rule {
+  width: 2rem;
+  height: 1px;
+  background: var(--color-line-strong);
+  transform-origin: left center;
+}
+
+.hero-note {
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--color-accent);
+}
+
+@media (min-width: 640px) {
+  .hero-stage,
+  .hero[data-scene='wave'] .hero-stage {
+    --stage-lift: 6rem;
+    right: -3.5rem;
+    width: 27rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-backdrop {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 7rem),
+      transparent calc(100% - 0.75rem)
+    );
+  }
+
+  /* Centred between a line a little below the top and the bottom edge (auto margins). */
+  .hero-stage,
+  .hero[data-scene='wave'] .hero-stage {
+    top: 3rem;
+    right: -7rem;
+    bottom: 0;
+    width: auto;
+    height: clamp(30rem, 100%, 40rem);
+    margin-block: auto;
+  }
+
+  /* In the margin under the drawing, clear of its lines and of the buttons. */
+  .hero-caption {
+    position: absolute;
+    right: 0;
+    bottom: -2.75rem;
+    margin: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  /* Beside the text now: full strength, fading only towards the text column. */
+  .hero-art {
+    opacity: 1;
+    mask-image:
+      radial-gradient(closest-side, #000 66%, transparent 100%),
+      linear-gradient(to right, transparent 3%, #000 36%);
+  }
+
+  .hero-title {
+    max-width: min(46rem, 64%);
+  }
+
+  .hero-lead {
+    max-width: min(38rem, 56%);
+  }
+}
+
+/* Room for the drawing at its full size. */
+@media (min-width: 1280px) {
+  .hero-stage,
+  .hero[data-scene='wave'] .hero-stage {
+    right: max(-6rem, calc(50vw - 600px - 7rem));
+    height: clamp(32rem, 112%, 46rem);
+  }
+}
+
+/* ---------- The orbits of the closing card (src/components/Orbits.tsx) ---------- */
+
+.orbits-turn {
+  transform-origin: 300px 300px;
+  animation: orbits-turn 140s linear infinite;
+}
+
+/* The footer's "pause motion" control. */
+[data-motion='paused'] .orbits-turn {
+  animation-play-state: paused;
+}
+
+@keyframes orbits-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Everything that moves ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-eyebrow {
+    animation: hero-slide 0.7s var(--ease-reveal) both;
+  }
+
+  .hero-word > span {
+    animation: hero-rise 0.85s var(--ease-reveal) both;
+    animation-delay: calc(60ms + var(--i) * var(--hero-step));
+  }
+
+  .hero-accent {
+    animation: hero-underline 0.7s var(--ease-reveal) both;
+    animation-delay: calc(420ms + var(--hero-words) * var(--hero-step) + var(--j) * 240ms);
+  }
+
+  /* The lead starts almost at once: the largest text of the page should not wait. */
+  .hero-lead {
+    animation: hero-up 0.8s var(--ease-reveal) 0.14s both;
+  }
+
+  .hero-aside {
+    animation: hero-up 0.8s var(--ease-reveal) 0.26s both;
+  }
+
+  .hero-actions {
+    animation: hero-up 0.8s var(--ease-reveal) 0.36s both;
+  }
+
+  .hero-caption {
+    animation: hero-fade 0.9s ease 0.7s both;
+  }
+
+  .hero-caption-rule {
+    animation: hero-draw 0.8s var(--ease-reveal) 0.8s both;
+  }
+
+  .hero-art {
+    animation: hero-art 1.5s var(--ease-reveal) both;
+  }
+
+  /*
+   * As the page scrolls away the drawing falls behind and fades, and the text leaves a
+   * little faster: the two come apart. Where CSS can follow the scroll position it does this
+   * by itself; elsewhere the running scene sets --hero-away (engine.ts).
+   */
+  @supports (animation-timeline: scroll()) {
+    .hero-figure,
+    .hero-hit,
+    .hero-content {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+
+    .hero-figure {
+      animation-name: hero-drift-fade;
+    }
+
+    .hero-content {
+      animation-name: hero-lift;
+    }
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    .hero-figure,
+    .hero-hit {
+      transform: translate3d(0, calc(var(--hero-away, 0) * 9rem), 0);
+    }
+
+    .hero-figure {
+      opacity: calc(1 - var(--hero-away, 0) * 0.8);
+    }
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes hero-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hero-underline {
+  from {
+    background-size: 0% 0.05em;
+  }
+}
+
+@keyframes hero-art {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotate(-5deg);
+  }
+}
+
+@keyframes hero-drift {
+  to {
+    transform: translate3d(0, 20vh, 0);
+  }
+}
+
+@keyframes hero-drift-fade {
+  to {
+    opacity: 0.1;
+    transform: translate3d(0, 20vh, 0) scale(1.04);
+  }
+}
+
+@keyframes hero-lift {
+  to {
+    transform: translate3d(0, -5vh, 0);
+  }
+}
