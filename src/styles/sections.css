@@ -110,7 +110,7 @@ main div:has(> .section) {
   color-scheme: dark;
 }
 
-/* The gradient is a layer of its own, so opening the band (below) repaints nothing else. */
+/* The gradient is a layer of its own, under the band's grid and drawings. */
 .section--navy::after {
   content: '';
   position: absolute;
@@ -541,6 +541,11 @@ main div:has(> .section) {
   animation: eq-drift var(--eq-time, 80s) linear infinite;
 }
 
+/* Out of sight: no need to keep it moving. */
+.eq-band[data-off] .eq-track {
+  animation-play-state: paused;
+}
+
 .eq-group {
   display: flex;
   flex: none;
@@ -823,13 +828,6 @@ main div:has(> .section) {
  */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* A navy band arrives as a rounded panel and opens out to the full width of the page. */
-    .section--navy::after {
-      animation: lab-band-open linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
-
     /* The outlined number slides against the heading. */
     .sec-ghost {
       animation: lab-ghost-drift linear both;
@@ -882,16 +880,6 @@ main div:has(> .section) {
       animation-timeline: view();
       animation-range: cover;
     }
-  }
-}
-
-@keyframes lab-band-open {
-  from {
-    clip-path: inset(1.25rem 3.5% 0 round 1.75rem);
-  }
-
-  to {
-    clip-path: inset(0 round 0);
   }
 }
 
@@ -1033,7 +1021,6 @@ main div:has(> .section) {
  * (a still row), but a scroll-linked animation held half-way would leave a band half open or
  * the reading line stranded: show the still page instead.
  */
-[data-motion='paused'] .section--navy::after,
 [data-motion='paused'] .sec-ghost,
 [data-motion='paused'] .sec-rail-cursor,
 [data-motion='paused'] .sec-rail-cursor::before,

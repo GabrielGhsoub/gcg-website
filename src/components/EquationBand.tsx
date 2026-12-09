@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { useHydrated } from '../hooks/useHydrated'
+import { useOnScreen } from '../hooks/useOnScreen'
 
 interface Equation {
   /** Whose law it is, or what it describes: shown as a tiny label after the equation. */
@@ -619,9 +621,17 @@ const SECONDS_PER_EQUATION = 8
 export function EquationBand({ topic = 'classic' }: { topic?: EquationTopic }) {
   const equations: Equation[] = EQUATIONS[topic]
   const style = { '--eq-time': `${equations.length * SECONDS_PER_EQUATION}s` } as CSSProperties
+  // The strip rests while it is out of sight, once the browser has said where it is.
+  const [band, onScreen] = useOnScreen<HTMLDivElement>()
+  const hydrated = useHydrated()
 
   return (
-    <div className="eq-band" aria-hidden="true">
+    <div
+      ref={band}
+      className="eq-band"
+      data-off={hydrated && !onScreen ? '' : undefined}
+      aria-hidden="true"
+    >
       <div className="eq-shift">
         <div className="eq-track" style={style}>
           {COPIES.map((copy) => (

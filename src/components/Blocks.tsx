@@ -330,7 +330,11 @@ export function Cta({
         <span aria-hidden="true" className="gcg-cta-grid" />
         <span aria-hidden="true" className="gcg-cta-stars" />
         <span aria-hidden="true" className="gcg-cta-glow" />
-        <Orbits alive={onScreen} className="gcg-cta-orbits" />
+        {/* The fade sits on a still box around the drawing, so the turning drawing stays a
+            plain layer the compositor can rotate without repainting. */}
+        <span aria-hidden="true" className="gcg-cta-orbits">
+          <Orbits alive={onScreen} className="block h-full w-full" />
+        </span>
         <h2 className="max-w-3xl font-display text-3xl font-extrabold tracking-tight text-balance md:text-4xl">
           <Words text={title} />
         </h2>

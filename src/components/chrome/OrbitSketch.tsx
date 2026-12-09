@@ -29,14 +29,14 @@ export function OrbitSketch({ className, offScreen }: { className?: string; offS
   return (
     <svg
       ref={svgRef}
-      className={cn('orbit-sketch', className)}
+      className={cn('orbit-sketch', moving && 'orbit-sketch-spin', className)}
       data-paused={paused ? '' : undefined}
       viewBox="0 0 400 400"
       fill="none"
       aria-hidden="true"
       focusable="false"
     >
-      <g className={moving ? 'orbit-sketch-spin' : undefined}>
+      <g>
         {TILTS.map((tilt, index) => (
           <g key={tilt} transform={`rotate(${tilt} 200 200)`}>
             <path
