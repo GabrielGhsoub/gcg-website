@@ -1,15 +1,46 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { CONTACT, CONTACT_PATH, NAV, SITE, SOCIALS, url } from '../site'
 import { Brand } from './Brand'
+import { BackToTop } from './chrome/BackToTop'
+import { MotionToggle } from './chrome/MotionToggle'
+import { OrbitSketch } from './chrome/OrbitSketch'
 import { FooterConstants } from './FooterConstants'
 import { SmartLink } from './SmartLink'
 
+// On hover a small gold marker slides in and the text makes room for it (chrome.css).
 const LINK =
-  'inline-flex min-h-11 items-center text-sm text-muted no-underline transition-colors duration-200 hover:text-ink'
+  'footer-link inline-flex min-h-11 items-center text-sm text-muted no-underline hover:text-ink'
 const HEADING = 'mb-1 font-display text-xs font-bold tracking-[0.1em] text-body uppercase'
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null)
+  // The drawing at the bottom moves only while the footer is on screen.
+  const [onScreen, setOnScreen] = useState(false)
+  // Its lines are in the HTML already drawn. If the footer starts below the fold they are
+  // lifted off the page ("armed") and draw themselves when it first comes into view.
+  const [drawing, setDrawing] = useState<'armed' | 'go'>()
+
+  useEffect(() => {
+    const footer = footerRef.current
+    if (!footer || typeof IntersectionObserver === 'undefined') return
+    const belowTheFold = footer.getBoundingClientRect().top > window.innerHeight
+    if (belowTheFold) setDrawing('armed')
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting)
+      setOnScreen(visible)
+      if (visible && belowTheFold) setDrawing('go')
+    })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <footer className="border-t border-line px-6">
+    <footer
+      ref={footerRef}
+      data-drawing={drawing}
+      className="site-footer relative isolate border-t border-line px-6"
+    >
       <div className="mx-auto max-w-[1200px] pt-10 pb-8">
         <div className="grid gap-8 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div>
@@ -25,7 +56,7 @@ export function Footer() {
               {[...NAV, { label: 'Contact', path: CONTACT_PATH }].map((item) => (
                 <li key={item.path}>
                   <SmartLink href={url(item.path)} className={LINK}>
-                    {item.label}
+                    <span className="footer-link-text">{item.label}</span>
                   </SmartLink>
                 </li>
               ))}
@@ -37,13 +68,13 @@ export function Footer() {
             <ul>
               <li>
                 <a href={`mailto:${CONTACT.email}`} className={LINK}>
-                  {CONTACT.email}
+                  <span className="footer-link-text">{CONTACT.email}</span>
                 </a>
               </li>
               {CONTACT.phones.map((phone) => (
                 <li key={phone.href}>
                   <a href={phone.href} className={LINK}>
-                    {phone.display}
+                    <span className="footer-link-text">{phone.display}</span>
                   </a>
                 </li>
               ))}
@@ -57,7 +88,11 @@ export function Footer() {
               {SOCIALS.map((social) => (
                 <li key={social.href}>
                   <SmartLink href={social.href} className={LINK}>
-                    {social.label}
+                    <span className="footer-link-text">{social.label}</span>
+                    {/* These open another website: the arrow leaves and comes back. */}
+                    <span className="footer-link-out" aria-hidden="true">
+                      <ArrowUpRight size={14} />
+                    </span>
                   </SmartLink>
                 </li>
               ))}
@@ -72,14 +107,27 @@ export function Footer() {
           <p suppressHydrationWarning>
             © {new Date().getFullYear()} {SITE.name}
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap items-center gap-x-6">
             <SmartLink href={url('privacy/')} className={LINK}>
-              Privacy
+              <span className="footer-link-text">Privacy</span>
             </SmartLink>
             <SmartLink href={url('terms/')} className={LINK}>
-              Terms
+              <span className="footer-link-text">Terms</span>
             </SmartLink>
+            <MotionToggle />
+            <BackToTop />
           </div>
+        </div>
+      </div>
+
+      {/* The closing plate, as on the last page of a notebook: a ruler, the letters GCG in
+          outline rising from the bottom edge, and the atom turning beside them. */}
+      <div className="footer-plate" aria-hidden="true">
+        <div className="footer-plate-inner mx-auto max-w-[1200px]">
+          <p className="chrome-label footer-plate-label">Beirut · 33.90° N, 35.50° E</p>
+          <div className="footer-ruler" />
+          <span className="footer-wordmark">{SITE.shortName}</span>
+          <OrbitSketch className="footer-orbits" offScreen={!onScreen} />
         </div>
       </div>
     </footer>

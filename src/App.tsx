@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { LazyMotion, MotionConfig } from 'framer-motion'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
+import { usePageChanges } from './hooks/usePageChanges'
 import { notFoundRoute, routes } from './routes'
 
 // The animation engine arrives after the first paint, in its own file.
@@ -17,6 +18,9 @@ function titleFor(pathname: string): string {
 export default function App() {
   const location = useLocation()
   const navigationType = useNavigationType()
+  // 0 on the page that came as HTML: it is already painted and must not animate in again.
+  const pageChanges = usePageChanges()
+  const arrived = pageChanges > 0
 
   // Tests and tools wait for this before they click: the page is alive.
   useEffect(() => {
@@ -57,19 +61,38 @@ export default function App() {
     }
   }, [location.pathname, location.hash, navigationType])
 
+  // On a new page the keyboard starts at the page content, not at the link that was clicked
+  // (which may be far down in the footer, or gone with the previous page).
+  useEffect(() => {
+    if (pageChanges === 0 || location.hash) return
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+  }, [pageChanges, location.hash])
+
   return (
     <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">
         <Navbar />
-        <main id="main-content">
-          <Routes>
-            {routes.map((route) => (
-              <Route key={route.path} path={`/${route.path}`} element={<route.page />} />
-            ))}
-            <Route path="*" element={<notFoundRoute.page />} />
-          </Routes>
+        <main id="main-content" tabIndex={-1}>
+          {/* A new page rises in (chrome.css); after the back button it only fades, because
+              the scroll position it returns to must not move. */}
+          <div
+            key={pageChanges}
+            className={arrived ? 'page-enter' : undefined}
+            data-nav={arrived && navigationType === 'POP' ? 'back' : undefined}
+          >
+            <Routes>
+              {routes.map((route) => (
+                <Route key={route.path} path={`/${route.path}`} element={<route.page />} />
+              ))}
+              <Route path="*" element={<notFoundRoute.page />} />
+            </Routes>
+          </div>
         </main>
         <Footer />
+        {/* Screen readers hear the title of the page that just opened. */}
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {arrived ? titleFor(location.pathname) : ''}
+        </p>
       </MotionConfig>
     </LazyMotion>
   )

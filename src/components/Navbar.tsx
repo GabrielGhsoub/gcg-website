@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, m } from 'framer-motion'
-import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { usePageChanges } from '../hooks/usePageChanges'
 import { useTheme } from '../hooks/useTheme'
 import { cn } from '../lib/cn'
 import { CONTACT, CONTACT_PATH, NAV, url } from '../site'
 import { Brand } from './Brand'
+import { MenuIcon } from './chrome/MenuIcon'
+import { OrbitSketch } from './chrome/OrbitSketch'
+import { ThemeOrb } from './chrome/ThemeOrb'
 import { SmartLink } from './SmartLink'
 
 const MENU_LINKS = [{ label: 'Home', path: '' }, ...NAV, { label: 'Contact', path: CONTACT_PATH }]
@@ -19,27 +23,38 @@ const DRAWER_SHOWN = { x: 0 }
 const BACKDROP_HIDDEN = { opacity: 0 }
 const BACKDROP_SHOWN = { opacity: 1 }
 const BACKDROP_TRANSITION = { duration: 0.2 }
-const LINK_HIDDEN = { opacity: 0, x: 20 }
+// Each link springs in a little after the one above it, and all leave together.
+const LINK_HIDDEN = { opacity: 0, x: 32 }
 const LINK_SHOWN = { opacity: 1, x: 0 }
-const LINK_TRANSITIONS = MENU_LINKS.map((_, index) => ({ delay: index * 0.05, duration: 0.3 }))
+const LINK_GONE = { opacity: 0, x: 32, transition: { duration: 0.15 } }
+const LINK_TRANSITIONS = MENU_LINKS.map((_, index) => ({
+  type: 'spring' as const,
+  stiffness: 320,
+  damping: 26,
+  delay: 0.06 + index * 0.045,
+}))
 
 const FOCUSABLE = 'a[href], button:not([disabled])'
 
 function ThemeButton({ className }: { className?: string }) {
   const { theme, toggleTheme } = useTheme()
+  // The new theme spreads over the page from the middle of the button.
+  const toggleFromHere = (event: MouseEvent<HTMLButtonElement>) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+  }
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={toggleFromHere}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       className={cn(
-        'flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-sunken hover:text-ink',
+        'theme-button flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-sunken hover:text-ink',
         className,
       )}
     >
-      {/* Both icons are in the HTML; the theme set before first paint shows the right one. */}
-      <Sun size={18} className="theme-icon-to-light" aria-hidden="true" />
-      <Moon size={18} className="theme-icon-to-dark" aria-hidden="true" />
+      {/* Moon and sun are both in the HTML; the theme set before first paint shows one. */}
+      <ThemeOrb />
     </button>
   )
 }
@@ -48,27 +63,40 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const pageChanges = usePageChanges()
   const drawerRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
   const openButtonRef = useRef<HTMLButtonElement>(null)
 
   const currentPath = pathname.replace(/^\/+|\/+$/g, '')
   const isCurrent = (path: string) => path.replace(/\/+$/, '') === currentPath
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
-  // Transparent over the hero, frosted glass once the page has moved.
+  // Transparent over the hero, frosted glass once the page has moved. The gold line under the
+  // bar fills as the page scrolls: CSS does that by itself where it can follow the scroll
+  // position (chrome.css); elsewhere the same listener sets it.
   useEffect(() => {
+    const cssFollowsScroll =
+      typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()')
     let frame = 0
     const update = () => {
       frame = 0
       setScrolled(window.scrollY > 50)
+      const line = progressRef.current
+      if (cssFollowsScroll || !line) return
+      const distance = document.documentElement.scrollHeight - window.innerHeight
+      const done = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0
+      line.style.transform = `scaleX(${done})`
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
       cancelAnimationFrame(frame)
     }
   }, [])
@@ -148,7 +176,7 @@ export function Navbar() {
                   href={url(link.path)}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap no-underline transition-colors duration-200',
+                    'nav-link relative inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap no-underline transition-colors duration-200',
                     current ? 'font-semibold text-ink' : 'text-muted hover:text-ink',
                   )}
                 >
@@ -166,7 +194,7 @@ export function Navbar() {
             <SmartLink
               href={url(CONTACT_PATH)}
               aria-current={isCurrent(CONTACT_PATH) ? 'page' : undefined}
-              className="inline-flex min-h-9 items-center rounded-full border border-primary bg-primary px-4 font-display text-sm font-bold text-on-primary no-underline transition-colors duration-200 hover:border-primary-hover hover:bg-primary-hover"
+              className="nav-pill inline-flex min-h-9 items-center rounded-full border border-primary bg-primary px-4 font-display text-sm font-bold text-on-primary no-underline hover:border-primary-hover hover:bg-primary-hover"
             >
               Contact
             </SmartLink>
@@ -183,11 +211,17 @@ export function Navbar() {
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
-              className="-mr-3 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors duration-200 hover:bg-sunken active:bg-sunken"
+              className="menu-button -mr-3 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors duration-200 hover:bg-sunken active:bg-sunken"
             >
-              <Menu size={24} aria-hidden="true" />
+              <MenuIcon />
             </button>
           </div>
+        </div>
+
+        {/* Under the bar: the scroll progress line, and a beam that crosses on a new page. */}
+        <div className="bar-line" aria-hidden="true">
+          <span ref={progressRef} className="bar-progress" />
+          {pageChanges > 0 && <span key={pageChanges} className="bar-beam" />}
         </div>
       </header>
 
@@ -211,21 +245,22 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="fixed inset-y-0 right-0 z-50 flex w-[300px] max-w-[85vw] flex-col border-l border-line bg-surface shadow-2xl md:hidden"
+              className="site-drawer fixed inset-y-0 right-0 z-50 isolate flex w-[300px] max-w-[85vw] flex-col overflow-hidden border-l border-line bg-surface shadow-2xl md:hidden"
               initial={DRAWER_HIDDEN}
               animate={DRAWER_SHOWN}
               exit={DRAWER_HIDDEN}
               transition={DRAWER_TRANSITION}
             >
+              <OrbitSketch className="drawer-orbits" />
               <div className="flex items-center justify-between border-b border-line px-6 py-3">
                 <Brand onClick={closeMenu} />
                 <button
                   type="button"
                   onClick={closeMenu}
                   aria-label="Close menu"
-                  className="-mr-3 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-200 hover:text-ink"
+                  className="-mr-3 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors duration-200 hover:bg-sunken active:bg-sunken"
                 >
-                  <X size={22} aria-hidden="true" />
+                  <MenuIcon closing />
                 </button>
               </div>
 
@@ -238,7 +273,7 @@ export function Navbar() {
                         key={link.path}
                         initial={LINK_HIDDEN}
                         animate={LINK_SHOWN}
-                        exit={LINK_HIDDEN}
+                        exit={LINK_GONE}
                         transition={LINK_TRANSITIONS[index]}
                       >
                         <SmartLink
@@ -246,15 +281,19 @@ export function Navbar() {
                           onClick={closeMenu}
                           aria-current={current ? 'page' : undefined}
                           className={cn(
-                            'group flex min-h-12 items-center justify-between rounded-lg px-4 font-display text-lg font-bold no-underline transition-colors duration-200',
+                            'drawer-link group flex min-h-12 items-center gap-3 rounded-lg px-4 font-display text-lg font-bold no-underline transition-colors duration-200',
                             current ? 'bg-sunken text-ink' : 'text-ink hover:bg-sunken',
                           )}
                         >
-                          {link.label}
+                          {/* A figure number, as in a lab notebook. */}
+                          <span className="chrome-label drawer-link-number" aria-hidden="true">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span className="flex-1">{link.label}</span>
                           <ArrowRight
                             size={18}
                             aria-hidden="true"
-                            className="text-muted transition-transform duration-200 group-hover:translate-x-0.5"
+                            className="drawer-link-arrow text-muted"
                           />
                         </SmartLink>
                       </m.li>
@@ -263,7 +302,7 @@ export function Navbar() {
                 </ul>
               </nav>
 
-              <div className="flex flex-col gap-1 border-t border-line px-6 py-4 text-sm">
+              <div className="relative flex flex-col gap-1 border-t border-line px-6 py-4 text-sm">
                 <a
                   href={`mailto:${CONTACT.email}`}
                   className="inline-flex min-h-11 items-center text-muted no-underline transition-colors duration-200 hover:text-ink"
