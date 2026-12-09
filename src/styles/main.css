@@ -4,6 +4,7 @@
 @import './blocks.css';
 @import './chrome.css';
 @import './eggs.css';
+@import './pages.css';
 
 /* Headings: Nunito Sans stands in for Avenir from the GCG brand guidelines. Text: Roboto. */
 @font-face {

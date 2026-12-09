@@ -1,0 +1,389 @@
+/* Page-specific pieces: the legal pages' contents list and the research collaboration figure. */
+
+/* ---------- Legal pages: contents ---------- */
+
+/*
+ * Phones and tablets: the contents fold into one line above the text. Wide screens: they open
+ * in a column on the right and stay in view while the text scrolls past.
+ */
+.legal-toc--rail {
+  display: none;
+}
+
+.legal-toc--folded {
+  margin-bottom: 2.25rem;
+  max-width: 48rem;
+  border-block: 1px solid var(--color-line);
+}
+
+.legal-toc-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.legal-toc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.legal-toc-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.legal-toc-summary:hover .legal-toc-label,
+.legal-toc-fold[open] .legal-toc-label {
+  color: var(--color-ink);
+}
+
+.legal-toc-count {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+.legal-toc-chevron {
+  margin-left: auto;
+  color: var(--color-muted);
+  transition: transform 0.3s var(--ease-reveal);
+}
+
+.legal-toc-fold[open] .legal-toc-chevron {
+  transform: rotate(180deg);
+}
+
+.legal-toc-rule {
+  width: 2rem;
+  height: 1px;
+  background: var(--color-line-strong);
+}
+
+.legal-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legal-toc--folded .legal-toc-list {
+  padding-block: 0.25rem 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .legal-toc--folded .legal-toc-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+.legal-toc-link {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  /* A comfortable target for a finger, without stretching the list on a desk. */
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+/* Drawn inside the link: the scrolling list beside the text would clip an outline outside it. */
+.legal-toc-link:focus-visible {
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.legal-toc-link:hover,
+.legal-toc-link[data-active] {
+  color: var(--color-ink);
+}
+
+.legal-toc-num {
+  flex: none;
+  min-width: 2.25em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+@media (min-width: 1024px) {
+  .legal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .legal-toc--folded {
+    display: none;
+  }
+
+  .legal-text {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .legal-toc--rail {
+    position: sticky;
+    top: 6.5rem;
+    grid-row: 1;
+    grid-column: 2;
+    display: block;
+    /* Below the "Last updated" line, level with the first clause. */
+    margin-top: 0.25rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .legal-toc--rail .legal-toc-label {
+    margin-bottom: 0.75rem;
+  }
+
+  /* A hairline down the list; the clause being read is marked on it in gold. */
+  .legal-toc--rail .legal-toc-list {
+    border-left: 1px solid var(--color-line);
+  }
+
+  .legal-toc--rail .legal-toc-link {
+    min-height: 2.25rem;
+    padding: 0.4375rem 0 0.4375rem 1rem;
+  }
+
+  .legal-toc--rail .legal-toc-link::before {
+    content: '';
+    position: absolute;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    left: -1px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-gold);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--ease-reveal);
+  }
+
+  .legal-toc--rail .legal-toc-link[data-active]::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Touch screens get the full finger-sized target in the wide layout too. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .legal-toc--rail .legal-toc-link {
+    min-height: 2.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .legal {
+    grid-template-columns: minmax(0, 48rem) 16rem;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Research: the collaboration figure ---------- */
+
+.collab-fig {
+  margin-top: 2.5rem;
+  max-width: 24rem;
+}
+
+.collab-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.collab-svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.collab-svg--wide {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .collab-fig {
+    margin-top: 3.5rem;
+    margin-inline: auto;
+    max-width: 62rem;
+  }
+
+  .collab-svg--wide {
+    display: block;
+  }
+
+  .collab-svg--tall {
+    display: none;
+  }
+}
+
+.collab-ruler {
+  color: var(--color-line-strong);
+  opacity: 0.7;
+}
+
+.collab-dial,
+.collab-link {
+  color: var(--color-line-strong);
+}
+
+.collab-atom,
+.collab-icon {
+  color: var(--color-ink);
+}
+
+.collab-node {
+  color: var(--color-line-strong);
+  fill: var(--band-paper, var(--color-page));
+}
+
+.collab-nucleus {
+  fill: var(--color-gold);
+}
+
+/* The one spark of teal on this screen: the place kept for a new partner. */
+.collab-plus {
+  color: var(--color-teal);
+}
+
+.collab-label {
+  fill: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.collab-svg--tall .collab-label {
+  font-size: 13px;
+}
+
+.collab-pulse {
+  color: var(--color-gold);
+  stroke-width: 3;
+  stroke-dasharray: 6 200;
+  stroke-dashoffset: 6;
+  opacity: 0;
+}
+
+.collab-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.collab-caption-rule {
+  width: 2rem;
+  height: 1px;
+  background: var(--color-line-strong);
+}
+
+/*
+ * Drawing itself in (useEnter): links and rings trace from end to end, the rest fades in, each
+ * part at its own moment (--d). A paused page, like a reduced-motion one, shows the figure
+ * finished from the start.
+ */
+:root:not([data-motion='paused']) .collab-fig[data-enter='armed'] .collab-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+}
+
+:root:not([data-motion='paused']) .collab-fig[data-enter='armed'] .collab-fade {
+  opacity: 0;
+}
+
+.collab-fig[data-enter='shown'] .collab-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 0.9s var(--ease-reveal) var(--d, 0s),
+    fill-opacity 0.6s ease calc(var(--d, 0s) + 0.3s);
+}
+
+.collab-fig[data-enter='shown'] .collab-fade {
+  transition: opacity 0.6s var(--ease-reveal) var(--d, 0s);
+}
+
+/* Once drawn and on screen: the atom turns slowly and a spark runs along one link at a time,
+   now outwards, now back towards the centre. */
+@media (prefers-reduced-motion: no-preference) {
+  .collab-atom {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .collab-plate[data-live] .collab-atom {
+    animation: collab-spin 90s linear infinite;
+  }
+
+  .collab-fig:not([data-enter='armed'], [data-enter='shown'])
+    .collab-plate[data-live]
+    .collab-pulse {
+    opacity: 1;
+    animation: collab-pulse 9s linear var(--pd, 0s) infinite both;
+  }
+
+  .collab-plate[data-live] g:nth-of-type(even) > .collab-pulse {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes collab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes collab-pulse {
+  0% {
+    stroke-dashoffset: 6;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  32%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+[data-motion='paused'] .collab-atom,
+[data-motion='paused'] .collab-pulse {
+  animation: none !important;
+}
+
+[data-motion='paused'] .collab-pulse {
+  opacity: 0 !important;
+}

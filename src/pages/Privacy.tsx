@@ -1,6 +1,22 @@
 import { Hero } from '../components/Hero'
+import { ClauseHeading, LegalContents, type Clause } from '../components/LegalContents'
 import { Section } from '../components/Section'
 import { CONTACT, mailto } from '../site'
+
+const clauses = [
+  { id: 'scope', title: 'Scope' },
+  { id: 'information-we-collect', title: 'Information we collect' },
+  { id: 'how-we-use-information', title: 'How we use information' },
+  { id: 'legal-bases', title: 'Legal bases for visitors in the EEA and the UK' },
+  { id: 'sharing-and-transfers', title: 'Sharing and international transfers' },
+  { id: 'how-long-we-keep-it', title: 'How long we keep it' },
+  { id: 'your-rights', title: 'Your rights' },
+  { id: 'local-storage', title: 'Local storage' },
+  { id: 'children-and-students', title: 'Children and students' },
+  { id: 'security', title: 'Security' },
+  { id: 'accessibility', title: 'Accessibility' },
+  { id: 'contact', title: 'Contact' },
+] satisfies Clause[]
 
 export function Privacy() {
   return (
@@ -11,102 +27,104 @@ export function Privacy() {
         lead="How GCG collects, uses, protects and keeps the information you share with us."
       />
       <Section index={false}>
-        <div className="prose prose-numbered max-w-3xl leading-relaxed">
-          <p className="text-sm text-muted">Last updated: 5 December 2026</p>
+        <LegalContents clauses={clauses}>
+          <div className="prose prose-numbered max-w-3xl leading-relaxed">
+            <p className="text-sm text-muted">Last updated: 5 December 2026</p>
 
-          <h2>Scope</h2>
-          <p>
-            This policy applies to information you give Ghoussoub Consulting Group (GCG) when you
-            write or call us about tutoring, VR in schools, the Excellency Program or a research
-            project, and to your use of this website. When a signed agreement applies, it may add
-            its own privacy and confidentiality terms.
-          </p>
+            <ClauseHeading clause={clauses[0]} />
+            <p>
+              This policy applies to information you give Ghoussoub Consulting Group (GCG) when you
+              write or call us about tutoring, VR in schools, the Excellency Program or a research
+              project, and to your use of this website. When a signed agreement applies, it may add
+              its own privacy and confidentiality terms.
+            </p>
 
-          <h2>Information we collect</h2>
-          <p>
-            This website has no forms, no accounts and no advertising or tracking cookies. We
-            collect what you choose to send us by email or phone: your name, email address, phone
-            number, school or organisation, and the content of your message.
-          </p>
-          <p>
-            The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data
-            such as IP address, browser type and the page requested in order to run and secure the
-            service.
-          </p>
+            <ClauseHeading clause={clauses[1]} />
+            <p>
+              This website has no forms, no accounts and no advertising or tracking cookies. We
+              collect what you choose to send us by email or phone: your name, email address, phone
+              number, school or organisation, and the content of your message.
+            </p>
+            <p>
+              The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data
+              such as IP address, browser type and the page requested in order to run and secure the
+              service.
+            </p>
 
-          <h2>How we use information</h2>
-          <ul>
-            <li>To answer your enquiry and provide the service you ask for.</li>
-            <li>To prepare proposals, quotes, lesson plans or project plans.</li>
-            <li>To keep the records that law and good business practice require.</li>
-          </ul>
-          <p>We do not sell personal information, and we do not use it for advertising.</p>
+            <ClauseHeading clause={clauses[2]} />
+            <ul>
+              <li>To answer your enquiry and provide the service you ask for.</li>
+              <li>To prepare proposals, quotes, lesson plans or project plans.</li>
+              <li>To keep the records that law and good business practice require.</li>
+            </ul>
+            <p>We do not sell personal information, and we do not use it for advertising.</p>
 
-          <h2>Legal bases for visitors in the EEA and the UK</h2>
-          <p>
-            Where European or UK data protection law applies, we rely on steps taken at your request
-            before a contract, on the contract itself, on our legitimate interest in answering
-            business communications, and on legal obligations.
-          </p>
+            <ClauseHeading clause={clauses[3]} />
+            <p>
+              Where European or UK data protection law applies, we rely on steps taken at your
+              request before a contract, on the contract itself, on our legitimate interest in
+              answering business communications, and on legal obligations.
+            </p>
 
-          <h2>Sharing and international transfers</h2>
-          <p>
-            We share information only with service providers that help us operate, such as email and
-            hosting providers, and with professional advisers when needed. Because GCG works
-            internationally, information may be processed in Lebanon, France, the European Economic
-            Area, the United States or other places where our providers operate. Where required, we
-            use appropriate safeguards for international transfers.
-          </p>
+            <ClauseHeading clause={clauses[4]} />
+            <p>
+              We share information only with service providers that help us operate, such as email
+              and hosting providers, and with professional advisers when needed. Because GCG works
+              internationally, information may be processed in Lebanon, France, the European
+              Economic Area, the United States or other places where our providers operate. Where
+              required, we use appropriate safeguards for international transfers.
+            </p>
 
-          <h2>How long we keep it</h2>
-          <p>
-            We keep personal information only as long as needed for the purpose it was given,
-            including answering your enquiry, keeping business records, resolving disputes and
-            meeting legal obligations.
-          </p>
+            <ClauseHeading clause={clauses[5]} />
+            <p>
+              We keep personal information only as long as needed for the purpose it was given,
+              including answering your enquiry, keeping business records, resolving disputes and
+              meeting legal obligations.
+            </p>
 
-          <h2>Your rights</h2>
-          <p>
-            Depending on where you live, you may have the right to access, correct, delete or
-            restrict the use of your information, to object to its use, to receive a copy, to
-            withdraw consent, and to complain to a data protection authority. To make a request,
-            write to us at the address below. We may need to confirm your identity first.
-          </p>
+            <ClauseHeading clause={clauses[6]} />
+            <p>
+              Depending on where you live, you may have the right to access, correct, delete or
+              restrict the use of your information, to object to its use, to receive a copy, to
+              withdraw consent, and to complain to a data protection authority. To make a request,
+              write to us at the address below. We may need to confirm your identity first.
+            </p>
 
-          <h2>Local storage</h2>
-          <p>
-            If you switch between light and dark mode, the site saves that choice in your browser’s
-            local storage so the next page looks the same. It holds nothing else and is never sent
-            to us.
-          </p>
+            <ClauseHeading clause={clauses[7]} />
+            <p>
+              If you switch between light and dark mode, the site saves that choice in your
+              browser’s local storage so the next page looks the same. It holds nothing else and is
+              never sent to us.
+            </p>
 
-          <h2>Children and students</h2>
-          <p>
-            This website is not directed at children under 13. Tutoring for minors should be
-            arranged by a parent, guardian, school or other authorised adult.
-          </p>
+            <ClauseHeading clause={clauses[8]} />
+            <p>
+              This website is not directed at children under 13. Tutoring for minors should be
+              arranged by a parent, guardian, school or other authorised adult.
+            </p>
 
-          <h2>Security</h2>
-          <p>
-            We use reasonable safeguards to protect information. No electronic transmission is
-            completely secure, so please do not send sensitive medical, financial or confidential
-            research information in a first message.
-          </p>
+            <ClauseHeading clause={clauses[9]} />
+            <p>
+              We use reasonable safeguards to protect information. No electronic transmission is
+              completely secure, so please do not send sensitive medical, financial or confidential
+              research information in a first message.
+            </p>
 
-          <h2>Accessibility</h2>
-          <p>
-            We want this site to work for everyone and aim to meet WCAG 2.2 level AA: readable
-            contrast in light and dark mode, full keyboard access, visible focus, and no motion for
-            visitors who prefer less. If something gets in your way, tell us the page and the
-            problem and we will fix it.
-          </p>
+            <ClauseHeading clause={clauses[10]} />
+            <p>
+              We want this site to work for everyone and aim to meet WCAG 2.2 level AA: readable
+              contrast in light and dark mode, full keyboard access, visible focus, and no motion
+              for visitors who prefer less. If something gets in your way, tell us the page and the
+              problem and we will fix it.
+            </p>
 
-          <h2>Contact</h2>
-          <p>
-            Questions and requests about privacy or accessibility:{' '}
-            <a href={mailto('Privacy request')}>{CONTACT.email}</a>.
-          </p>
-        </div>
+            <ClauseHeading clause={clauses[11]} />
+            <p>
+              Questions and requests about privacy or accessibility:{' '}
+              <a href={mailto('Privacy request')}>{CONTACT.email}</a>.
+            </p>
+          </div>
+        </LegalContents>
       </Section>
     </>
   )
