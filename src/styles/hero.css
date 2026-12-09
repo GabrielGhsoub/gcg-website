@@ -21,6 +21,20 @@
   --scene-gold: 218 194 150;
 }
 
+/* Thin light orbits on navy read fainter than dark ones on white: the home atom draws its
+   lines a little stronger in the dark theme (the live drawing reads --scene-line too). */
+[data-theme='dark'] .hero[data-scene='atom'] {
+  --scene-line: 1.4;
+}
+
+[data-theme='dark'] .hero[data-scene='atom'] .hero-still path.s-ink {
+  opacity: 0.35;
+}
+
+[data-theme='dark'] .hero[data-scene='atom'] .hero-still circle.s-ink {
+  opacity: 0.31;
+}
+
 /* A soft wash of the brand blue behind everything. */
 .hero-wash {
   position: absolute;
@@ -47,8 +61,9 @@
  * of a drawing sits in a second box like this one and has to rise above the text.
  */
 .hero-stage {
-  /* How far the square is pulled above the top of the page. */
-  --stage-lift: 3.25rem;
+  /* How far the square is pulled above the top of the page: on phones its middle lands in
+     the band where the drawing shows (.hero-art). */
+  --stage-lift: 4.25rem;
   position: absolute;
   top: calc(-1 * var(--stage-lift));
   right: -3rem;
@@ -59,7 +74,7 @@
 
 /* The sum of the two waves is the point of this drawing: lift it clear of the label. */
 .hero[data-scene='wave'] .hero-stage {
-  --stage-lift: 5.5rem;
+  --stage-lift: 6rem;
 }
 
 .hero-figure,
@@ -71,18 +86,26 @@
 }
 
 /*
- * The text starts 10rem down the page (the top padding of the hero). The drawing is whole
- * down to 7.5rem and gone by 11.75rem, wherever its square has been lifted to: faint behind
- * the small label, absent behind the headline.
+ * The text starts 10rem down the page (the top padding of the hero), and the controls of the
+ * top bar sit in its first 3.5rem. On phones the drawing shows only in the band between the
+ * two: it fades in below the controls, is whole from 5.25rem to 7rem and gone by 9rem, a
+ * little above the small label. Measured from the top of the page, wherever its square has
+ * been lifted to.
  */
 .hero-art {
+  --art-in: 3.25rem;
+  --art-whole: 5.25rem;
+  --art-fading: 7rem;
+  --art-out: 9rem;
   opacity: 0.9;
   mask-image:
     radial-gradient(closest-side, #000 55%, transparent 100%),
     linear-gradient(
       to bottom,
-      #000 calc(7.5rem + var(--stage-lift)),
-      transparent calc(11.75rem + var(--stage-lift))
+      transparent calc(var(--art-in) + var(--stage-lift)),
+      #000 calc(var(--art-whole) + var(--stage-lift)),
+      #000 calc(var(--art-fading) + var(--stage-lift)),
+      transparent calc(var(--art-out) + var(--stage-lift))
     );
   mask-composite: intersect;
 }
@@ -294,12 +317,40 @@
   color: var(--color-accent);
 }
 
+/* Without buttons the caption follows the lead more closely. */
+.hero-lead + .hero-caption {
+  margin-top: 1.75rem;
+}
+
+/* The smallest phones: the caption keeps to one line beside its rule (the formula is the
+   part that goes), and the longest headlines lose a line. */
+@media (max-width: 399.98px) {
+  .hero-note {
+    display: none;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .hero {
+    --text-title: 2.125rem;
+  }
+}
+
 @media (min-width: 640px) {
   .hero-stage,
   .hero[data-scene='wave'] .hero-stage {
     --stage-lift: 6rem;
     right: -3.5rem;
     width: 27rem;
+  }
+
+  /* Beside the label now, not above it: clear of the nav links and the Contact button, faint
+     behind the label, absent behind the headline. */
+  .hero-art {
+    --art-in: 3.75rem;
+    --art-whole: 6.25rem;
+    --art-fading: 7.5rem;
+    --art-out: 11.75rem;
   }
 }
 
@@ -347,14 +398,16 @@
   .hero-still {
     mask-image:
       radial-gradient(closest-side, #000 66%, transparent 100%),
-      linear-gradient(to right, transparent 3%, #000 36%);
+      linear-gradient(to right, transparent 3%, #000 36%),
+      linear-gradient(to bottom, transparent 14%, #000 30%);
     mask-composite: intersect;
   }
 
   .hero-art::before {
     mask-image:
       radial-gradient(closest-side, #000 20%, transparent 88%),
-      linear-gradient(to right, transparent 3%, #000 36%);
+      linear-gradient(to right, transparent 3%, #000 36%),
+      linear-gradient(to bottom, transparent 14%, #000 30%);
     mask-composite: intersect;
   }
 

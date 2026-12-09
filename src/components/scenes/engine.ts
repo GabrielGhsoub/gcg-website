@@ -22,6 +22,8 @@ export interface Frame {
   /** The energy colour at a third of its strength and fully clear, for glows. */
   goldSoft: string
   goldClear: string
+  /** How strongly the theme wants the line colour drawn: 1, or a little more (hero.css). */
+  line: number
 }
 
 export interface Scene {
@@ -74,7 +76,10 @@ export function dot(
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-/** The same fade as the still drawing's mask on wide screens (hero.css): round, and towards the text. */
+/**
+ * The same fade as the still drawing's mask on wide screens (hero.css): round, towards the
+ * text, and at the top, where the square can reach up under the links of the top bar.
+ */
 function makeFades(ctx: CanvasRenderingContext2D): CanvasGradient[] {
   const middle = STAGE / 2
   const round = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle)
@@ -86,7 +91,12 @@ function makeFades(ctx: CanvasRenderingContext2D): CanvasGradient[] {
   side.addColorStop(0.03, 'rgb(0 0 0 / 0)')
   side.addColorStop(0.36, '#000')
   side.addColorStop(1, '#000')
-  return [round, side]
+  const top = ctx.createLinearGradient(0, 0, 0, STAGE)
+  top.addColorStop(0, 'rgb(0 0 0 / 0)')
+  top.addColorStop(0.14, 'rgb(0 0 0 / 0)')
+  top.addColorStop(0.3, '#000')
+  top.addColorStop(1, '#000')
+  return [round, side, top]
 }
 
 /**
@@ -120,6 +130,7 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     gold: '',
     goldSoft: '',
     goldClear: '',
+    line: 1,
   }
 
   const scene = create({
@@ -154,6 +165,7 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     frame.gold = `rgb(${gold})`
     frame.goldSoft = `rgb(${gold} / 0.3)`
     frame.goldClear = `rgb(${gold} / 0)`
+    frame.line = parseFloat(style.getPropertyValue('--scene-line')) || 1
   }
 
   const paint = () => {

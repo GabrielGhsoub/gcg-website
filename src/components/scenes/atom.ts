@@ -93,7 +93,7 @@ const create: CreateScene = (host) => {
         const scale = 1 + JUMP * up
         // Further out an electron moves slower, here as on its home orbit.
         angles[k] += ATOM_ORBITS[k].speed * dt * Math.pow(scale, -1.5)
-        drawOrbit(frame, k, m, 1, 0.25)
+        drawOrbit(frame, k, m, 1, 0.25 * frame.line)
         drawOrbit(frame, k, m, 1 + JUMP, 0.5 * up, MID, MID, true, frame.gold)
 
         // The fall has begun: the energy leaves as light, straight away from the nucleus.
@@ -115,7 +115,7 @@ const create: CreateScene = (host) => {
       // Nucleus: a slow breath, brighter while the atom holds extra energy.
       const breath = 1 + 0.08 * Math.sin(t * 0.9)
       glow(frame, MID, MID, (44 + 16 * energy) * breath, 0.5 + 0.3 * energy)
-      ctx.globalAlpha = 0.22
+      ctx.globalAlpha = 0.22 * frame.line
       ctx.strokeStyle = frame.ink
       ctx.lineWidth = frame.px
       ctx.beginPath()

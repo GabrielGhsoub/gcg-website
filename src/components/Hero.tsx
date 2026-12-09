@@ -118,7 +118,11 @@ export function Hero({
 
   return (
     <section
-      className="hero relative isolate px-6 pt-40 pb-10 lg:pt-36 lg:pb-16"
+      className={cn(
+        'hero relative isolate px-6 pt-40 lg:pt-36 lg:pb-16',
+        // Without buttons (legal pages, contact) the short caption ends the hero: less room under it.
+        children ? 'pb-10' : 'pb-4',
+      )}
       data-scene={scene}
       data-found={found ? 'true' : undefined}
       style={{ '--hero-step': `${step}ms`, '--hero-words': headline.count } as CSSProperties}
