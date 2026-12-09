@@ -3,7 +3,7 @@
 export const BASE = import.meta.env.BASE_URL
 /** The base without its closing slash, as react-router wants it. */
 export const BASENAME = BASE.replace(/\/$/, '')
-export const ORIGIN = 'https://gabrielghsoub.github.io'
+export const ORIGIN = 'https://gcginnovate.com'
 
 /** Address of a page or public file inside the site, e.g. url('tutoring/'). */
 export function url(path = ''): string {

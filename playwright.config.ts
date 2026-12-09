@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const LOCAL_URL = 'http://localhost:4173/gcg-website/'
+const LOCAL_URL = 'http://localhost:4173/'
 const baseURL = process.env.BASE_URL ?? LOCAL_URL
 const isLocal = baseURL === LOCAL_URL
 const chromiumPath = process.env.CHROMIUM_PATH

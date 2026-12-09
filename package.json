@@ -13,7 +13,7 @@
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test:e2e:live": "BASE_URL=https://gabrielghsoub.github.io/gcg-website/ playwright test",
+    "test:e2e:live": "BASE_URL=https://gcginnovate.com/ playwright test",
     "prepare": "husky",
     "typecheck": "tsc -b",
     "verify": "npm run format:check && npm run check && npm run build && npm run test:e2e"

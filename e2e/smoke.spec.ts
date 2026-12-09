@@ -67,7 +67,7 @@ for (const { path, title } of pages) {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      `https://gabrielghsoub.github.io/gcg-website/${path}`,
+      `https://gcginnovate.com/${path}`,
     )
 
     await scrollThrough(page)
@@ -106,7 +106,7 @@ test('desktop navigation reaches every service page', async ({ page, isMobile })
 
   for (const { name, path, title } of pages) {
     await nav.getByRole('link', { name }).click()
-    await expect(page).toHaveURL(new RegExp(`/gcg-website/${path}$`))
+    await expect(page).toHaveURL(new RegExp(`/${path}$`))
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
     await expect(page).toHaveTitle(new RegExp(`^${title}`))
     await expect(page.locator('h1')).toBeVisible()
@@ -175,16 +175,16 @@ test('unknown addresses show the not found page', async ({ page }) => {
 
 test('addresses of the previous site lead to the new pages', async ({ page }) => {
   await page.goto('services/tutoring')
-  await expect(page).toHaveURL(/\/gcg-website\/tutoring\/$/)
+  await expect(page).toHaveURL(/\/tutoring\/$/)
 
   await page.goto('careers')
-  await expect(page).toHaveURL(/\/gcg-website\/contact\/$/)
+  await expect(page).toHaveURL(/\/contact\/$/)
 })
 
 test('search engine files are served', async ({ request }) => {
   const sitemap = await request.get('sitemap.xml')
   expect(sitemap.ok()).toBe(true)
-  expect(await sitemap.text()).toContain('https://gabrielghsoub.github.io/gcg-website/tutoring/')
+  expect(await sitemap.text()).toContain('https://gcginnovate.com/tutoring/')
 
   const robots = await request.get('robots.txt')
   expect(robots.ok()).toBe(true)

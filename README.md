@@ -1,7 +1,7 @@
 # GCG Website
 
 Public website of Ghoussoub Consulting Group, served by GitHub Pages at
-<https://gabrielghsoub.github.io/gcg-website/>.
+<https://gcginnovate.com/>.
 
 ## How it is built
 
@@ -32,7 +32,7 @@ To add a page, write a component in `src/pages` and add it to `src/routes.tsx` (
 
 ```bash
 npm install
-npm run dev      # local site at http://localhost:5173/gcg-website/
+npm run dev      # local site at http://localhost:5173/
 npm run verify   # format check, lint, typecheck, build and browser tests
 ```
 

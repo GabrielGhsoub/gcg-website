@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://gabrielghsoub.github.io/gcg-website/
+  SITE_URL: https://gcginnovate.com/
 
 jobs:
   build:

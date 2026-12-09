@@ -5,8 +5,8 @@ import { sitePages } from './scripts/site-pages'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // The site is served from https://gabrielghsoub.github.io/gcg-website/
-  base: '/gcg-website/',
+  // The site is served from the root of https://gcginnovate.com/
+  base: '/',
   // Every page is its own HTML file, written by the sitePages plugin.
   appType: 'mpa',
   plugins: [react(), tailwindcss(), sitePages()],
