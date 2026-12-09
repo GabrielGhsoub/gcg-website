@@ -74,6 +74,21 @@ export function dot(
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
+/** The same fade as the still drawing's mask on wide screens (hero.css): round, and towards the text. */
+function makeFades(ctx: CanvasRenderingContext2D): CanvasGradient[] {
+  const middle = STAGE / 2
+  const round = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle)
+  round.addColorStop(0, '#000')
+  round.addColorStop(0.66, '#000')
+  round.addColorStop(1, 'rgb(0 0 0 / 0)')
+  const side = ctx.createLinearGradient(0, 0, STAGE, 0)
+  side.addColorStop(0, 'rgb(0 0 0 / 0)')
+  side.addColorStop(0.03, 'rgb(0 0 0 / 0)')
+  side.addColorStop(0.36, '#000')
+  side.addColorStop(1, '#000')
+  return [round, side]
+}
+
 /**
  * Paint `create`'s scene on the canvas inside `stage` until the returned function is called.
  * The loop sleeps while the hero is off screen, the tab is hidden, motion is paused from the
@@ -126,6 +141,11 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
   let centreY = 0
   let targetX = 0
   let targetY = 0
+  let scrollY = window.scrollY
+  // Beside the text (wide screens) the canvas fades itself out: a CSS mask over a canvas that
+  // changes every frame would be recomposited every frame, which laptops feel.
+  const wide = window.matchMedia('(min-width: 1024px)')
+  let fades: CanvasGradient[] = []
 
   const readTheme = () => {
     const style = getComputedStyle(stage)
@@ -145,6 +165,16 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     scene.draw(frame)
+    if (wide.matches) {
+      if (!fades.length) fades = makeFades(ctx)
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'destination-in'
+      for (const fade of fades) {
+        ctx.fillStyle = fade
+        ctx.fillRect(0, 0, STAGE, STAGE)
+      }
+      ctx.globalCompositeOperation = 'source-over'
+    }
   }
 
   const tick = (now: number) => {
@@ -156,7 +186,7 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     const ease = 1 - Math.exp(-frame.dt * 3.5)
     frame.pointerX += (targetX - frame.pointerX) * ease
     frame.pointerY += (targetY - frame.pointerY) * ease
-    frame.scroll = clamp(window.scrollY / heroHeight, 0, 1)
+    frame.scroll = clamp(scrollY / heroHeight, 0, 1)
     if (!cssFollowsScroll && Math.abs(frame.scroll - away) > 0.002) {
       away = frame.scroll
       hero.style.setProperty('--hero-away', away.toFixed(3))
@@ -191,6 +221,7 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     }
     frame.px = size ? STAGE / size : 1
     heroHeight = Math.max(1, hero.getBoundingClientRect().height)
+    scrollY = window.scrollY
     centreX = box.left + box.width / 2
     centreY = box.top + window.scrollY + box.height / 2
     // Resizing wipes a canvas: repaint at once, also while the loop sleeps.
@@ -219,7 +250,12 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
   })
   attributes.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] })
 
+  const onScroll = () => {
+    scrollY = window.scrollY
+  }
+
   window.addEventListener('pointermove', onPointer, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('visibilitychange', update)
   reduced.addEventListener('change', update)
 
@@ -233,6 +269,7 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     views.disconnect()
     attributes.disconnect()
     window.removeEventListener('pointermove', onPointer)
+    window.removeEventListener('scroll', onScroll)
     document.removeEventListener('visibilitychange', update)
     reduced.removeEventListener('change', update)
     scene.dispose?.()

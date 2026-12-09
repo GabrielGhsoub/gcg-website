@@ -304,12 +304,14 @@
 }
 
 @media (min-width: 1024px) {
-  .hero-backdrop {
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(100% - 7rem),
-      transparent calc(100% - 0.75rem)
-    );
+  /* The drawing fades into the page before the hero ends: a veil of the page colour on top
+     costs nothing per frame, where a mask over the live canvas would. */
+  .hero-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 7rem;
+    background: linear-gradient(to bottom, transparent, var(--color-page) 90%);
   }
 
   /* Centred between a line a little below the top and the bottom edge (auto margins). */
@@ -333,12 +335,27 @@
     white-space: nowrap;
   }
 
-  /* Beside the text now: full strength, fading only towards the text column. */
+  /*
+   * Beside the text now: full strength, fading only towards the text column. The live canvas
+   * paints this fade itself (engine.ts), so only the still drawing and the dot grid carry it.
+   */
   .hero-art {
     opacity: 1;
+    mask-image: none;
+  }
+
+  .hero-still {
     mask-image:
       radial-gradient(closest-side, #000 66%, transparent 100%),
       linear-gradient(to right, transparent 3%, #000 36%);
+    mask-composite: intersect;
+  }
+
+  .hero-art::before {
+    mask-image:
+      radial-gradient(closest-side, #000 20%, transparent 88%),
+      linear-gradient(to right, transparent 3%, #000 36%);
+    mask-composite: intersect;
   }
 
   .hero-title {
@@ -362,7 +379,7 @@
 /* ---------- The orbits of the closing card (src/components/Orbits.tsx) ---------- */
 
 .orbits-turn {
-  transform-origin: 300px 300px;
+  transform-origin: 50% 50%;
   animation: orbits-turn 140s linear infinite;
 }
 
@@ -378,6 +395,28 @@
 }
 
 /* ---------- Everything that moves ---------- */
+
+/*
+ * With motion paused from the footer, an entrance held at its first frame would leave the
+ * headline hidden, and a scroll-linked drift would freeze wherever it was. Skip them all.
+ */
+[data-motion='paused']
+  :is(
+    .hero-eyebrow,
+    .hero-word > span,
+    .hero-accent,
+    .hero-lead,
+    .hero-aside,
+    .hero-actions,
+    .hero-caption,
+    .hero-caption-rule,
+    .hero-art,
+    .hero-figure,
+    .hero-hit,
+    .hero-content
+  ) {
+  animation: none !important;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-eyebrow {

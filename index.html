@@ -44,6 +44,13 @@
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
         document.documentElement.setAttribute('data-theme', theme)
+        // Motion paused from the footer on an earlier visit: before first paint too, so the
+        // page never starts moving only to stop.
+        try {
+          if (localStorage.getItem('gcg-motion') === 'paused') {
+            document.documentElement.setAttribute('data-motion', 'paused')
+          }
+        } catch (e) {}
       })()
     </script>
     <link rel="stylesheet" href="/src/styles/main.css" />
