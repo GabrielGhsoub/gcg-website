@@ -1,4 +1,13 @@
-import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from 'react'
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { ArrowRight, type LucideIcon } from 'lucide-react'
 import { useOnScreen } from '../hooks/useOnScreen'
 import { usePointerGlow } from '../hooks/usePointerGlow'
@@ -166,11 +175,59 @@ function Steps({ items }: { items: Feature[] }) {
   )
 }
 
+/**
+ * How a grid of cards behaves on phones (below 640px), where it would otherwise be a long
+ * column of tall cards. Wider screens show the usual grid either way.
+ * - `compact`: the icon sits beside the title and the cards are tighter.
+ * - `row`: compact cards in a row that scrolls sideways and snaps to each card; the next card
+ *   peeks in from the edge and a thin gold mark shows how far along the row you are.
+ */
+export type PhonePlan = 'compact' | 'row'
+
+/**
+ * True once the element really scrolls sideways. Only then is it worth a stop in the Tab
+ * order (where the arrow keys scroll it) and a name for screen readers; on wider screens the
+ * same element is a plain grid. Starts false, as in the page's HTML.
+ */
+function useScrollsSideways<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [scrolls, setScrolls] = useState(false)
+  useEffect(() => {
+    const element = ref.current
+    if (!element || typeof ResizeObserver === 'undefined') return
+    const measure = () => setScrolls(element.scrollWidth - element.clientWidth > 1)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [])
+  return [ref, scrolls] as const
+}
+
+interface FeaturesProps {
+  items: Feature[]
+  /** Show them as steps 01, 02, 03. */
+  numbered?: boolean
+  /** A shorter layout for phones (see PhonePlan). */
+  phone?: PhonePlan
+  /** For `phone="row"`: the id of the heading that names the row for screen readers. */
+  labelledBy?: string
+}
+
 /** A grid of cards, each with an optional icon. `numbered` shows them as steps 01, 02, 03. */
-export function Features({ items, numbered }: { items: Feature[]; numbered?: boolean }) {
+export function Features({ items, numbered, phone, labelledBy }: FeaturesProps) {
+  const [row, scrolls] = useScrollsSideways<HTMLDivElement>()
   if (numbered) return <Steps items={items} />
-  return (
-    <ul className={cn('grid gap-4', COLUMNS[items.length] ?? COLUMNS[3])}>
+  const columns = COLUMNS[items.length] ?? COLUMNS[3]
+  const list = (
+    <ul
+      className={cn(
+        phone === 'row' ? 'gcg-row-list flex gap-3 sm:grid sm:gap-4' : 'grid',
+        phone === 'compact' && 'gap-3 sm:gap-4',
+        !phone && 'gap-4',
+        columns,
+      )}
+    >
       {items.map((item, index) => {
         const Icon = item.icon
         return (
@@ -179,7 +236,7 @@ export function Features({ items, numbered }: { items: Feature[]; numbered?: boo
             key={item.title}
             variant="rise"
             delay={stagger(index)}
-            className={cn(CARD, 'p-5')}
+            className={cn(CARD, phone ? 'p-4 sm:p-5' : 'p-5', phone && Icon && 'gcg-feature')}
           >
             {Icon && (
               <span aria-hidden="true" className="gcg-icon">
@@ -187,15 +244,42 @@ export function Features({ items, numbered }: { items: Feature[]; numbered?: boo
               </span>
             )}
             <h3
-              className={cn('font-display text-lg leading-snug font-bold text-ink', Icon && 'mt-4')}
+              className={cn(
+                'font-display text-lg leading-snug font-bold text-ink',
+                Icon && (phone ? 'sm:mt-4' : 'mt-4'),
+              )}
             >
               {item.title}
             </h3>
-            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{item.text}</p>
+            <p
+              className={cn(
+                'text-[0.9375rem] leading-relaxed text-muted',
+                phone ? 'mt-2 sm:mt-1.5' : 'mt-1.5',
+              )}
+            >
+              {item.text}
+            </p>
           </Reveal>
         )
       })}
     </ul>
+  )
+  if (phone !== 'row') return list
+  return (
+    <div className="gcg-row-wrap" style={{ '--n': items.length } as CSSProperties}>
+      <div
+        ref={row}
+        className="gcg-row"
+        role={scrolls ? 'region' : undefined}
+        aria-labelledby={scrolls ? labelledBy : undefined}
+        tabIndex={scrolls ? 0 : undefined}
+      >
+        {list}
+      </div>
+      <span aria-hidden="true" className="gcg-row-hint">
+        <span className="gcg-row-thumb" />
+      </span>
+    </div>
   )
 }
 
@@ -281,10 +365,13 @@ export function Split({ children, top }: { children: ReactNode; top?: boolean })
 export function SplitText({
   eyebrow,
   title,
+  id,
   children,
 }: {
   eyebrow?: string
   title: string
+  /** An id for the heading, so a block further down can be named after it. */
+  id?: string
   children?: ReactNode
 }) {
   return (
@@ -292,6 +379,7 @@ export function SplitText({
     <Reveal variant="blur" className="max-w-2xl">
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <h2
+        id={id}
         className={cn(
           'font-display text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl',
           eyebrow && 'mt-2',

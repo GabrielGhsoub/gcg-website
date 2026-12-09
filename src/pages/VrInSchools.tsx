@@ -188,12 +188,12 @@ export function VrInSchools() {
         title="Everything a school needs to start, and to keep going."
         decor="lens"
       >
-        <Features items={service} />
+        <Features items={service} phone="compact" />
       </Section>
 
       <Section tone="navy" decor="orbit" eyebrow="Why VR">
         <Split>
-          <SplitText title="A new dimension in learning.">
+          <SplitText id="why-vr" title="A new dimension in learning.">
             <p>
               Virtual reality goes beyond the textbook. Students learn complex ideas by experiencing
               them: standing beside a planet, looking inside the human body, turning a molecule
@@ -208,8 +208,8 @@ export function VrInSchools() {
             eager
           />
         </Split>
-        <div className="mt-10 md:mt-14">
-          <Features items={reasons} />
+        <div className="mt-8 md:mt-14">
+          <Features items={reasons} phone="row" labelledBy="why-vr" />
         </div>
       </Section>
 
@@ -240,7 +240,7 @@ export function VrInSchools() {
               as="li"
               key={item.doi}
               delay={stagger(index)}
-              className={`${CARD} flex flex-col p-6`}
+              className={`${CARD} flex flex-col p-5 sm:p-6`}
             >
               <span aria-hidden="true" className="cite-index">
                 [{index + 1}]

@@ -92,6 +92,23 @@
   }
 }
 
+/*
+ * In a row that scrolls sideways on phones, a card waiting off to the side is not "below the
+ * fold": it would stay hidden until swiped in and then arrive late. Those cards are simply
+ * there (their icons still draw themselves as they come into view).
+ */
+@media (width < 40rem) {
+  .gcg-row .gcg-row-list > [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The row reaches the screen's edges, where the section clips: the ring goes inside. */
+  .gcg-row:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
 /* On the gradient the gold of the brand is the focus ring that shows. */
 .gcg-cta :focus-visible {
   outline-color: var(--color-gold);
@@ -441,6 +458,153 @@ html {
 
     .gcg-card:hover .gcg-icon::before {
       opacity: 1;
+    }
+  }
+
+  /* ---------- Phone layouts of a card grid (Features `phone`) ---------- */
+
+  /*
+   * Below 640px a card grid is one column, and tall cards with the icon on top make it a long
+   * scroll. These layouts keep every word and only change the arrangement on phones.
+   */
+  @media (width < 40rem) {
+    /* The icon beside the title, the text across the whole card underneath. */
+    .gcg-feature {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.875rem;
+    }
+
+    .gcg-feature > p {
+      grid-column: 1 / -1;
+    }
+
+    .gcg-feature > .gcg-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    /*
+     * The row runs from one edge of the screen to the other (through the section's 1.5rem
+     * side padding), so the next card visibly peeks in and invites a swipe. It stops on each
+     * card.
+     */
+    .gcg-row {
+      container-type: inline-size;
+      margin-inline: -1.5rem;
+      padding-block: 0.5rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1.5rem;
+      scrollbar-color: var(--color-line-strong) transparent;
+      scrollbar-width: thin;
+    }
+
+    .gcg-row-list {
+      width: max-content;
+      padding-inline: 1.5rem;
+    }
+
+    /* About four fifths of the space between the margins: enough of the next card shows. */
+    .gcg-row-list > li {
+      flex: none;
+      width: calc((100cqi - 3rem) * 0.82);
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gcg-row {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* The progress mark only exists where the browser can tie it to the row's scrolling. */
+  .gcg-row-hint {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) and (timeline-scope: --gcg-row) {
+    @media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+      .gcg-row-wrap {
+        timeline-scope: --gcg-row;
+      }
+
+      .gcg-row {
+        scroll-timeline: --gcg-row inline;
+        scrollbar-width: none;
+      }
+
+      /* A short hairline under the row; the gold mark on it travels as the row scrolls. */
+      .gcg-row-hint {
+        position: relative;
+        display: block;
+        width: 6rem;
+        height: 1px;
+        margin-top: 0.75rem;
+        background: var(--color-line-strong);
+      }
+
+      .gcg-row-thumb {
+        position: absolute;
+        top: -1px;
+        left: 0;
+        width: calc(100% / var(--n));
+        height: 3px;
+        border-radius: 3px;
+        background: var(--color-gold);
+        animation: gcg-row-progress linear both;
+        animation-timeline: --gcg-row;
+      }
+
+      /* Cards half out of the row step back a little; the one in front is at full strength. */
+      .gcg-row-list > li {
+        animation: gcg-row-focus linear both;
+        animation-timeline: view(inline);
+      }
+
+      /* The pause button stops these too: the row is then a plain scrolling row. */
+      [data-motion='paused'] .gcg-row {
+        scrollbar-width: thin;
+      }
+
+      [data-motion='paused'] .gcg-row-hint {
+        display: none;
+      }
+
+      [data-motion='paused'] .gcg-row-list > li {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes gcg-row-progress {
+    to {
+      translate: calc((var(--n) - 1) * 100%) 0;
+    }
+  }
+
+  @keyframes gcg-row-focus {
+    entry 0% {
+      opacity: 0.5;
+      scale: 0.95;
+    }
+
+    entry 100% {
+      opacity: 1;
+      scale: 1;
+    }
+
+    exit 0% {
+      opacity: 1;
+      scale: 1;
+    }
+
+    exit 100% {
+      opacity: 0.5;
+      scale: 0.95;
     }
   }
 
