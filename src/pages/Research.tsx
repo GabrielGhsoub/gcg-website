@@ -1,4 +1,5 @@
 import { ChartNoAxesCombined, Leaf, Lightbulb, PackageCheck, Workflow } from 'lucide-react'
+import { CollabFigure } from '../components/CollabFigure'
 import { ButtonLink, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
 import { EquationBand } from '../components/EquationBand'
 import { Reveal } from '../components/Reveal'
@@ -99,6 +100,7 @@ export function Research() {
             </p>
           </Reveal>
         </Split>
+        <CollabFigure />
       </Section>
 
       <Cta
