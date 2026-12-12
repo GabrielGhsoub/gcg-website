@@ -1,11 +1,10 @@
 import { useEffect, type RefObject } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { SceneName } from './geometry'
-import { loadScene } from './index'
 
 /**
  * Brings the drawing inside `stage` to life: once the page is alive and the browser has a
- * quiet moment, the scene's own file is downloaded and takes over from the still drawing.
+ * quiet moment, the drawing engine is downloaded and takes over from the still drawing.
  * Visitors who ask for reduced motion keep the still drawing and download nothing.
  */
 export function useScene(stage: RefObject<HTMLElement | null>, scene: SceneName): void {
@@ -21,9 +20,9 @@ export function useScene(stage: RefObject<HTMLElement | null>, scene: SceneName)
     let cancelled = false
     let stop = () => {}
     const load = () => {
-      loadScene(scene)
-        .then((start) => {
-          if (!cancelled) stop = start(element)
+      import('./engine')
+        .then(({ startScene }) => {
+          if (!cancelled) stop = startScene(element, scene)
         })
         // Without its file (offline, or a new version just went live) the still drawing stays.
         .catch(() => {})
