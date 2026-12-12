@@ -29,7 +29,7 @@ export function Privacy() {
       <Section index={false}>
         <LegalContents clauses={clauses}>
           <div className="prose prose-numbered max-w-3xl leading-relaxed">
-            <p className="text-sm text-muted">Last updated: 5 December 2026</p>
+            <p className="text-sm text-muted">Last updated: 12 December 2026</p>
 
             <ClauseHeading clause={clauses[0]} />
             <p>
@@ -41,9 +41,14 @@ export function Privacy() {
 
             <ClauseHeading clause={clauses[1]} />
             <p>
-              This website has no forms, no accounts and no advertising or tracking cookies. We
-              collect what you choose to send us by email or phone: your name, email address, phone
-              number, school or organisation, and the content of your message.
+              This website has no accounts and no advertising or tracking cookies. We collect what
+              you choose to send us through the contact form, by email or by phone: your name, email
+              address, phone number, school or organisation, and the content of your message.
+            </p>
+            <p>
+              The contact form is handled by GCG's own mail server, which sends your message to our
+              inbox and keeps no other copy. To stop abuse it holds your IP address in memory for an
+              hour at most, and it never stores it.
             </p>
             <p>
               The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data
