@@ -65,8 +65,6 @@
 
   /* Lab labels (indices, figure numbers, units) and typeset equations: system fonts only. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-math:
-    'STIX Two Text', 'Cambria Math', Cambria, 'Times New Roman', Times, 'Noto Serif', serif;
 
   /* The one easing curve used for every reveal. */
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
@@ -90,7 +88,6 @@
    * cards and text adapt on their own.
    */
   --band-paper: #f2f4f7;
-  --band-grid: rgb(7 7 91 / 0.075);
   --band-navy: var(--gradient-brand);
   --band-navy-edge: transparent;
   color-scheme: light;
@@ -111,12 +108,11 @@
   --color-primary-hover: #ffffff;
   --color-on-primary: #07075b;
   --hero-glow:
-    radial-gradient(60% 90% at 90% 0%, rgb(58 58 170 / 0.55) 0%, transparent 65%),
+    radial-gradient(60% 90% at 90% 0%, rgb(58 58 170 / 0.4) 0%, transparent 65%),
     linear-gradient(180deg, #07075b 0%, transparent 100%);
   --band-paper: #09093a;
-  --band-grid: rgb(255 255 255 / 0.06);
   /* On the dark page a navy band is a deep navy a little lighter than the page; its edge
-     hairlines and grid carry the rest of the separation. */
+     hairlines carry the rest of the separation. */
   --band-navy:
     radial-gradient(80% 130% at 100% 0%, rgb(60 60 150 / 0.28) 0%, transparent 62%),
     linear-gradient(165deg, #10105a 0%, #14146a 55%, #1a1a70 100%);
@@ -144,16 +140,6 @@ body {
   min-height: 100vh;
 }
 
-::selection {
-  background-color: var(--color-navy);
-  color: #ffffff;
-}
-
-[data-theme='dark'] ::selection {
-  background-color: var(--color-gold);
-  color: var(--color-navy-deep);
-}
-
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -179,13 +165,11 @@ a:not([class]):hover {
   mask: url('/gcg-mark.svg') center / contain no-repeat;
 }
 
-/* Top bar once the page has scrolled: frosted glass. */
+/* Top bar once the page has scrolled: a near-solid sheet over the page and one soft hairline.
+   No blur: a blur would be redrawn on every frame of every scroll. */
 .glass {
-  /* Nearly opaque instead of blurred: a blur would be redrawn on every frame of the moving
-     drawings and of every scroll. */
   background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
 /*
@@ -207,15 +191,6 @@ a:not([class]):hover {
 /* The closing contact card and other gradient surfaces. */
 .bg-brand-gradient {
   background: var(--gradient-brand);
-}
-
-/* A tiny instrument label: figure numbers, indices, units. */
-.lab-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* Long legal text. */
@@ -254,11 +229,5 @@ a:not([class]):hover {
 
   [data-reveal='armed'] {
     transform: none;
-  }
-
-  /* Without the blur, a translucent bar lets page text show through: go opaque. */
-  .glass {
-    background: var(--color-surface);
-    backdrop-filter: none;
   }
 }

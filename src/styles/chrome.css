@@ -1,7 +1,8 @@
 /*
  * Everything around the pages: the top bar, the change from page to page, the theme switch,
- * the phone menu and the footer. This file is read before the rules of main.css, so a rule
- * here that replaces one of those needs the stronger selector.
+ * the phone menu and the footer. Nothing here moves on its own or with the scroll: only on a
+ * click, a change of page, the pointer or keyboard focus. This file is read before the rules
+ * of main.css, so a rule here that replaces one of those needs the stronger selector.
  */
 
 /* ---------- Small touches for the whole site ---------- */
@@ -75,78 +76,6 @@ section[tabindex='-1']:focus {
 
 /* ---------- Top bar ---------- */
 
-/* The line under the bar. It may glow up and down, never sideways out of the window. */
-.bar-line {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  overflow-x: clip;
-  pointer-events: none;
-}
-
-/* Scroll progress: the line fills in gold from the left as the page is read. */
-.bar-progress {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-gold) 30%, transparent),
-    var(--color-gold) 70%
-  );
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-/* Browsers that can tie an animation to the scroll position need no script for it. */
-@supports (animation-timeline: scroll()) {
-  .bar-progress {
-    animation: bar-progress linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-
-@keyframes bar-progress {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* A beam of light crosses the bar once when a new page opens. */
-.bar-beam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-gold) 70%, #f3e3c3);
-  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--color-gold) 75%, transparent);
-  opacity: 0;
-  animation: bar-beam 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-@keyframes bar-beam {
-  0% {
-    opacity: 1;
-    transform: translateX(-100%);
-  }
-
-  75% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(223%);
-  }
-}
-
 /* The atom mark turns once under the pointer or keyboard focus, and unwinds afterwards. */
 .brand-atom {
   display: inline-block;
@@ -189,8 +118,8 @@ section[tabindex='-1']:focus {
   }
 }
 
-/* Links of the bar: a gold underline draws from the left and leaves to the right. The current
-   page keeps its own sliding underline. */
+/* Links of the bar: under the pointer or keyboard focus a gold underline draws from the left
+   and leaves to the right. The current page keeps its own still underline. */
 .nav-link::after {
   content: '';
   position: absolute;
@@ -393,39 +322,6 @@ html[data-theme-switch] ::after {
   }
 }
 
-/* A page of the notebook: faint dots, and the atom drawing itself in the free corner. */
-.site-drawer::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(circle, var(--color-line-strong) 0.75px, transparent 1.25px);
-  background-size: 18px 18px;
-  opacity: 0.45;
-  mask-image: linear-gradient(200deg, #000, transparent 55%);
-  pointer-events: none;
-}
-
-.drawer-orbits {
-  position: absolute;
-  right: -6.5rem;
-  bottom: 7.5rem;
-  z-index: -1;
-  width: 19rem;
-  height: 19rem;
-  color: var(--color-line-strong);
-  pointer-events: none;
-}
-
-/* Short screens: a smaller atom, lower down, so it stays under the last link. */
-@media (max-height: 52rem) {
-  .drawer-orbits {
-    bottom: 5.5rem;
-    width: clamp(10rem, calc(100dvh - 32rem), 19rem);
-    height: clamp(10rem, calc(100dvh - 32rem), 19rem);
-  }
-}
-
 .drawer-link-number {
   min-width: 1.25rem;
   color: var(--color-accent);
@@ -440,52 +336,9 @@ html[data-theme-switch] ::after {
   transform: translateX(4px);
 }
 
-/* ---------- The atom sketch (menu and footer) ---------- */
-
-.orbit-sketch-spin {
-  transform-origin: 50% 50%;
-  animation: orbit-sketch-spin 120s linear infinite;
-}
-
-.orbit-sketch-spin[data-paused] {
-  animation-play-state: paused;
-}
-
-@keyframes orbit-sketch-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* While it is drawn, each orbit is one dash as long as its path, pulled back and let go.
-   Afterwards it is a plain line again, so the ellipse closes without a seam. */
-
-.site-drawer .orbit-sketch-line,
-.site-footer[data-drawing='go'] .orbit-sketch-line {
-  animation: orbit-sketch-draw 1.5s var(--ease-reveal) backwards;
-  animation-delay: calc(0.25s + var(--i) * 0.16s);
-}
-
-.site-footer[data-drawing='armed'] .orbit-sketch-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-@keyframes orbit-sketch-draw {
-  from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-}
-
 /* ---------- Footer ---------- */
 
-/* Nothing of the closing drawing may stick out, sideways or below. */
+/* Nothing in the footer may make the page scroll sideways. */
 .site-footer {
   overflow: clip;
 }
@@ -687,96 +540,6 @@ html[data-theme-switch] ::after {
   }
 }
 
-/*
- * The closing plate under the footer: a ruler, the letters GCG in outline, cut by the bottom
- * edge of the page, and the atom sketch beside them. All of it is decoration.
- */
-.footer-plate {
-  position: relative;
-  z-index: -1;
-  pointer-events: none;
-  user-select: none;
-  view-timeline: --footer-plate block;
-}
-
-.footer-plate-inner {
-  position: relative;
-  /* Keeps the negative margin of the letters inside, so the footer really ends early. */
-  display: flow-root;
-}
-
-/* A hairline with a short tick every 10 px and a longer one every 50 px. */
-.footer-ruler {
-  height: 10px;
-  border-top: 1px solid var(--color-line-strong);
-  background:
-    linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px) 0 0 / 50px 9px repeat-x,
-    linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px) 0 0 / 10px 5px repeat-x;
-  mask-image: linear-gradient(90deg, #000 25%, transparent 85%);
-}
-
-.footer-wordmark {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: max-content;
-  margin-top: 1.25rem;
-  /* The bottom edge of the page cuts through the letters. */
-  margin-bottom: -0.13em;
-  font-family: var(--font-display);
-  font-size: clamp(9rem, 25vw, 19rem);
-  font-weight: 900;
-  line-height: 0.74;
-  letter-spacing: -0.02em;
-  /* Outlined letters: a stroke twice as wide as it should look, with the inner half painted
-     over in the colour of the page. That also hides the seams inside the letter shapes, and
-     lets the atom pass behind the letters. */
-  color: var(--color-page);
-  -webkit-text-stroke: 2.5px var(--color-line-strong);
-  paint-order: stroke fill;
-}
-
-.footer-orbits {
-  position: absolute;
-  right: -1rem;
-  bottom: -40%;
-  width: clamp(14rem, 30vw, 24rem);
-  aspect-ratio: 1;
-  color: var(--color-line-strong);
-}
-
-/* Phones: smaller letters, and a smaller atom further out, so the two sit side by side. */
-@media (max-width: 639.98px) {
-  .footer-wordmark {
-    font-size: 7.5rem;
-  }
-
-  .footer-orbits {
-    right: -3rem;
-    bottom: -45%;
-    width: 9rem;
-  }
-}
-
-/* Where the browser can follow the scroll position, the letters rise out of the bottom edge
-   as the footer comes into view. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .footer-wordmark {
-      animation: footer-wordmark-rise linear both;
-      animation-timeline: --footer-plate;
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-
-@keyframes footer-wordmark-rise {
-  from {
-    opacity: 0.2;
-    transform: translateY(45%);
-  }
-}
-
 /* ---------- The "Pause motion" button of the footer ---------- */
 
 .motion-toggle {
@@ -790,29 +553,14 @@ html[data-theme-switch] ::after {
   animation-play-state: paused !important;
 }
 
-/* The scroll progress line only moves when the visitor scrolls: it keeps working. */
-html[data-motion='paused'] .bar-progress {
-  animation-play-state: running !important;
-}
-
 /* A short entrance that is held at its first frame would leave its element hidden or half
    drawn. With motion paused, the entrances of this file are skipped instead. */
 [data-motion='paused'] :where(:focus-visible),
 [data-motion='paused'] .page-enter,
 [data-motion='paused'] .brand-atom .gcg-mark,
 [data-motion='paused'] .menu-icon[data-closing] line,
-[data-motion='paused'] .orbit-sketch-line,
 [data-motion='paused'] .footer-link-out svg,
 [data-motion='paused'] .back-to-top-rocket,
-[data-motion='paused'] .back-to-top-spark,
-[data-motion='paused'] .footer-wordmark {
+[data-motion='paused'] .back-to-top-spark {
   animation: none !important;
-}
-
-[data-motion='paused'] .bar-beam {
-  display: none;
-}
-
-[data-motion='paused'] .site-footer[data-drawing='armed'] .orbit-sketch-line {
-  stroke-dasharray: none;
 }
