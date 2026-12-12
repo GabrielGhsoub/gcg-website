@@ -1,56 +1,28 @@
 import {
   DISCOVERY_EVENT,
   closeDiscoveries,
+  forgetDiscoveries,
+  foundDiscoveries,
+  isDiscoveryId,
   openDiscoveries,
   type DiscoveryId,
 } from '../lib/discovery'
-import {
-  DISCOVERIES,
-  TOTAL,
-  discoveryOf,
-  isDiscoveryId,
-  tileNumber,
-  type Discovery,
-} from './discoveries'
+import { DISCOVERIES, TOTAL, discoveryOf, tileNumber, type Discovery } from './discoveries'
 import { h, isTouchDevice } from './dom'
 
 /**
- * The lab notebook: it remembers which surprises this visitor has found, says so in a small
- * note at the bottom of the screen, and lists all eight in a panel opened from the footer.
+ * The lab notebook: it shows which surprises this visitor has found (they are kept by
+ * src/lib/discovery.ts), says so in a small note at the bottom of the screen, and lists them
+ * all in a panel opened from the footer.
  */
 
-const STORAGE_KEY = 'gcg-lab'
 const TOAST_MS = 9000
 const CLOSE_ICON =
   '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>'
 
-const found = new Set<DiscoveryId>()
-let loaded = false
-
-function load(): void {
-  if (loaded) return
-  loaded = true
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    if (Array.isArray(saved)) {
-      for (const id of saved) if (isDiscoveryId(id)) found.add(id)
-    }
-  } catch {
-    // Storage is blocked or the entry is damaged: the notebook starts empty.
-  }
-}
-
-function save(): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...found]))
-  } catch {
-    // Without storage the notebook lasts until the page is closed.
-  }
-}
-
 /** The discoveries with their state, for the panel and for `gcg.lab()` in the console. */
 export function notebookState(): { discovery: Discovery; found: boolean }[] {
-  load()
+  const found = foundDiscoveries()
   return DISCOVERIES.map((discovery) => ({ discovery, found: found.has(discovery.id) }))
 }
 
@@ -94,7 +66,7 @@ function iconButton(label: string): HTMLButtonElement {
   return button
 }
 
-function showToast(discovery: Discovery, fresh: boolean, near?: Element | null): void {
+function showToast(discovery: Discovery, fresh: boolean): void {
   dismissToast()
   if (!toasts) {
     toasts = h('div', { class: 'lab-toasts' })
@@ -102,16 +74,9 @@ function showToast(discovery: Discovery, fresh: boolean, near?: Element | null):
   }
   const region = toasts
 
-  // On a narrow screen the note sits over the bottom of the page. If that is where the
-  // visitor is busy (the constants of the footer), it goes to the top instead.
-  const narrow = window.innerWidth < 1024
-  const busyBelow = near ? near.getBoundingClientRect().bottom > window.innerHeight - 190 : false
-  if (narrow && busyBelow) region.dataset.place = 'top'
-  else delete region.dataset.place
-
-  const complete = found.size === TOTAL
+  const count = foundDiscoveries().size
   const eyebrow = fresh
-    ? `Discovery ${found.size} of ${TOTAL}${complete ? ' · notebook complete' : ''}`
+    ? `Discovery ${count} of ${TOTAL}${count === TOTAL ? ' · notebook complete' : ''}`
     : 'From your notebook'
   const open = h('button', { type: 'button', class: 'lab-link' }, 'Open the notebook')
   const close = iconButton('Dismiss')
@@ -162,21 +127,6 @@ function showToast(discovery: Discovery, fresh: boolean, near?: Element | null):
   announce(`${eyebrow}: ${discovery.title}. ${discovery.note}`)
 }
 
-/**
- * The visitor found a surprise. Returns true the first time: it is then written down and a
- * note appears. `near` is the part of the page the visitor is busy with, if any.
- */
-export function record(id: DiscoveryId, near?: Element | null): boolean {
-  load()
-  const discovery = discoveryOf(id)
-  if (!discovery || found.has(id)) return false
-  found.add(id)
-  save()
-  refresh()
-  showToast(discovery, true, near)
-  return true
-}
-
 /** Shows the note of a discovery again: the still version of a surprise that would move. */
 export function showNote(id: DiscoveryId): void {
   const discovery = discoveryOf(id)
@@ -189,22 +139,16 @@ let panel: HTMLDialogElement | null = null
 let opener: HTMLElement | null = null
 let words: readonly string[] = []
 let runWord: (word: string) => boolean = () => false
-let spellWord: (word: string) => Promise<boolean> = async () => false
 let unlockScroll = () => {}
 
 /**
  * The words the "Try a word" field of the panel answers to, and what they start (`run` says
- * whether anything happened). Any other word is offered to the periodic table on Enter, so
- * the surprises that need a pointer can be found from the keyboard too.
+ * whether anything happened). The surprises that need a pointer or a keyboard can be found
+ * from a phone this way too.
  */
-export function setWords(
-  known: readonly string[],
-  run: (word: string) => boolean,
-  spell: (word: string) => Promise<boolean>,
-): void {
+export function setWords(known: readonly string[], run: (word: string) => boolean): void {
   words = known
   runWord = run
-  spellWord = spell
 }
 
 const cleanWord = (value: string) => value.toLowerCase().replace(/[^a-z]/g, '')
@@ -236,7 +180,7 @@ function entry({ discovery, found: known }: { discovery: Discovery; found: boole
 
 function renderPanel(dialog: HTMLDialogElement): void {
   const state = notebookState()
-  const count = found.size
+  const count = state.filter((item) => item.found).length
 
   const close = iconButton('Close the lab notebook')
   close.addEventListener('click', closeNotebook)
@@ -271,7 +215,7 @@ function renderPanel(dialog: HTMLDialogElement): void {
     h(
       'p',
       { id: 'lab-word-help', class: 'lab-bench-help' },
-      'Some discoveries answer to a word. On a keyboard you can also type it anywhere on a page. Press Enter to see whether a word can be written with chemical elements.',
+      'Some discoveries answer to a word. On a keyboard you can also type it anywhere on a page.',
     ),
     status,
   )
@@ -281,10 +225,9 @@ function renderPanel(dialog: HTMLDialogElement): void {
   })
   bench.addEventListener('submit', (event) => {
     event.preventDefault()
-    if (tryWord(input.value)) return
-    void spellWord(cleanWord(input.value)).then((spelled) => {
-      if (!spelled) status.textContent = 'Nothing stirs. Try another word, or another page.'
-    })
+    if (!tryWord(input.value)) {
+      status.textContent = 'Nothing stirs. Try another word, or another page.'
+    }
   })
 
   const foot = h(
@@ -295,8 +238,7 @@ function renderPanel(dialog: HTMLDialogElement): void {
   if (count > 0) {
     const reset = h('button', { type: 'button', class: 'lab-link' }, 'Start over')
     reset.addEventListener('click', () => {
-      found.clear()
-      save()
+      forgetDiscoveries()
       refresh()
       dialog.querySelector<HTMLElement>('.lab-x')?.focus()
     })
@@ -334,7 +276,6 @@ function renderPanel(dialog: HTMLDialogElement): void {
 
 /** Opens the notebook panel. `from` is the button that asked: focus returns to it. */
 export function openNotebook(from?: HTMLElement | null): void {
-  load()
   if (panel?.open) return
   if (typeof HTMLDialogElement === 'undefined') return
 
@@ -378,23 +319,25 @@ export function closeNotebook(): void {
 /* ---------- Keeping the page in step ---------- */
 
 function refresh(): void {
-  for (const count of document.querySelectorAll('[data-lab-count]')) {
-    count.textContent = `${found.size} of ${TOTAL}`
-  }
   if (panel?.open) renderPanel(panel)
+}
+
+function showFound(id: DiscoveryId): void {
+  const discovery = discoveryOf(id)
+  if (discovery) showToast(discovery, true)
 }
 
 /** Starts listening for discoveries made anywhere on the site. Returns how to stop. */
 export function startNotebook(): () => void {
-  load()
   const onDiscovery = (event: Event) => {
     const id: unknown = (event as CustomEvent).detail
-    if (isDiscoveryId(id)) record(id)
+    if (!isDiscoveryId(id)) return
+    refresh()
+    showFound(id)
   }
   window.addEventListener(DISCOVERY_EVENT, onDiscovery)
-  refresh()
   // Surprises found while this file was still on its way.
-  for (const id of openDiscoveries()) record(id)
+  for (const id of openDiscoveries()) showFound(id)
 
   return () => {
     window.removeEventListener(DISCOVERY_EVENT, onDiscovery)
@@ -407,6 +350,5 @@ export function startNotebook(): () => void {
     toasts = null
     live?.remove()
     live = null
-    for (const count of document.querySelectorAll('[data-lab-count]')) count.textContent = ''
   }
 }

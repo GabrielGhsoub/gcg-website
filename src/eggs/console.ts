@@ -1,6 +1,7 @@
+import { discover } from '../lib/discovery'
 import { SITE } from '../site'
 import { TOTAL, tileNumber } from './discoveries'
-import { notebookState, record } from './notebook'
+import { notebookState } from './notebook'
 
 /** A greeting for visitors who open the browser console, and the `gcg` object it mentions. */
 
@@ -53,7 +54,7 @@ function greet(): void {
 
 function lab(): string {
   // Calling this is itself one of the discoveries.
-  record('console')
+  discover('console')
   const state = notebookState()
   const count = state.filter((item) => item.found).length
   const lines = state.map(({ discovery, found }) =>
