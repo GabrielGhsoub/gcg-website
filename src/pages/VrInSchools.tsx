@@ -20,7 +20,6 @@ import {
   Split,
   SplitText,
 } from '../components/Blocks'
-import { EquationBand } from '../components/EquationBand'
 import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
@@ -183,15 +182,11 @@ export function VrInSchools() {
         </ButtonLink>
       </Hero>
 
-      <Section
-        eyebrow="The service"
-        title="Everything a school needs to start, and to keep going."
-        decor="lens"
-      >
+      <Section eyebrow="The service" title="Everything a school needs to start, and to keep going.">
         <Features items={service} phone="compact" />
       </Section>
 
-      <Section tone="navy" decor="orbit" eyebrow="Why VR">
+      <Section tone="navy" eyebrow="Why VR">
         <Split>
           <SplitText id="why-vr" title="A new dimension in learning.">
             <p>
@@ -213,7 +208,7 @@ export function VrInSchools() {
         </div>
       </Section>
 
-      <Section eyebrow="In the classroom" title="Where VR earns its place." decor="hexagon">
+      <Section eyebrow="In the classroom" title="Where VR earns its place.">
         <Split top>
           <Photo
             name="vr-students"
@@ -224,8 +219,6 @@ export function VrInSchools() {
           <Definitions items={classroom} />
         </Split>
       </Section>
-
-      <EquationBand topic="sight" />
 
       <Section
         id="evidence"
@@ -254,7 +247,7 @@ export function VrInSchools() {
         </ul>
       </Section>
 
-      <Section eyebrow="Implementation" title="Step-by-step support." decor="pendulum">
+      <Section eyebrow="Implementation" title="Step-by-step support.">
         <Features items={steps} numbered />
       </Section>
 

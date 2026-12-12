@@ -1,5 +1,4 @@
 import { ButtonLink } from '../components/Blocks'
-import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { ContactCta, ServicesSection } from '../components/ServicesSection'
 import { CONTACT_PATH, url } from '../site'
@@ -20,7 +19,6 @@ export function NotFound() {
           Contact us
         </ButtonLink>
       </Hero>
-      <EquationBand topic="lost" />
       <ServicesSection />
       <ContactCta />
     </>
