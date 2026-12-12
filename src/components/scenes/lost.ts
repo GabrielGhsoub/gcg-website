@@ -37,7 +37,6 @@ const create: CreateScene = (host) => {
     foundAt = clock
     fromX = strayX
     fromY = strayY
-    host.note('measured: back in orbit')
   }
   host.hit?.addEventListener('click', find)
 
@@ -45,12 +44,7 @@ const create: CreateScene = (host) => {
     draw(frame) {
       const { t, dt } = frame
       clock = t
-      rotation(
-        0.1 * Math.sin(t * 0.23) + frame.pointerY * 0.2,
-        0.12 * Math.sin(t * 0.17) - frame.pointerX * 0.24,
-        t * 0.035,
-        m,
-      )
+      rotation(0.1 * Math.sin(t * 0.23), 0.12 * Math.sin(t * 0.17), t * 0.035, m)
       const flight = foundAt < 0 ? 0 : Math.min(1, (t - foundAt) / FLIGHT)
       const home = flight >= 1
       // The empty orbit is dashed until its electron is back.

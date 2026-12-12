@@ -1,6 +1,6 @@
 // Research page: the field of a magnetic dipole. Each line leaves one pole, loops round and
 // enters the other; no two lines cross. Small gold particles follow the lines from pole to
-// pole, and the axis leans a little towards the mouse.
+// pole, and the axis sways a little.
 import { dot, glow, startScene, type CreateScene } from './engine'
 import { FIELD, fieldPoint, fieldStart, MID } from './geometry'
 
@@ -68,7 +68,7 @@ const create: CreateScene = () => {
   return {
     draw(frame) {
       const { ctx, t, dt, px } = frame
-      const lean = FIELD.lean + 0.05 * Math.sin(t * 0.16) + frame.pointerX * 0.2
+      const lean = FIELD.lean + 0.05 * Math.sin(t * 0.16)
       const sin = Math.sin(lean)
       const cos = Math.cos(lean)
 

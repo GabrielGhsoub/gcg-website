@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { discover, type DiscoveryId } from '../lib/discovery'
 import { Eyebrow } from './Blocks'
@@ -25,18 +25,6 @@ interface HeroProps {
   aside?: ReactNode
 }
 
-/** The lab caption of each drawing: its figure number and name, and a formula that fits it. */
-const FIGURES: Record<HeroScene, { label: string; note?: string }> = {
-  atom: { label: 'Fig. 01 — Atom', note: 'E = hν' },
-  wave: { label: 'Fig. 02 — Interference', note: 'y = y₁ + y₂' },
-  solid: { label: 'Fig. 03 — Icosahedron', note: 'V − E + F = 2' },
-  helix: { label: 'Fig. 04 — DNA', note: '10.5 bp / turn' },
-  field: { label: 'Fig. 05 — Dipole field', note: '∇ · B = 0' },
-  signal: { label: 'Fig. 06 — Wavefronts', note: 'v = f λ' },
-  lost: { label: 'Fig. 404 — Lost electron', note: 'Δx · Δp ≥ ħ / 2' },
-  orbits: { label: 'Fig. 00 — Orbits' },
-}
-
 /** The drawings with a hidden surprise, and what finding it is called. */
 const SECRETS: Partial<Record<HeroScene, DiscoveryId>> = { atom: 'atom', lost: 'electron' }
 
@@ -47,61 +35,24 @@ const SECRETS: Partial<Record<HeroScene, DiscoveryId>> = { atom: 'atom', lost: '
  */
 let firstHero = true
 
-/**
- * The headline, one word at a time, so each word can rise into place on its own (hero.css).
- * The words stay separated by ordinary spaces: copying the headline gives the same sentence.
- */
-function words(title: string, accent?: string): { nodes: ReactNode; count: number } {
+/** The headline as plain text, with its gold phrase (if any) in a span of its own. */
+function headline(title: string, accent?: string): ReactNode {
   const start = accent ? title.indexOf(accent) : -1
-  const end = start < 0 ? -1 : start + accent!.length
-  let offset = 0
-  const list = title.split(' ')
-  const nodes = list.map((word, index) => {
-    const from = offset
-    const to = from + word.length
-    offset = to + 1
-    // The part of this word that belongs to the gold phrase, if any.
-    const goldFrom = Math.max(from, start)
-    const goldTo = Math.min(to, end)
-    const gold = goldFrom < goldTo
-    return (
-      <Fragment key={index}>
-        {index > 0 && ' '}
-        <span className="hero-word" style={{ '--i': index } as CSSProperties}>
-          <span>
-            {gold ? (
-              <>
-                {title.slice(from, goldFrom)}
-                <span
-                  className={cn(
-                    'hero-accent text-accent-display',
-                    // The underline of a phrase runs on under the space to its next word.
-                    end > to && 'hero-accent-joined',
-                  )}
-                  style={
-                    { '--j': title.slice(start, goldFrom).split(' ').length - 1 } as CSSProperties
-                  }
-                >
-                  {title.slice(goldFrom, goldTo)}
-                </span>
-                {title.slice(goldTo, to)}
-              </>
-            ) : (
-              word
-            )}
-          </span>
-        </span>
-      </Fragment>
-    )
-  })
-  return { nodes, count: list.length }
+  if (!accent || start < 0) return title
+  return (
+    <>
+      {title.slice(0, start)}
+      <span className="hero-accent text-accent-display">{accent}</span>
+      {title.slice(start + accent.length)}
+    </>
+  )
 }
 
 /**
- * The top of every page: a large headline that rises into place word by word, in front of a
- * science drawing that fits the page. The headline is in the page's HTML and its entrance is
- * plain CSS, so it is there at first paint; the drawing starts as a still SVG and comes to
- * life once the page is alive (src/components/scenes).
+ * The top of every page: a large headline that rises into place, in front of a science
+ * drawing that fits the page. The headline is in the page's HTML and its entrance is plain
+ * CSS, so it is there at first paint; the drawing starts as a still SVG and, on wide screens,
+ * comes to life once the page is alive (src/components/scenes).
  */
 export function Hero({
   eyebrow,
@@ -115,38 +66,33 @@ export function Hero({
 }: HeroProps) {
   const stage = useRef<HTMLDivElement>(null)
   const [found, setFound] = useState(false)
+  // Each click on the nucleus sends out a ring (hero.css), seen where the drawing stays still.
+  const [pulses, setPulses] = useState(0)
   const [quick] = useState(() => !firstHero)
   useEffect(() => {
     firstHero = false
   }, [])
   useScene(stage, scene)
 
-  const figure = FIGURES[scene]
   const secret = SECRETS[scene]
-  const headline = words(title, accent)
-  // Long headlines start their words closer together, so every headline lands in under a second.
-  const step = Math.min(70, Math.round(360 / headline.count))
 
   return (
     <section
       className={cn(
         'hero relative isolate px-6 pt-40 lg:pt-36 lg:pb-16',
-        // Without buttons (legal pages, contact) the short caption ends the hero: less room under it.
-        children ? 'pb-10' : 'pb-4',
+        // Without buttons (legal pages, contact) the lead ends the hero: less room under it.
+        children ? 'pb-14' : 'pb-10',
       )}
       data-scene={scene}
       data-found={found ? 'true' : undefined}
       data-quick={quick ? '' : undefined}
-      style={{ '--hero-step': `${step}ms`, '--hero-words': headline.count } as CSSProperties}
     >
       <div aria-hidden="true" className="hero-wash" />
       <div aria-hidden="true" className="hero-backdrop">
         <div ref={stage} className="hero-stage">
-          <div className="hero-figure">
-            <div className="hero-art">
-              <SceneStill scene={scene} />
-              <canvas className="hero-canvas" />
-            </div>
+          <div className="hero-art">
+            <SceneStill scene={scene} />
+            <canvas className="hero-canvas" />
           </div>
         </div>
       </div>
@@ -160,8 +106,11 @@ export function Hero({
             onClick={() => {
               discover(secret)
               if (scene === 'lost') setFound(true)
+              else setPulses((count) => count + 1)
             }}
-          />
+          >
+            {pulses > 0 && <span key={pulses} className="hero-pulse" />}
+          </span>
         </div>
       )}
 
@@ -171,9 +120,7 @@ export function Hero({
             <Eyebrow>{eyebrow}</Eyebrow>
           </div>
         )}
-        {/* Screen readers get the sentence in one piece; the words below are its picture. */}
         <h1
-          aria-label={title}
           className={cn(
             'hero-title font-display font-extrabold tracking-tight text-balance text-ink',
             eyebrow && 'mt-3',
@@ -182,22 +129,13 @@ export function Hero({
             'leading-[1.08]',
           )}
         >
-          <span aria-hidden="true">{headline.nodes}</span>
+          {headline(title, accent)}
         </h1>
         <p className="hero-lead mt-5 text-lg leading-relaxed text-muted md:text-xl">{lead}</p>
         {aside && <div className="hero-aside">{aside}</div>}
         {children && (
           <div className="hero-actions mt-7 flex flex-wrap items-center gap-3">{children}</div>
         )}
-        <p aria-hidden="true" className="hero-caption">
-          <span className="hero-caption-rule" />
-          <span>{figure.label}</span>
-          {figure.note && (
-            <span className="hero-note" data-scene-note="">
-              {figure.note}
-            </span>
-          )}
-        </p>
       </div>
     </section>
   )
