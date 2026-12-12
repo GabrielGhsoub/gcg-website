@@ -16,7 +16,6 @@ export function ServicesSection({ id }: { id?: string }) {
       id={id}
       eyebrow="What we do"
       title="Four ways we work with students, schools and partners."
-      decor="hexagon"
     >
       <ul className="service-list">
         {services.map((service, index) => (

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Factory, Microscope, Plus, University, type LucideIcon } from 'lucide-react'
 import { useEnter } from '../hooks/useEnter'
-import { useOnScreen } from '../hooks/useOnScreen'
 
 interface Partner {
   /** The words of the label, one line each; only words from the paragraph beside the figure. */
@@ -21,15 +20,6 @@ interface Layout {
   partners: Partner[]
   /** The open node: the partners still to come. */
   open: { x: number; y: number; link: string }
-  /** A ruler under the drawing, as on a plate in a notebook (wide screens only). */
-  ruler?: { x1: number; x2: number; y: number }
-}
-
-/** A ruler's hairline and ticks: a short one every 20 units, a long one every 100. */
-function rulerPath({ x1, x2, y }: { x1: number; x2: number; y: number }): string {
-  let d = `M${x1} ${y}H${x2}`
-  for (let x = x1; x <= x2; x += 20) d += `M${x} ${y}v${(x - x1) % 100 === 0 ? 8 : 4}`
-  return d
 }
 
 const research = { lines: ['Research institutions'], icon: Microscope }
@@ -65,7 +55,6 @@ const WIDE: Layout = {
     },
   ],
   open: { x: 790, y: 236, link: 'M626 160C684 160 700 236 760 236' },
-  ruler: { x1: 100, x2: 1020, y: 304 },
 }
 
 /* Phones: the hub in the middle, one partner in each corner, labels above and below. */
@@ -105,7 +94,7 @@ const TALL: Layout = {
 const delay = (seconds: number) => ({ '--d': `${seconds}s` }) as CSSProperties
 
 function Drawing({ layout, className }: { layout: Layout; className: string }) {
-  const { hub, node, partners, open, ruler } = layout
+  const { hub, node, partners, open } = layout
   const iconSize = node * 0.85
   return (
     <svg
@@ -118,7 +107,6 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
       focusable="false"
       className={`collab-svg ${className}`}
     >
-      {ruler && <path d={rulerPath(ruler)} className="collab-ruler collab-fade" />}
       {/* The hub: the atom of the GCG mark inside a dial. */}
       <circle
         cx={hub.x}
@@ -127,7 +115,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
         className="collab-dial collab-fade"
         strokeDasharray="1 6"
       />
-      <g className="collab-atom collab-fade" style={delay(0.1)}>
+      <g className="collab-atom collab-fade" style={delay(0.05)}>
         {[0, 60, 120].map((angle) => (
           <ellipse
             key={angle}
@@ -141,28 +129,21 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
       </g>
       <circle cx={hub.x} cy={hub.y} r="4.5" className="collab-nucleus collab-fade" stroke="none" />
 
-      {/* The links, each with a spark of gold that travels along it now and then. */}
+      {/* The links. */}
       {partners.map((partner, index) => (
-        <g key={partner.lines.join(' ')}>
-          <path
-            d={partner.link}
-            pathLength={1}
-            className="collab-link collab-draw"
-            style={delay(0.2 + index * 0.12)}
-          />
-          <path
-            d={partner.link}
-            pathLength={100}
-            className="collab-pulse"
-            style={{ '--pd': `${index * 3}s` } as CSSProperties}
-          />
-        </g>
+        <path
+          key={partner.lines.join(' ')}
+          d={partner.link}
+          pathLength={1}
+          className="collab-link collab-draw"
+          style={delay(0.1 + index * 0.06)}
+        />
       ))}
       <path
         d={open.link}
-        className="collab-link collab-link--open collab-fade"
+        className="collab-link collab-fade"
         strokeDasharray="2 6"
-        style={delay(0.6)}
+        style={delay(0.3)}
       />
 
       {/* The partners. */}
@@ -174,7 +155,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             r={node}
             pathLength={1}
             className="collab-node collab-draw"
-            style={delay(0.55 + index * 0.12)}
+            style={delay(0.3 + index * 0.06)}
           />
           <partner.icon
             x={partner.x - iconSize / 2}
@@ -184,7 +165,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             strokeWidth={1.5}
             absoluteStrokeWidth
             className="collab-icon collab-fade"
-            style={delay(0.8 + index * 0.12)}
+            style={delay(0.5 + index * 0.06)}
           />
           <text
             x={partner.label.x}
@@ -192,7 +173,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
             textAnchor={partner.label.anchor}
             className="collab-label collab-fade"
             stroke="none"
-            style={delay(0.9 + index * 0.12)}
+            style={delay(0.55 + index * 0.06)}
           >
             {partner.lines.map((line, lineIndex) => (
               <tspan key={line} x={partner.label.x} dy={lineIndex === 0 ? 0 : '1.3em'}>
@@ -202,7 +183,7 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
           </text>
         </g>
       ))}
-      <g className="collab-fade" style={delay(1)}>
+      <g className="collab-fade" style={delay(0.6)}>
         <circle cx={open.x} cy={open.y} r={node} className="collab-node" strokeDasharray="2 5" />
         <Plus
           x={open.x - iconSize / 2.4}
@@ -219,22 +200,18 @@ function Drawing({ layout, className }: { layout: Layout; className: string }) {
 }
 
 /**
- * The research page's collaboration, as a figure in the lab notebook: GCG at the centre,
- * linked to the three kinds of partner the paragraph names, and one open link for the new
- * partners it welcomes. It draws itself when it scrolls into view, then a spark of gold now
- * and then runs along a link while the figure is on screen (pages.css). Decoration only: the
- * paragraph says it all, so the figure is hidden from assistive technology.
+ * The research page's collaboration as a figure: GCG at the centre, linked to the three kinds
+ * of partner the paragraph names, and one open link for the new partners it welcomes. It
+ * draws itself once when it scrolls into view (pages.css), then stays still. Decoration only:
+ * the paragraph says it all, so the figure is hidden from assistive technology.
  */
 export function CollabFigure() {
-  const enter = useEnter<HTMLDivElement>(2200)
-  const [screenRef, onScreen] = useOnScreen<HTMLDivElement>('0px')
+  const enter = useEnter<HTMLDivElement>(1400)
 
   return (
     <div aria-hidden="true" className="collab-fig" {...enter}>
-      <div ref={screenRef} className="collab-plate" data-live={onScreen ? '' : undefined}>
-        <Drawing layout={WIDE} className="collab-svg--wide" />
-        <Drawing layout={TALL} className="collab-svg--tall" />
-      </div>
+      <Drawing layout={WIDE} className="collab-svg--wide" />
+      <Drawing layout={TALL} className="collab-svg--tall" />
       <p className="collab-caption">
         <span className="collab-caption-rule" />
         <span>Fig. 07 — The right minds together</span>
