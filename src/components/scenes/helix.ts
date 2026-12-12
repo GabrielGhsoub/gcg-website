@@ -1,6 +1,6 @@
 // Excellency Program page: a DNA double helix turning about its axis. Right-handed, with
 // about 10.5 base pairs per turn and a wide and a narrow groove, like the real molecule.
-import { dot, startScene, type CreateScene, type Frame } from './engine'
+import { dot, type CreateScene, type Frame } from './frame'
 import { HELIX, helixPoint } from './geometry'
 
 const STEP = 6
@@ -92,6 +92,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

@@ -1,6 +1,6 @@
 // VR in schools page: an icosahedron with its dual, a dodecahedron, inside. It turns slowly
 // in real perspective and the mouse turns it further, like looking around an object.
-import { dot, startScene, type CreateScene, type Frame } from './engine'
+import { dot, type CreateScene, type Frame } from './frame'
 import { project, rotation, SOLID, solidShapes, type Matrix, type Wireframe } from './geometry'
 
 const create: CreateScene = () => {
@@ -69,6 +69,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

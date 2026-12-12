@@ -1,7 +1,7 @@
 // Tutoring page: two travelling waves and, below them, their sum. Where the two are in step
 // the sum is tall, where they are out of step it is flat: interference. The mouse changes the
 // second wave's wavelength a little, which moves the beats.
-import { dot, glow, startScene, type CreateScene, type Frame } from './engine'
+import { dot, glow, type CreateScene, type Frame } from './frame'
 import { MID, WAVE, wave } from './geometry'
 
 /** Where the three heights are compared. */
@@ -93,6 +93,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

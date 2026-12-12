@@ -2,7 +2,7 @@
 // places it might be. Hidden surprise: a click on the cloud pins the electron down and it
 // returns to its orbit.
 import { drawElectron, drawOrbit } from './atomKit'
-import { dot, glow, startScene, type CreateScene } from './engine'
+import { dot, glow, type CreateScene } from './frame'
 import { ATOM_ORBITS, atomPoint, LOST, rotation, type Matrix } from './geometry'
 
 const DOTS = 44
@@ -39,7 +39,7 @@ const create: CreateScene = (host) => {
     fromY = strayY
     host.note('measured: back in orbit')
   }
-  host.hit?.addEventListener('click', find)
+  const stopListening = host.onHit(find)
 
   return {
     draw(frame) {
@@ -123,11 +123,9 @@ const create: CreateScene = (host) => {
         dot(frame, strayX, strayY, 4 * LOST.scale + 1, 1 - squeeze, frame.gold)
     },
     dispose() {
-      host.hit?.removeEventListener('click', find)
+      stopListening()
     },
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

@@ -1,7 +1,7 @@
 // Contact page: two sources sending circular wavefronts in step, as if a message were going
 // out. Where a crest of one meets a crest of the other the waves add up: those meeting points
 // are marked in gold and travel outwards along the lines of constructive interference.
-import { dot, glow, startScene, type CreateScene } from './engine'
+import { dot, glow, type CreateScene } from './frame'
 import { ringStrength, SIGNAL, SIGNAL_RINGS, signalCrossings } from './geometry'
 
 const create: CreateScene = () => {
@@ -44,6 +44,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

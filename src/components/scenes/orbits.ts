@@ -1,6 +1,6 @@
 // Legal pages: the quiet version of the atom. Three orbits turning slowly, two electrons.
 import { drawElectron, drawOrbit } from './atomKit'
-import { dot, startScene, type CreateScene } from './engine'
+import { dot, type CreateScene } from './frame'
 import { ATOM_ORBITS, MID, rotation, type Matrix } from './geometry'
 
 const create: CreateScene = () => {
@@ -26,6 +26,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

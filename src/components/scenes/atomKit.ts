@@ -1,6 +1,6 @@
 // What the three atom drawings (home page, 404 page, legal pages) have in common: orbits that
 // fade with depth and electrons that leave a short trail.
-import { dot, glow, type Frame } from './engine'
+import { dot, glow, type Frame } from './frame'
 import { ATOM_ORBITS, atomPoint, MID, TAU, type Matrix } from './geometry'
 
 const SEGMENTS = 72

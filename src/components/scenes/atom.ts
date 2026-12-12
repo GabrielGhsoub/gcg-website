@@ -2,7 +2,7 @@
 // Hidden surprise: a click on the nucleus lifts the electrons to a wider orbit; when they
 // fall back, each gives the energy away as a photon.
 import { drawElectron, drawOrbit } from './atomKit'
-import { dot, glow, startScene, type CreateScene, type Frame } from './engine'
+import { dot, glow, type CreateScene, type Frame } from './frame'
 import { ATOM_ORBITS, atomPoint, MID, rotation, type Matrix } from './geometry'
 
 /** How much wider the excited orbit is. */
@@ -42,7 +42,7 @@ const create: CreateScene = (host) => {
     emitted.fill(false)
     host.note('n = 1 → 2')
   }
-  host.hit?.addEventListener('click', excite)
+  const stopListening = host.onHit(excite)
 
   /** 0 on the home orbit, 1 on the excited one. */
   const level = (k: number) => {
@@ -156,11 +156,9 @@ const create: CreateScene = (host) => {
       }
     },
     dispose() {
-      host.hit?.removeEventListener('click', excite)
+      stopListening()
     },
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

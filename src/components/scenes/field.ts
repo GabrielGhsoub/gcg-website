@@ -1,7 +1,7 @@
 // Research page: the field of a magnetic dipole. Each line leaves one pole, loops round and
 // enters the other; no two lines cross. Small gold particles follow the lines from pole to
 // pole, and the axis leans a little towards the mouse.
-import { dot, glow, startScene, type CreateScene } from './engine'
+import { dot, glow, type CreateScene } from './frame'
 import { FIELD, fieldPoint, fieldStart, MID } from './geometry'
 
 const STEPS = 44
@@ -145,6 +145,4 @@ const create: CreateScene = () => {
   }
 }
 
-export default function start(stage: HTMLElement): () => void {
-  return startScene(stage, create)
-}
+export default create

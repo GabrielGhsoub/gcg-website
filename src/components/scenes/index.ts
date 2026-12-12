@@ -1,13 +1,12 @@
+import type { CreateScene } from './frame'
 import type { SceneName } from './geometry'
 
-/** Starts a scene on its stage and returns the function that stops it. */
-type Start = (stage: HTMLElement) => () => void
-
 /**
- * The moving version of each hero drawing, every one in a file of its own: a page downloads
- * only the scene it shows, after it has come alive.
+ * The moving version of each hero drawing, every one in a file of its own, for browsers that
+ * draw on the page itself (engine.ts): a page downloads only the scene it shows, after it has
+ * come alive. The drawing worker carries all of them.
  */
-const loaders: Record<SceneName, () => Promise<{ default: Start }>> = {
+const loaders: Record<SceneName, () => Promise<{ default: CreateScene }>> = {
   atom: () => import('./atom'),
   wave: () => import('./wave'),
   solid: () => import('./solid'),
@@ -18,6 +17,6 @@ const loaders: Record<SceneName, () => Promise<{ default: Start }>> = {
   orbits: () => import('./orbits'),
 }
 
-export function loadScene(name: SceneName): Promise<Start> {
+export function loadScene(name: SceneName): Promise<CreateScene> {
   return loaders[name]().then((module) => module.default)
 }
