@@ -181,6 +181,63 @@ test('addresses of the previous site lead to the new pages', async ({ page }) =>
   await expect(page).toHaveURL(/\/contact\/$/)
 })
 
+const FORM = 'https://mail.gcginnovate.com/website-contact'
+
+/** Fills in the contact form the way a visitor would. */
+async function fillContactForm(page: Page) {
+  await page.getByLabel('Your name', { exact: true }).fill('Test Visitor')
+  await page.getByLabel('Email', { exact: true }).fill('visitor@example.com')
+  await page.locator('.contact-topic', { hasText: 'Research' }).click()
+  await expect(page.getByRole('radio', { name: 'Research' })).toBeChecked()
+  await page.getByLabel('Message', { exact: true }).fill('We would like to discuss a project.')
+}
+
+test('contact form sends the message and says thank you', async ({ page }) => {
+  const errors = collectErrors(page)
+  let sent = new URLSearchParams()
+  await page.route(FORM, async (route) => {
+    sent = new URLSearchParams(route.request().postData() ?? '')
+    await route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+
+  await page.goto('contact/')
+  await ready(page)
+  await fillContactForm(page)
+  await page.getByRole('button', { name: 'Send message' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Thank you. Your message is on its way.' }),
+  ).toBeFocused()
+  expect(sent.get('name')).toBe('Test Visitor')
+  expect(sent.get('email')).toBe('visitor@example.com')
+  expect(sent.get('topic')).toBe('research')
+  expect(sent.get('website')).toBe('')
+  expect(Number(sent.get('started'))).toBeGreaterThan(0)
+
+  await page.getByRole('button', { name: 'Send another message' }).click()
+  await expect(page.getByLabel('Your name', { exact: true })).toHaveValue('')
+  expect(errors).toEqual([])
+})
+
+test('contact form offers email when it cannot send', async ({ page }) => {
+  await page.route(FORM, (route) =>
+    route.fulfill({ status: 502, body: 'down', headers: { 'Access-Control-Allow-Origin': '*' } }),
+  )
+
+  await page.goto('contact/')
+  await ready(page)
+  await fillContactForm(page)
+  await page.getByRole('button', { name: 'Send message' }).click()
+
+  const alert = page.getByRole('alert').filter({ hasText: 'could not be sent' })
+  await expect(alert).toBeVisible()
+  const link = alert.getByRole('link', { name: 'send it by email' })
+  await expect(link).toHaveAttribute(
+    'href',
+    /^mailto:contact@gcginnovate\.com\?subject=Website%3A%20Research&body=We%20would/,
+  )
+})
+
 test('search engine files are served', async ({ request }) => {
   const sitemap = await request.get('sitemap.xml')
   expect(sitemap.ok()).toBe(true)

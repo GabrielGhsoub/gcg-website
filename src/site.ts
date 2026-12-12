@@ -47,6 +47,9 @@ export const NAV = [
 
 export const CONTACT_PATH = 'contact/'
 
+/** Where the contact form posts: a small service on GCG's own mail server (server/contact-form). */
+export const CONTACT_FORM = 'https://mail.gcginnovate.com/website-contact'
+
 /** A mailto link with the subject filled in. */
 export function mailto(subject?: string): string {
   const query = subject ? `?subject=${encodeURIComponent(subject)}` : ''

@@ -1,5 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { CARD, TextLink } from '../components/Blocks'
+import { ContactForm } from '../components/ContactForm'
 import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Reveal, stagger } from '../components/Reveal'
@@ -95,6 +96,19 @@ export function Contact() {
             </p>
           </Reveal>
         </div>
+      </Section>
+
+      <Section
+        id="message"
+        layout="side"
+        decor="pendulum"
+        eyebrow="Write to us"
+        title="Send us a message."
+        intro="It goes straight to our inbox, and we answer by email."
+      >
+        <Reveal className="relative rounded-xl border border-line bg-surface p-6 md:p-8">
+          <ContactForm />
+        </Reveal>
       </Section>
     </>
   )
