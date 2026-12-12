@@ -1,16 +1,16 @@
 // Tutoring page: two travelling waves and, below them, their sum. Where the two are in step
-// the sum is tall, where they are out of step it is flat: interference.
+// the sum is tall, where they are out of step it is flat: interference. The mouse changes the
+// second wave's wavelength a little, which moves the beats.
 import { dot, glow, startScene, type CreateScene, type Frame } from './engine'
 import { MID, WAVE, wave } from './geometry'
 
 /** Where the three heights are compared. */
 const PROBE = MID + 96
 const STEP = 6
-/** The slow beat of the two waves: half the difference of their wave numbers and speeds. */
-const BEAT_K = (WAVE.k1 - WAVE.k2) / 2
-const BEAT_W = (WAVE.w1 - WAVE.w2) / 2
 
 const create: CreateScene = () => {
+  let k2 = WAVE.k2
+
   const trace = (frame: Frame, row: number, height: (x: number) => number) => {
     const { ctx } = frame
     ctx.beginPath()
@@ -25,8 +25,9 @@ const create: CreateScene = () => {
   return {
     draw(frame) {
       const { ctx, t, px } = frame
+      k2 = WAVE.k2 * (1 + 0.12 * frame.pointerX)
       const one = (x: number) => wave(x, t, WAVE.k1, WAVE.w1)
-      const two = (x: number) => wave(x, t, WAVE.k2, WAVE.w2)
+      const two = (x: number) => wave(x, t, k2, WAVE.w2)
       const sum = (x: number) => one(x) + two(x)
 
       // Axes, with a tick every half wavelength of the first wave.
@@ -47,7 +48,8 @@ const create: CreateScene = () => {
       // The envelope of the sum: the slow beat that the two waves make together.
       ctx.globalAlpha = 0.13
       ctx.setLineDash([3 * px, 5 * px])
-      const beat = (x: number) => 2 * WAVE.amplitude * Math.cos(BEAT_K * (x - MID) - BEAT_W * t)
+      const beat = (x: number) =>
+        2 * WAVE.amplitude * Math.cos(((WAVE.k1 - k2) * (x - MID) - (WAVE.w1 - WAVE.w2) * t) / 2)
       trace(frame, 2, beat)
       trace(frame, 2, (x) => -beat(x))
       ctx.globalAlpha = 0.16

@@ -9,7 +9,12 @@ const create: CreateScene = () => {
   return {
     draw(frame) {
       const { t, dt } = frame
-      rotation(0.08 * Math.sin(t * 0.2), 0.1 * Math.sin(t * 0.15), t * 0.03, m)
+      rotation(
+        0.08 * Math.sin(t * 0.2) + frame.pointerY * 0.12,
+        0.1 * Math.sin(t * 0.15) - frame.pointerX * 0.16,
+        t * 0.03,
+        m,
+      )
       for (let k = 0; k < 3; k++) {
         angles[k] += ATOM_ORBITS[k].speed * dt * 0.75
         drawOrbit(frame, k, m, 1, 0.18)

@@ -8,6 +8,7 @@ import {
   Split,
   SplitText,
 } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
 import { mailto } from '../site'
@@ -101,9 +102,12 @@ export function Tutoring() {
         eyebrow="Subjects"
         title="Four sciences, taught for understanding."
         intro="We never assume what a student already knows. We find the gap, explain the idea plainly, and practise until it holds."
+        decor="wave"
       >
         <Features items={subjects} />
       </Section>
+
+      <EquationBand topic="school" />
 
       <Section
         id="programmes"
@@ -115,7 +119,7 @@ export function Tutoring() {
         <Definitions items={programmes} />
       </Section>
 
-      <Section tone="navy" eyebrow="Why families choose GCG">
+      <Section tone="navy" decor="orbit" eyebrow="Why families choose GCG">
         <Split>
           <Photo
             name="teacher-workshop"
@@ -137,7 +141,7 @@ export function Tutoring() {
         </Split>
       </Section>
 
-      <Section eyebrow="How it works" title="Three steps to get started.">
+      <Section eyebrow="How it works" title="Three steps to get started." decor="triangle">
         <Features items={steps} numbered />
       </Section>
 

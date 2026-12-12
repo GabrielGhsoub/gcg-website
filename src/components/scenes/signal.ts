@@ -11,7 +11,10 @@ const create: CreateScene = () => {
     draw(frame) {
       const { ctx, t, px } = frame
       const newest = (t / SIGNAL.period + SIGNAL.start) % 1
-      const [[x1, y1], [x2, y2]] = SIGNAL.sources
+      const [x1, y1] = SIGNAL.sources[0]
+      // The mouse moves the second source a little, which swings the pattern.
+      const x2 = SIGNAL.sources[1][0] + frame.pointerX * 16
+      const y2 = SIGNAL.sources[1][1] + frame.pointerY * 12
 
       ctx.strokeStyle = frame.ink
       ctx.lineWidth = 1.2 * px

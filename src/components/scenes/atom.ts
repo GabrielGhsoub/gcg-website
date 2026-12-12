@@ -1,4 +1,4 @@
-// Home page: the GCG atom, turning slowly.
+// Home page: the GCG atom. It leans towards the mouse and tips back as the page scrolls.
 // Hidden surprise: a click on the nucleus lifts the electrons to a wider orbit; when they
 // fall back, each gives the energy away as a photon.
 import { drawElectron, drawOrbit } from './atomKit'
@@ -40,6 +40,7 @@ const create: CreateScene = (host) => {
     if (excitedAt >= 0) return
     excitedAt = clock
     emitted.fill(false)
+    host.note('n = 1 → 2')
   }
   host.hit?.addEventListener('click', excite)
 
@@ -78,7 +79,12 @@ const create: CreateScene = (host) => {
     draw(frame) {
       const { ctx, t, dt } = frame
       clock = t
-      rotation(0.1 * Math.sin(t * 0.23), 0.12 * Math.sin(t * 0.17), t * 0.035, m)
+      rotation(
+        0.1 * Math.sin(t * 0.23) + frame.pointerY * 0.24 + frame.scroll * 0.6,
+        0.12 * Math.sin(t * 0.17) - frame.pointerX * 0.3,
+        t * 0.035,
+        m,
+      )
 
       let energy = 0
       for (let k = 0; k < 3; k++) {
@@ -102,6 +108,7 @@ const create: CreateScene = (host) => {
             dy: (point[1] - MID) / distance,
             age: 0,
           })
+          host.note('ΔE = hν')
         }
       }
 
@@ -145,6 +152,7 @@ const create: CreateScene = (host) => {
       // Back at rest once the last electron is home and the light has left the drawing.
       if (excitedAt >= 0 && !photons.length && t - excitedAt > HOLD + FALL + 2 * STAGGER) {
         excitedAt = -1
+        host.note(null)
       }
     },
     dispose() {

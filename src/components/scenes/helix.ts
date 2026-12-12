@@ -17,11 +17,11 @@ const create: CreateScene = () => {
   const a = [0, 0, 0]
   const b = [0, 0, 0]
 
-  const strand = (frame: Frame, index: number, phase: number) => {
+  const strand = (frame: Frame, index: number, phase: number, lean: number) => {
     const { ctx } = frame
-    helixPoint(-HELIX.half, index, phase, HELIX.lean, a)
+    helixPoint(-HELIX.half, index, phase, lean, a)
     for (let s = -HELIX.half + STEP; s <= HELIX.half; s += STEP) {
-      helixPoint(s, index, phase, HELIX.lean, b)
+      helixPoint(s, index, phase, lean, b)
       const front = ((a[2] + b[2]) / 2 / HELIX.radius + 1) / 2
       ctx.globalAlpha = ends(s) * (0.1 + 0.36 * front)
       ctx.lineWidth = (1 + 0.7 * front) * frame.px
@@ -38,15 +38,16 @@ const create: CreateScene = () => {
   return {
     draw(frame) {
       const { ctx, t, px } = frame
-      // One turn about every 16 seconds.
-      const phase = t * 0.39
+      // One turn about every 16 seconds; the mouse leans the axis and turns it a little more.
+      const phase = t * 0.39 + frame.pointerX * 0.9
+      const lean = HELIX.lean + frame.pointerX * 0.07
 
       // Base pairs first, so the strands are drawn over their ends.
       ctx.lineCap = 'butt'
       for (let n = -RUNGS; n <= RUNGS; n++) {
         const s = n * RUNG
-        helixPoint(s, 0, phase, HELIX.lean, a)
-        helixPoint(s, 1, phase, HELIX.lean, b)
+        helixPoint(s, 0, phase, lean, a)
+        helixPoint(s, 1, phase, lean, b)
         const front = ((a[2] + b[2]) / 2 / HELIX.radius + 1) / 2
         const strength = ends(s) * (0.12 + 0.3 * front)
         const midX = (a[0] + b[0]) / 2
@@ -68,14 +69,14 @@ const create: CreateScene = () => {
       }
 
       ctx.strokeStyle = frame.ink
-      strand(frame, 0, phase)
-      strand(frame, 1, phase)
+      strand(frame, 0, phase, lean)
+      strand(frame, 1, phase, lean)
       ctx.lineCap = 'round'
 
       for (let n = -RUNGS; n <= RUNGS; n++) {
         const s = n * RUNG
         for (let index = 0; index < 2; index++) {
-          helixPoint(s, index, phase, HELIX.lean, a)
+          helixPoint(s, index, phase, lean, a)
           const front = (a[2] / HELIX.radius + 1) / 2
           dot(
             frame,

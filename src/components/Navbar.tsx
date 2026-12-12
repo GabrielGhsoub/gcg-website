@@ -1,17 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AnimatePresence, m } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
+import { usePageChanges } from '../hooks/usePageChanges'
 import { useTheme } from '../hooks/useTheme'
 import { cn } from '../lib/cn'
 import { CONTACT, CONTACT_PATH, NAV, url } from '../site'
 import { Brand } from './Brand'
 import { MenuIcon } from './chrome/MenuIcon'
+import { OrbitSketch } from './chrome/OrbitSketch'
 import { ThemeOrb } from './chrome/ThemeOrb'
 import { SmartLink } from './SmartLink'
 
 const MENU_LINKS = [{ label: 'Home', path: '' }, ...NAV, { label: 'Contact', path: CONTACT_PATH }]
 
+// The current page's underline slides over from the link of the page before.
+const INDICATOR_SLIDE: KeyframeAnimationOptions = {
+  duration: 450,
+  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+}
 // The phone menu slides in from the right over a backdrop; its links arrive one by one.
 const DRAWER_TRANSITION = { type: 'spring' as const, stiffness: 300, damping: 30 }
 const DRAWER_HIDDEN = { x: '100%' }
@@ -61,29 +68,68 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
+  const pageChanges = usePageChanges()
   const drawerRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(currentPathOf(pathname))
   const openButtonRef = useRef<HTMLButtonElement>(null)
 
   const currentPath = currentPathOf(pathname)
   const isCurrent = (path: string) => path.replace(/\/+$/, '') === currentPath
   const closeMenu = useCallback(() => setMenuOpen(false), [])
 
-  // Transparent over the hero, a near-solid bar once the page has moved (.glass, main.css).
-  // One look at the scroll position per frame at most; React skips the render while the
-  // answer stays the same.
+  // On a new page the underline starts under the link of the page before and slides across.
+  // Both links are measured now, before the paint: the bar is fixed, so where they are on
+  // screen does not depend on how far down the previous page had been scrolled.
+  useLayoutEffect(() => {
+    const before = previousPath.current
+    previousPath.current = currentPath
+    const nav = navRef.current
+    const mark = nav?.querySelector<HTMLElement>('[data-indicator]')
+    if (!nav || !mark || before === currentPath) return
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.motion === 'paused'
+    const from = [...nav.querySelectorAll<HTMLElement>('[data-path]')]
+      .find((link) => link.dataset.path?.replace(/\/+$/, '') === before)
+      ?.getBoundingClientRect()
+    const to = mark.getBoundingClientRect()
+    if (still || !from || !to.width) return
+    mark.animate(
+      [
+        { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` },
+        { transform: 'none' },
+      ],
+      INDICATOR_SLIDE,
+    )
+  }, [currentPath])
+
+  // Transparent over the hero, frosted glass once the page has moved. The gold line under the
+  // bar fills as the page scrolls: CSS does that by itself where it can follow the scroll
+  // position (chrome.css); elsewhere the same listener sets it.
   useEffect(() => {
+    const cssFollowsScroll =
+      typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()')
     let frame = 0
     const update = () => {
       frame = 0
       setScrolled(window.scrollY > 50)
+      const line = progressRef.current
+      if (cssFollowsScroll || !line) return
+      const distance = document.documentElement.scrollHeight - window.innerHeight
+      const done = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0
+      line.style.transform = `scaleX(${done})`
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
       cancelAnimationFrame(frame)
     }
   }, [])
@@ -147,20 +193,25 @@ export function Navbar() {
 
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-40 border-b border-transparent px-6 transition-[background-color,border-color] duration-300',
+          'fixed inset-x-0 top-0 z-40 border-b border-transparent px-6 transition-[background-color,border-color,box-shadow] duration-300',
           scrolled && 'glass',
         )}
       >
         <div className="mx-auto flex max-w-[1200px] items-center justify-between py-3 md:py-4">
           <Brand />
 
-          <nav aria-label="Main" className="hidden items-center gap-5 md:flex lg:gap-8">
+          <nav
+            ref={navRef}
+            aria-label="Main"
+            className="hidden items-center gap-5 md:flex lg:gap-8"
+          >
             {NAV.map((link) => {
               const current = isCurrent(link.path)
               return (
                 <SmartLink
                   key={link.path}
                   href={url(link.path)}
+                  data-path={link.path}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
                     'nav-link relative inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap no-underline transition-colors duration-200',
@@ -168,7 +219,12 @@ export function Navbar() {
                   )}
                 >
                   {link.label}
-                  {current && <span className="absolute inset-x-0 bottom-2 h-px bg-current" />}
+                  {current && (
+                    <span
+                      data-indicator=""
+                      className="absolute inset-x-0 bottom-2 h-px origin-left bg-current"
+                    />
+                  )}
                 </SmartLink>
               )
             })}
@@ -198,6 +254,12 @@ export function Navbar() {
             </button>
           </div>
         </div>
+
+        {/* Under the bar: the scroll progress line, and a beam that crosses on a new page. */}
+        <div className="bar-line" aria-hidden="true">
+          <span ref={progressRef} className="bar-progress" />
+          {pageChanges > 0 && <span key={pageChanges} className="bar-beam" />}
+        </div>
       </header>
 
       <AnimatePresence>
@@ -205,7 +267,7 @@ export function Navbar() {
           <>
             <m.div
               key="backdrop"
-              className="fixed inset-0 z-40 bg-black/50 md:hidden"
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
               initial={BACKDROP_HIDDEN}
               animate={BACKDROP_SHOWN}
               exit={BACKDROP_HIDDEN}
@@ -220,12 +282,13 @@ export function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="fixed inset-y-0 right-0 z-50 flex w-[300px] max-w-[85vw] flex-col overflow-hidden border-l border-line bg-surface shadow-2xl md:hidden"
+              className="site-drawer fixed inset-y-0 right-0 z-50 isolate flex w-[300px] max-w-[85vw] flex-col overflow-hidden border-l border-line bg-surface shadow-2xl md:hidden"
               initial={DRAWER_HIDDEN}
               animate={DRAWER_SHOWN}
               exit={DRAWER_HIDDEN}
               transition={DRAWER_TRANSITION}
             >
+              <OrbitSketch className="drawer-orbits" />
               <div className="flex items-center justify-between border-b border-line px-6 py-3">
                 <Brand onClick={closeMenu} />
                 <button

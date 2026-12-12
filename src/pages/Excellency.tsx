@@ -1,5 +1,6 @@
 import { Check, Compass, NotebookPen, Rocket } from 'lucide-react'
 import { ButtonLink, CARD, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
@@ -89,7 +90,7 @@ export function Excellency() {
         </ButtonLink>
       </Hero>
 
-      <Section eyebrow="Who it is for">
+      <Section decor="triangle" eyebrow="Who it is for">
         <Split>
           <SplitText title="Students who are ready for more than the syllabus.">
             <p>
@@ -115,6 +116,7 @@ export function Excellency() {
       <Section
         id="subjects"
         tone="navy"
+        decor="orbit"
         eyebrow="Subjects"
         title="Four sciences, at university pace."
         intro="The topics are matched to each school’s curriculum. These are the kind of subjects we cover:"
@@ -138,7 +140,13 @@ export function Excellency() {
         </ul>
       </Section>
 
-      <Section eyebrow="What students take away" title="A clearer view of what comes next.">
+      <EquationBand topic="university" />
+
+      <Section
+        eyebrow="What students take away"
+        title="A clearer view of what comes next."
+        decor="wave"
+      >
         <Features items={outcomes} />
       </Section>
 

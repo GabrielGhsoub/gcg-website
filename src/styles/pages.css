@@ -240,6 +240,11 @@
   }
 }
 
+.collab-ruler {
+  color: var(--color-line-strong);
+  opacity: 0.7;
+}
+
 .collab-dial,
 .collab-link {
   color: var(--color-line-strong);
@@ -277,6 +282,14 @@
   font-size: 13px;
 }
 
+.collab-pulse {
+  color: var(--color-gold);
+  stroke-width: 3;
+  stroke-dasharray: 6 200;
+  stroke-dashoffset: 6;
+  opacity: 0;
+}
+
 .collab-caption {
   display: flex;
   flex-wrap: wrap;
@@ -298,9 +311,9 @@
 }
 
 /*
- * Drawing itself in, once (useEnter): links and rings trace from end to end, the rest fades
- * in, each part at its own moment (--d). Then it stays still. A paused page, like a
- * reduced-motion one, shows the figure finished from the start.
+ * Drawing itself in (useEnter): links and rings trace from end to end, the rest fades in, each
+ * part at its own moment (--d). A paused page, like a reduced-motion one, shows the figure
+ * finished from the start.
  */
 :root:not([data-motion='paused']) .collab-fig[data-enter='armed'] .collab-draw {
   stroke-dasharray: 1;
@@ -316,10 +329,61 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   transition:
-    stroke-dashoffset 0.7s var(--ease-reveal) var(--d, 0s),
-    fill-opacity 0.4s ease calc(var(--d, 0s) + 0.2s);
+    stroke-dashoffset 0.9s var(--ease-reveal) var(--d, 0s),
+    fill-opacity 0.6s ease calc(var(--d, 0s) + 0.3s);
 }
 
 .collab-fig[data-enter='shown'] .collab-fade {
-  transition: opacity 0.5s var(--ease-reveal) var(--d, 0s);
+  transition: opacity 0.6s var(--ease-reveal) var(--d, 0s);
+}
+
+/* Once drawn and on screen: the atom turns slowly and a spark runs along one link at a time,
+   now outwards, now back towards the centre. */
+@media (prefers-reduced-motion: no-preference) {
+  .collab-atom {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .collab-plate[data-live] .collab-atom {
+    animation: collab-spin 90s linear infinite;
+  }
+
+  .collab-fig:not([data-enter='armed'], [data-enter='shown'])
+    .collab-plate[data-live]
+    .collab-pulse {
+    opacity: 1;
+    animation: collab-pulse 9s linear var(--pd, 0s) infinite both;
+  }
+
+  .collab-plate[data-live] g:nth-of-type(even) > .collab-pulse {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes collab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes collab-pulse {
+  0% {
+    stroke-dashoffset: 6;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  32%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+[data-motion='paused'] .collab-atom,
+[data-motion='paused'] .collab-pulse {
+  animation: none !important;
+}
+
+[data-motion='paused'] .collab-pulse {
+  opacity: 0 !important;
 }

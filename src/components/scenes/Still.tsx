@@ -1,7 +1,6 @@
 // The still version of each hero drawing: a light SVG written into the page's HTML, so there
-// is something to see at first paint. It is also what phones, tablets and visitors who ask for
-// reduced motion keep. Each one is the first frame of its moving version (same numbers, from
-// geometry.ts).
+// is something to see at first paint. It is also what visitors who ask for reduced motion
+// keep. Each one is the first frame of its moving version (same numbers, from geometry.ts).
 import type { ReactNode } from 'react'
 import {
   ATOM_ORBITS,

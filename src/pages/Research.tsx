@@ -1,6 +1,7 @@
 import { ChartNoAxesCombined, Leaf, Lightbulb, PackageCheck, Workflow } from 'lucide-react'
 import { CollabFigure } from '../components/CollabFigure'
 import { ButtonLink, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Reveal } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
@@ -54,11 +55,11 @@ export function Research() {
         </ButtonLink>
       </Hero>
 
-      <Section eyebrow="What we do" title="Research with a result in mind.">
+      <Section eyebrow="What we do" title="Research with a result in mind." decor="hexagon">
         <Features items={work} />
       </Section>
 
-      <Section id="projects" tone="navy" eyebrow="Current project">
+      <Section id="projects" tone="navy" decor="orbit" eyebrow="Current project">
         <Split>
           <SplitText title="Renewable energy optimisation.">
             <p>
@@ -85,7 +86,9 @@ export function Research() {
         </Split>
       </Section>
 
-      <Section tone="paper" eyebrow="Working together">
+      <EquationBand topic="energy" />
+
+      <Section tone="paper" decor="lens" eyebrow="Working together">
         <Split top>
           <SplitText title="We believe in collaboration." />
           <Reveal>

@@ -26,7 +26,7 @@ export function Privacy() {
         title="Privacy policy"
         lead="How GCG collects, uses, protects and keeps the information you share with us."
       />
-      <Section>
+      <Section index={false}>
         <LegalContents clauses={clauses}>
           <div className="prose prose-numbered max-w-3xl leading-relaxed">
             <p className="text-sm text-muted">Last updated: 5 December 2026</p>

@@ -10,6 +10,7 @@ import {
   Sigma,
 } from 'lucide-react'
 import { ButtonLink, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
 import { ContactCta, ServicesSection } from '../components/ServicesSection'
@@ -79,9 +80,11 @@ export function Home() {
         </ButtonLink>
       </Hero>
 
+      <EquationBand topic="classic" />
+
       <ServicesSection id="services" />
 
-      <Section tone="navy" eyebrow="Who we are">
+      <Section tone="navy" decor="orbit" eyebrow="Who we are">
         <Split>
           <SplitText title="A science culture movement, born in Lebanon.">
             <p>
@@ -108,6 +111,7 @@ export function Home() {
         tone="paper"
         eyebrow="What we stand for"
         title="Five values behind everything we teach and build."
+        decor="pendulum"
       >
         <Features items={values} />
       </Section>

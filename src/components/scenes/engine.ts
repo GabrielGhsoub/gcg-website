@@ -1,5 +1,5 @@
 // Runs one hero drawing on its canvas. Loaded only after the page is alive, together with the
-// one scene the page shows (see index.ts), and only on wide screens (see useScene.ts).
+// one scene the page shows (see index.ts).
 import { STAGE } from './geometry'
 
 /** What a scene gets for every frame. Reused from frame to frame: do not keep it. */
@@ -11,6 +11,11 @@ export interface Frame {
   dt: number
   /** Stage units in one CSS pixel: multiply by it for hairlines that stay 1px on any screen. */
   px: number
+  /** Where the mouse is, from -1 to 1 around the middle of the drawing, eased. */
+  pointerX: number
+  pointerY: number
+  /** How far the hero has scrolled away, 0 to 1. */
+  scroll: number
   /** Line colour and energy colour of the current theme. */
   ink: string
   gold: string
@@ -32,6 +37,8 @@ export interface Host {
   stage: HTMLElement
   /** The invisible click target of scenes that have a hidden surprise. */
   hit: HTMLElement | null
+  /** Replace the small formula in the caption; null puts the original back. */
+  note(text: string | null): void
 }
 
 export type CreateScene = (host: Host) => Scene
@@ -67,30 +74,13 @@ export function dot(
   ctx.fill()
 }
 
-/** About 30 frames a second: plenty for drawings this slow, and half the work of 60. */
-const FRAME_MS = 1000 / 30
-/** The drawing rests after this long without a pointer, key, wheel or scroll. */
-const IDLE_MS = 12_000
-/** The wait between frames ends this much early, so the next frame is not a whole one late. */
-const FRAME_SLACK_MS = 8
-/** Canvas pixels per CSS pixel, at most: sharp enough behind the text, about half of 2×. */
-const MAX_DENSITY = 1.5
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /**
- * The same fade as the still drawing's mask (hero.css): round, towards the text, and at the
- * top, where the square can reach up under the links of the top bar. Painted once for each
- * size of the canvas, then laid over every frame in a single step.
+ * The same fade as the still drawing's mask on wide screens (hero.css): round, towards the
+ * text, and at the top, where the square can reach up under the links of the top bar.
  */
-function makeFade(pixels: number): HTMLCanvasElement | null {
-  const fade = document.createElement('canvas')
-  fade.width = pixels
-  fade.height = pixels
-  const ctx = fade.getContext('2d')
-  if (!ctx) return null
-  const scale = pixels / STAGE
-  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+function makeFades(ctx: CanvasRenderingContext2D): CanvasGradient[] {
   const middle = STAGE / 2
   const round = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle)
   round.addColorStop(0, '#000')
@@ -106,21 +96,13 @@ function makeFade(pixels: number): HTMLCanvasElement | null {
   top.addColorStop(0.14, 'rgb(0 0 0 / 0)')
   top.addColorStop(0.3, '#000')
   top.addColorStop(1, '#000')
-  ctx.fillStyle = round
-  ctx.fillRect(0, 0, STAGE, STAGE)
-  ctx.globalCompositeOperation = 'destination-in'
-  for (const gradient of [side, top]) {
-    ctx.fillStyle = gradient
-    ctx.fillRect(0, 0, STAGE, STAGE)
-  }
-  return fade
+  return [round, side, top]
 }
 
 /**
- * Paint `create`'s scene on the canvas inside `stage` until the returned function is called,
- * about 30 times a second. The loop sleeps while the hero is off screen, the tab is hidden,
- * motion is paused from the footer (data-motion="paused" on <html>) or the visitor asks for
- * reduced motion.
+ * Paint `create`'s scene on the canvas inside `stage` until the returned function is called.
+ * The loop sleeps while the hero is off screen, the tab is hidden, motion is paused from the
+ * footer (data-motion="paused" on <html>) or the visitor asks for reduced motion.
  */
 export function startScene(stage: HTMLElement, create: CreateScene): () => void {
   const canvas = stage.querySelector('canvas')
@@ -129,15 +111,21 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
 
   const root = document.documentElement
   const hero = stage.closest('section') ?? stage
+  const caption = hero.querySelector<HTMLElement>('[data-scene-note]')
+  const originalNote = caption?.textContent ?? ''
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  // Touch screens (tablets, mostly) get one canvas pixel per CSS pixel.
-  const coarse = window.matchMedia('(pointer: coarse)')
+  // Where CSS cannot follow the scroll position itself, hero.css reads it from --hero-away.
+  const cssFollowsScroll = CSS.supports('animation-timeline: scroll()')
+  let away = 0
 
   const frame: Frame = {
     ctx,
     t: 0,
     dt: 0,
     px: 1,
+    pointerX: 0,
+    pointerY: 0,
+    scroll: 0,
     ink: '',
     gold: '',
     goldSoft: '',
@@ -145,20 +133,30 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
     line: 1,
   }
 
-  const scene = create({ stage, hit: hero.querySelector<HTMLElement>('[data-scene-hit]') })
+  const scene = create({
+    stage,
+    hit: hero.querySelector<HTMLElement>('[data-scene-hit]'),
+    note(text) {
+      if (caption) caption.textContent = text ?? originalNote
+    },
+  })
 
   let request = 0
-  let timer = 0
   let last = 0
   let onScreen = false
-  // A page left alone stops drawing after a while and starts again at the next sign of life,
-  // so an open tab in the background of a laptop costs nothing.
-  let awake = true
-  let dozeTimer = 0
   let size = 0
-  // The fade is painted by the canvas itself: a CSS mask over a canvas that changes every
-  // frame would be recomposited every frame.
-  let fade: HTMLCanvasElement | null = null
+  let density = 1
+  let heroHeight = 1
+  // Middle of the drawing: x in the window, y in the page.
+  let centreX = 0
+  let centreY = 0
+  let targetX = 0
+  let targetY = 0
+  let scrollY = window.scrollY
+  // Beside the text (wide screens) the canvas fades itself out: a CSS mask over a canvas that
+  // changes every frame would be recomposited every frame, which laptops feel.
+  const wide = window.matchMedia('(min-width: 1024px)')
+  let fades: CanvasGradient[] = []
 
   const readTheme = () => {
     const style = getComputedStyle(stage)
@@ -171,76 +169,82 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
   }
 
   const paint = () => {
-    if (!size || !canvas.width) return
-    const scale = canvas.width / STAGE
+    if (!size) return
+    const scale = (size * density) / STAGE
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, STAGE, STAGE)
     ctx.globalAlpha = 1
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     scene.draw(frame)
-    if (fade) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
+    if (wide.matches) {
+      if (!fades.length) fades = makeFades(ctx)
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'destination-in'
-      ctx.drawImage(fade, 0, 0)
+      for (const fade of fades) {
+        ctx.fillStyle = fade
+        ctx.fillRect(0, 0, STAGE, STAGE)
+      }
       ctx.globalCompositeOperation = 'source-over'
     }
   }
 
-  const running = () => request !== 0 || timer !== 0
-
   const tick = (now: number) => {
-    request = 0
+    request = requestAnimationFrame(tick)
     // A long gap (a slow frame, a debugger) must not make the drawing jump.
-    frame.dt = clamp((now - last) / 1000, 0, 0.1)
+    frame.dt = clamp((now - last) / 1000, 0, 0.05)
     last = now
     frame.t += frame.dt
+    const ease = 1 - Math.exp(-frame.dt * 3.5)
+    frame.pointerX += (targetX - frame.pointerX) * ease
+    frame.pointerY += (targetY - frame.pointerY) * ease
+    frame.scroll = clamp(scrollY / heroHeight, 0, 1)
+    if (!cssFollowsScroll && Math.abs(frame.scroll - away) > 0.002) {
+      away = frame.scroll
+      hero.style.setProperty('--hero-away', away.toFixed(3))
+    }
     paint()
     // The still drawing gives way to the canvas once there is a frame to show.
     if (stage.dataset.live !== 'true') stage.dataset.live = 'true'
-    // Between two frames the page is left alone: no callback runs until the next one is due.
-    const wait = FRAME_MS - FRAME_SLACK_MS - (performance.now() - now)
-    timer = window.setTimeout(next, Math.max(0, wait))
-  }
-
-  const next = () => {
-    timer = 0
-    request = requestAnimationFrame(tick)
-  }
-
-  const halt = () => {
-    cancelAnimationFrame(request)
-    window.clearTimeout(timer)
-    request = 0
-    timer = 0
   }
 
   const update = () => {
-    const run =
-      awake && onScreen && !document.hidden && !reduced.matches && root.dataset.motion !== 'paused'
-    if (run && !running()) {
+    const run = onScreen && !document.hidden && !reduced.matches && root.dataset.motion !== 'paused'
+    if (run && !request) {
       last = performance.now()
       request = requestAnimationFrame(tick)
-    } else if (!run && running()) {
-      halt()
+    } else if (!run && request) {
+      cancelAnimationFrame(request)
+      request = 0
     }
     // Reduced motion asked for while the page is open: back to the still drawing.
     if (reduced.matches) delete stage.dataset.live
   }
 
   const measure = () => {
+    const box = stage.getBoundingClientRect()
     size = canvas.clientWidth
-    const density = Math.min(window.devicePixelRatio || 1, coarse.matches ? 1 : MAX_DENSITY)
+    // Sharp on dense screens, but never more than 2× the work.
+    density = Math.min(window.devicePixelRatio || 1, 2)
     const pixels = Math.round(size * density)
-    if (canvas.width !== pixels || !fade) {
+    if (canvas.width !== pixels) {
       canvas.width = pixels
       canvas.height = pixels
-      fade = pixels ? makeFade(pixels) : null
     }
     frame.px = size ? STAGE / size : 1
+    heroHeight = Math.max(1, hero.getBoundingClientRect().height)
+    scrollY = window.scrollY
+    centreX = box.left + box.width / 2
+    centreY = box.top + window.scrollY + box.height / 2
     // Resizing wipes a canvas: repaint at once, also while the loop sleeps.
     if (stage.dataset.live === 'true') paint()
+  }
+
+  const onPointer = (event: PointerEvent) => {
+    // A finger dragging the page is scrolling, not pointing.
+    if (event.pointerType === 'touch') return
+    targetX = clamp((event.clientX - centreX) / (window.innerWidth / 2), -1, 1)
+    targetY = clamp((event.clientY + window.scrollY - centreY) / (window.innerHeight / 2), -1, 1)
   }
 
   const resizes = new ResizeObserver(measure)
@@ -254,42 +258,35 @@ export function startScene(stage: HTMLElement, create: CreateScene): () => void 
   const attributes = new MutationObserver(() => {
     readTheme()
     update()
-    if (!running() && stage.dataset.live === 'true') paint()
+    if (!request && stage.dataset.live === 'true') paint()
   })
   attributes.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] })
 
-  const doze = () => {
-    awake = false
-    update()
+  const onScroll = () => {
+    scrollY = window.scrollY
   }
-  const wake = () => {
-    window.clearTimeout(dozeTimer)
-    dozeTimer = window.setTimeout(doze, IDLE_MS)
-    if (!awake) {
-      awake = true
-      update()
-    }
-  }
-  const signs = ['pointermove', 'pointerdown', 'keydown', 'scroll', 'wheel'] as const
-  for (const sign of signs) window.addEventListener(sign, wake, { passive: true })
 
+  window.addEventListener('pointermove', onPointer, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('visibilitychange', update)
   reduced.addEventListener('change', update)
 
   readTheme()
   measure()
-  wake()
 
   return () => {
-    halt()
-    window.clearTimeout(dozeTimer)
-    for (const sign of signs) window.removeEventListener(sign, wake)
+    cancelAnimationFrame(request)
+    request = 0
     resizes.disconnect()
     views.disconnect()
     attributes.disconnect()
+    window.removeEventListener('pointermove', onPointer)
+    window.removeEventListener('scroll', onScroll)
     document.removeEventListener('visibilitychange', update)
     reduced.removeEventListener('change', update)
     scene.dispose?.()
+    if (caption) caption.textContent = originalNote
+    hero.style.removeProperty('--hero-away')
     delete stage.dataset.live
   }
 }

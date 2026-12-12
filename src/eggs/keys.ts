@@ -32,8 +32,7 @@ function isFormField(target: EventTarget | null): boolean {
 export function startKeys({ words, onWord, onKonami, onEscape }: KeyHandlers): () => void {
   const longest = Math.max(...words.map((word) => word.length))
   let typed = ''
-  // How many keys of the code have been played, in order, up to now.
-  let konami = 0
+  let keys: string[] = []
   let lastKey = 0
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -48,18 +47,14 @@ export function startKeys({ words, onWord, onKonami, onEscape }: KeyHandlers): (
 
     if (event.timeStamp - lastKey > GAP_MS) {
       typed = ''
-      konami = 0
+      keys = []
     }
     lastKey = event.timeStamp
 
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-    // A wrong key starts the code over. Only its opening overlaps itself: after two ups, a
-    // third up still leaves two in place.
-    if (key === KONAMI[konami]) konami++
-    else if (key === KONAMI[0]) konami = konami === 2 ? 2 : 1
-    else konami = 0
-    if (konami === KONAMI.length) {
-      konami = 0
+    keys = [...keys, key].slice(-KONAMI.length)
+    if (keys.length === KONAMI.length && keys.every((value, index) => value === KONAMI[index])) {
+      keys = []
       typed = ''
       onKonami()
       return

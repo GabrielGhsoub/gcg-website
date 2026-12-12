@@ -1,5 +1,5 @@
 // VR in schools page: an icosahedron with its dual, a dodecahedron, inside. It turns slowly
-// in real perspective, like an object on a turntable.
+// in real perspective and the mouse turns it further, like looking around an object.
 import { dot, startScene, type CreateScene, type Frame } from './engine'
 import { project, rotation, SOLID, solidShapes, type Matrix, type Wireframe } from './geometry'
 
@@ -41,7 +41,12 @@ const create: CreateScene = () => {
   return {
     draw(frame) {
       const { ctx, t, px } = frame
-      rotation(SOLID.rest[0] + 0.1 * Math.sin(t * 0.21), SOLID.rest[1] + t * 0.16, SOLID.rest[2], m)
+      rotation(
+        SOLID.rest[0] + 0.1 * Math.sin(t * 0.21) + frame.pointerY * 0.5,
+        SOLID.rest[1] + t * 0.16 + frame.pointerX * 0.8,
+        SOLID.rest[2],
+        m,
+      )
       place(outer, outerAt)
       place(inner, innerAt)
 
