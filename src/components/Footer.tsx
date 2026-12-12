@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { CONTACT, CONTACT_PATH, NAV, SITE, SOCIALS, url } from '../site'
 import { Brand } from './Brand'
 import { BackToTop } from './chrome/BackToTop'
 import { MotionToggle } from './chrome/MotionToggle'
-import { OrbitSketch } from './chrome/OrbitSketch'
 import { FooterConstants } from './FooterConstants'
 import { SmartLink } from './SmartLink'
 
@@ -14,33 +12,8 @@ const LINK =
 const HEADING = 'mb-1 font-display text-xs font-bold tracking-[0.1em] text-body uppercase'
 
 export function Footer() {
-  const footerRef = useRef<HTMLElement>(null)
-  // The drawing at the bottom moves only while the footer is on screen.
-  const [onScreen, setOnScreen] = useState(false)
-  // Its lines are in the HTML already drawn. If the footer starts below the fold they are
-  // lifted off the page ("armed") and draw themselves when it first comes into view.
-  const [drawing, setDrawing] = useState<'armed' | 'go'>()
-
-  useEffect(() => {
-    const footer = footerRef.current
-    if (!footer || typeof IntersectionObserver === 'undefined') return
-    const belowTheFold = footer.getBoundingClientRect().top > window.innerHeight
-    if (belowTheFold) setDrawing('armed')
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.some((entry) => entry.isIntersecting)
-      setOnScreen(visible)
-      if (visible && belowTheFold) setDrawing('go')
-    })
-    observer.observe(footer)
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <footer
-      ref={footerRef}
-      data-drawing={drawing}
-      className="site-footer relative isolate border-t border-line px-6"
-    >
+    <footer className="site-footer relative isolate border-t border-line px-6">
       <div className="mx-auto max-w-[1200px] pt-10 pb-8">
         {/* Phones: Explore and Follow side by side under the name, Contact below them. Tablets:
             the name across the top and the three lists in a row. Wide screens: one row. */}
@@ -119,16 +92,6 @@ export function Footer() {
             <MotionToggle />
             <BackToTop />
           </div>
-        </div>
-      </div>
-
-      {/* The closing plate, as on the last page of a notebook: a ruler, the letters GCG in
-          outline rising from the bottom edge, and the atom turning beside them. */}
-      <div className="footer-plate" aria-hidden="true">
-        <div className="footer-plate-inner mx-auto max-w-[1200px]">
-          <div className="footer-ruler" />
-          <span className="footer-wordmark">{SITE.shortName}</span>
-          <OrbitSketch className="footer-orbits" offScreen={!onScreen} />
         </div>
       </div>
     </footer>

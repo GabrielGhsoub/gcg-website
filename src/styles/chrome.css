@@ -440,7 +440,7 @@ html[data-theme-switch] ::after {
   transform: translateX(4px);
 }
 
-/* ---------- The atom sketch (menu and footer) ---------- */
+/* ---------- The atom sketch of the phone menu ---------- */
 
 .orbit-sketch-spin {
   transform-origin: 50% 50%;
@@ -460,15 +460,9 @@ html[data-theme-switch] ::after {
 /* While it is drawn, each orbit is one dash as long as its path, pulled back and let go.
    Afterwards it is a plain line again, so the ellipse closes without a seam. */
 
-.site-drawer .orbit-sketch-line,
-.site-footer[data-drawing='go'] .orbit-sketch-line {
+.site-drawer .orbit-sketch-line {
   animation: orbit-sketch-draw 1.5s var(--ease-reveal) backwards;
   animation-delay: calc(0.25s + var(--i) * 0.16s);
-}
-
-.site-footer[data-drawing='armed'] .orbit-sketch-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
 }
 
 @keyframes orbit-sketch-draw {
@@ -687,96 +681,6 @@ html[data-theme-switch] ::after {
   }
 }
 
-/*
- * The closing plate under the footer: a ruler, the letters GCG in outline, cut by the bottom
- * edge of the page, and the atom sketch beside them. All of it is decoration.
- */
-.footer-plate {
-  position: relative;
-  z-index: -1;
-  pointer-events: none;
-  user-select: none;
-  view-timeline: --footer-plate block;
-}
-
-.footer-plate-inner {
-  position: relative;
-  /* Keeps the negative margin of the letters inside, so the footer really ends early. */
-  display: flow-root;
-}
-
-/* A hairline with a short tick every 10 px and a longer one every 50 px. */
-.footer-ruler {
-  height: 10px;
-  border-top: 1px solid var(--color-line-strong);
-  background:
-    linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px) 0 0 / 50px 9px repeat-x,
-    linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px) 0 0 / 10px 5px repeat-x;
-  mask-image: linear-gradient(90deg, #000 25%, transparent 85%);
-}
-
-.footer-wordmark {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: max-content;
-  margin-top: 1.25rem;
-  /* The bottom edge of the page cuts through the letters. */
-  margin-bottom: -0.13em;
-  font-family: var(--font-display);
-  font-size: clamp(9rem, 25vw, 19rem);
-  font-weight: 900;
-  line-height: 0.74;
-  letter-spacing: -0.02em;
-  /* Outlined letters: a stroke twice as wide as it should look, with the inner half painted
-     over in the colour of the page. That also hides the seams inside the letter shapes, and
-     lets the atom pass behind the letters. */
-  color: var(--color-page);
-  -webkit-text-stroke: 2.5px var(--color-line-strong);
-  paint-order: stroke fill;
-}
-
-.footer-orbits {
-  position: absolute;
-  right: -1rem;
-  bottom: -40%;
-  width: clamp(14rem, 30vw, 24rem);
-  aspect-ratio: 1;
-  color: var(--color-line-strong);
-}
-
-/* Phones: smaller letters, and a smaller atom further out, so the two sit side by side. */
-@media (max-width: 639.98px) {
-  .footer-wordmark {
-    font-size: 7.5rem;
-  }
-
-  .footer-orbits {
-    right: -3rem;
-    bottom: -45%;
-    width: 9rem;
-  }
-}
-
-/* Where the browser can follow the scroll position, the letters rise out of the bottom edge
-   as the footer comes into view. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .footer-wordmark {
-      animation: footer-wordmark-rise linear both;
-      animation-timeline: --footer-plate;
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-
-@keyframes footer-wordmark-rise {
-  from {
-    opacity: 0.2;
-    transform: translateY(45%);
-  }
-}
-
 /* ---------- The "Pause motion" button of the footer ---------- */
 
 .motion-toggle {
@@ -804,15 +708,10 @@ html[data-motion='paused'] .bar-progress {
 [data-motion='paused'] .orbit-sketch-line,
 [data-motion='paused'] .footer-link-out svg,
 [data-motion='paused'] .back-to-top-rocket,
-[data-motion='paused'] .back-to-top-spark,
-[data-motion='paused'] .footer-wordmark {
+[data-motion='paused'] .back-to-top-spark {
   animation: none !important;
 }
 
 [data-motion='paused'] .bar-beam {
   display: none;
-}
-
-[data-motion='paused'] .site-footer[data-drawing='armed'] .orbit-sketch-line {
-  stroke-dasharray: none;
 }
