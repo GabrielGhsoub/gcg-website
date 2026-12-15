@@ -5,11 +5,18 @@ The site itself is static (GitHub Pages), so its contact form posts here: a smal
 next to GCG's own mail server. It checks the message and hands it to that mail server, which
 delivers it to contact@gcginnovate.com with the visitor's address as Reply-To, so answering
 the email answers them. Only Python's standard library; see README.md for how it is run.
+
+A message needs a pass: the script of the Contact page asks for one when somebody starts to
+fill in the form, and sends it along. Programs that post the form without opening the page do
+not have one, and that is how spam arrives.
 """
 
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import smtplib
 import sys
 import threading
@@ -18,15 +25,15 @@ from collections import deque
 from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
-from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 TO = os.environ.get('CONTACT_TO', 'contact@gcginnovate.com')
-SENDER = os.environ.get('CONTACT_FROM', 'website@gcginnovate.com')
+# The same address as TO on purpose: the spam filter knows that as the mark of a contact form and
+# does not count the visitor's Reply-To against the message.
+SENDER = os.environ.get('CONTACT_FROM', TO)
 SMTP_HOST = os.environ.get('SMTP_HOST', 'postfix')
 SMTP_PORT = int(os.environ.get('SMTP_PORT', '25'))
-SITE = os.environ.get('SITE_URL', 'https://gcginnovate.com')
 ORIGINS = {
     origin.strip()
     for origin in os.environ.get(
@@ -49,19 +56,27 @@ TOPICS = {
 LIMITS = {'name': 100, 'email': 200, 'organisation': 150, 'message': 5000}
 MIN_MESSAGE = 10
 MAX_LINKS = 3
-# A person needs longer than this to fill in the form; a script does not.
-MIN_SECONDS = 3
+# A pass works from this many seconds after it was given (a person needs longer to fill in the
+# form, and the page waits if they do not) until it is this old, and for one message.
+PASS_FROM = 3
+PASS_UNTIL = 12 * 3600
 MAX_BODY = 32_000
-# At most this many messages per visitor address per hour, and in all per day.
-PER_VISITOR = (5, 3600)
+# At most this many messages per visitor address per hour, and in all per day. The privacy
+# policy promises that an address is forgotten within the hour: `forget` sees to that.
+PER_VISITOR = (5, 3500)
 PER_DAY = (200, 86400)
+FORGET_EVERY = 30
 
 EMAIL = re.compile(r"^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
-LINK = re.compile(r'https?://|www\.', re.IGNORECASE)
+# https://www.example.com is one link, not two.
+LINK = re.compile(r'https?://|(?<!//)\bwww\.', re.IGNORECASE)
 
 lock = threading.Lock()
 by_visitor: dict[str, deque] = {}
 all_messages: deque = deque()
+# Passes are signed, not kept. The key is new at every start: the page then asks for another.
+key = secrets.token_bytes(32)
+used_passes: dict[str, float] = {}
 
 
 def log(text):
@@ -69,20 +84,69 @@ def log(text):
     print(time.strftime('%Y-%m-%d %H:%M:%S'), text, flush=True)
 
 
-def within_limits(visitor):
+def sign(text):
+    return hmac.new(key, text.encode(), hashlib.sha256).hexdigest()
+
+
+def new_pass():
+    text = f'{int(time.time())}.{secrets.token_hex(8)}'
+    return f'{text}.{sign(text)}'
+
+
+def pass_problem(value):
+    """Why a pass does not count, or None when it does."""
+    given, _, rest = value.partition('.')
+    nonce, _, signature = rest.partition('.')
+    if not hmac.compare_digest(sign(f'{given}.{nonce}').encode(), signature.encode()):
+        return 'pass'
+    age = time.time() - int(given)
+    return None if PASS_FROM <= age <= PASS_UNTIL else 'pass'
+
+
+def use_pass(value):
+    """Takes the pass for one message; False if it was used before."""
+    with lock:
+        if value in used_passes:
+            return False
+        used_passes[value] = time.time()
+        return True
+
+
+def return_pass(value):
+    with lock:
+        used_passes.pop(value, None)
+
+
+def forget():
+    """Drops visitor addresses and used passes as soon as they are no longer needed."""
     now = time.time()
     with lock:
-        mine = by_visitor.setdefault(visitor, deque())
-        for times, (_, span) in ((mine, PER_VISITOR), (all_messages, PER_DAY)):
-            while times and now - times[0] > span:
+        for visitor, times in list(by_visitor.items()):
+            while times and now - times[0] > PER_VISITOR[1]:
                 times.popleft()
-        if len(mine) >= PER_VISITOR[0] or len(all_messages) >= PER_DAY[0]:
+            if not times:
+                del by_visitor[visitor]
+        while all_messages and now - all_messages[0] > PER_DAY[1]:
+            all_messages.popleft()
+        for value, used in list(used_passes.items()):
+            if now - used > PASS_UNTIL:
+                del used_passes[value]
+
+
+def keep_forgetting():
+    while True:
+        time.sleep(FORGET_EVERY)
+        forget()
+
+
+def within_limits(visitor):
+    forget()
+    with lock:
+        if len(by_visitor.get(visitor, ())) >= PER_VISITOR[0] or len(all_messages) >= PER_DAY[0]:
             return False
-        mine.append(now)
+        now = time.time()
+        by_visitor.setdefault(visitor, deque()).append(now)
         all_messages.append(now)
-        if len(by_visitor) > 5000:
-            for key in [key for key, times in by_visitor.items() if not times]:
-                del by_visitor[key]
         return True
 
 
@@ -91,20 +155,18 @@ def one_line(text):
 
 
 def read_form(fields):
-    """The checked form, or the reason it cannot be sent ('quiet' means: looks like a bot)."""
+    """The checked form, or the reason it cannot be sent."""
 
     def field(name):
         return (fields.get(name) or [''])[0].replace('\r\n', '\n').strip()
 
+    # Both are answered with an error, never with a false "sent": if it was a person after all,
+    # the page tells them and offers email instead.
     if field('website'):
-        return None, 'quiet'
-    started = field('started')
-    if started:
-        try:
-            if time.time() - int(started) / 1000 < MIN_SECONDS:
-                return None, 'quiet'
-        except ValueError:
-            return None, 'quiet'
+        return None, 'trap'
+    problem = pass_problem(field('pass'))
+    if problem:
+        return None, problem
 
     form = {
         'name': one_line(field('name')),
@@ -112,6 +174,7 @@ def read_form(fields):
         'organisation': one_line(field('organisation')),
         'topic': TOPICS.get(field('topic'), ''),
         'message': field('message'),
+        'pass': field('pass'),
     }
     for name, limit in LIMITS.items():
         if len(form[name]) > limit:
@@ -160,27 +223,6 @@ def send(message):
         smtp.send_message(message, from_addr=SENDER, to_addrs=[TO])
 
 
-PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>{title} | GCG</title>
-<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f8fc;color:#07075b;
-font:17px/1.6 system-ui,sans-serif}}main{{max-width:32rem;padding:2rem}}h1{{font-size:1.75rem;margin:0 0 .5rem}}
-a{{color:#07075b;font-weight:700}}</style></head>
-<body><main><h1>{title}</h1><p>{text}</p><p><a href="{back}">Back to gcginnovate.com</a></p></main></body></html>"""
-
-PROBLEMS = {
-    'name': 'Please give your name.',
-    'email': 'Please give an email address we can answer.',
-    'message': 'Please write a little more in your message.',
-    'links': 'Please send links by email instead.',
-    'too-long': 'Your message is too long for the form: please send it by email.',
-    'limit': 'Too many messages were sent from here: please try again later or write by email.',
-    'origin': 'Please send your message from the contact page of gcginnovate.com.',
-    'size': 'Your message is too long for the form: please send it by email.',
-    'unavailable': 'The form could not send your message just now.',
-}
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = 'gcg-contact'
     sys_version = ''
@@ -198,21 +240,9 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
     def reply(self, status, result, origin=None):
-        wants_json = 'application/json' in self.headers.get('Accept', '')
-        if wants_json:
-            body = json.dumps(result).encode()
-            kind = 'application/json'
-        else:
-            if result.get('ok'):
-                title, text = 'Thank you.', 'Your message is on its way to GCG. We will answer by email.'
-            else:
-                title = 'Your message was not sent.'
-                text = PROBLEMS.get(result.get('error'), PROBLEMS['unavailable'])
-                text += f' You can also write to <a href="mailto:{TO}">{TO}</a>.'
-            body = PAGE.format(title=title, text=text, back=escape(SITE + '/contact/')).encode()
-            kind = 'text/html; charset=utf-8'
+        body = json.dumps(result).encode()
         self.send_response(status)
-        self.send_header('Content-Type', kind)
+        self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Robots-Tag', 'noindex')
@@ -227,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204 if origin else 403)
         if origin:
             self.send_header('Access-Control-Allow-Origin', origin)
-            self.send_header('Access-Control-Allow-Methods', 'POST')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST')
             self.send_header('Access-Control-Allow-Headers', 'Content-Type, Accept')
             self.send_header('Access-Control-Max-Age', '86400')
             self.send_header('Vary', 'Origin')
@@ -235,12 +265,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        body = b'GCG contact form\n'
-        self.send_response(200)
-        self.send_header('Content-Type', 'text/plain; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        # The page asks for a pass; anyone else only learns that the service is up.
+        origin = self.origin()
+        self.reply(200, {'ok': True, 'pass': new_pass()} if origin else {'ok': True}, origin)
 
     def do_POST(self):
         if self.path.split('?')[0] not in PATHS:
@@ -261,23 +288,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length).decode('utf-8', 'replace')
         form, problem = read_form(parse_qs(raw, keep_blank_values=True))
-        if problem == 'quiet':
-            # Looks like a script: answer as if sent, so it learns nothing.
-            log('dropped: looks automated')
-            self.reply(200, {'ok': True}, origin)
-            return
         if problem:
             log(f'refused: {problem}')
             self.reply(400, {'ok': False, 'error': problem}, origin)
             return
+        if not use_pass(form['pass']):
+            log('refused: pass used before')
+            self.reply(400, {'ok': False, 'error': 'pass'}, origin)
+            return
         visitor = self.headers.get('X-Real-IP') or self.client_address[0]
         if not within_limits(visitor):
+            return_pass(form['pass'])
             log('refused: over the limit')
             self.reply(429, {'ok': False, 'error': 'limit'}, origin)
             return
         try:
             send(compose(form))
         except Exception as error:  # noqa: BLE001 - any failure means the visitor must hear it
+            return_pass(form['pass'])
             log(f'failed: {type(error).__name__}')
             self.reply(502, {'ok': False, 'error': 'unavailable'}, origin)
             return
@@ -288,6 +316,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     server = ThreadingHTTPServer(('0.0.0.0', PORT), Handler)
     server.daemon_threads = True
+    threading.Thread(target=keep_forgetting, daemon=True).start()
     log(f'listening on {PORT}, delivering to {TO}')
     try:
         server.serve_forever()
