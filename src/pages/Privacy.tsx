@@ -29,7 +29,7 @@ export function Privacy() {
       <Section index={false}>
         <LegalContents clauses={clauses}>
           <div className="prose prose-numbered max-w-3xl leading-relaxed">
-            <p className="text-sm text-muted">Last updated: 12 December 2026</p>
+            <p className="text-sm text-muted">Last updated: 15 December 2026</p>
 
             <ClauseHeading clause={clauses[0]} />
             <p>
@@ -46,9 +46,9 @@ export function Privacy() {
               address, phone number, school or organisation, and the content of your message.
             </p>
             <p>
-              The contact form is handled by GCG's own mail server, which sends your message to our
-              inbox and keeps no other copy. To stop abuse it holds your IP address in memory for an
-              hour at most, and it never stores it.
+              The contact form is handled by GCG's own mail server, which checks your message for
+              spam and delivers it to our inbox. The form itself keeps no copy. To stop abuse it
+              holds your IP address in memory for an hour at most, and does not write it down.
             </p>
             <p>
               The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data
