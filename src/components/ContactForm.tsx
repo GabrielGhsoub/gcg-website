@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type InputHTMLAttributes,
+} from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '../lib/cn'
 import { CONTACT, CONTACT_FORM, url } from '../site'
@@ -63,20 +70,69 @@ function asEmail(fields: FormData): string {
   return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
+interface Pass {
+  value: string
+  /** When it arrived, on the page's own clock. */
+  at: number
+}
+
+/** The server takes a pass from three seconds after it gave it. */
+const PASS_WAIT = 3200
+
+/**
+ * Asks the mail server for the pass every message needs. Programs that post the form without
+ * opening this page have none, which keeps their spam out of the inbox.
+ */
+async function askForPass(): Promise<Pass> {
+  const response = await fetch(CONTACT_FORM, { headers: { Accept: 'application/json' } })
+  const answer = (await response.json()) as { pass?: string }
+  if (!response.ok || !answer.pass) throw new Error('No pass for the contact form')
+  return { value: answer.pass, at: performance.now() }
+}
+
+async function post(body: URLSearchParams, pass: Pass) {
+  // Only someone who pastes a message within three seconds ever waits here.
+  const wait = pass.at + PASS_WAIT - performance.now()
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+  body.set('pass', pass.value)
+  const response = await fetch(CONTACT_FORM, {
+    method: 'POST',
+    body,
+    headers: { Accept: 'application/json' },
+  })
+  const answer = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string }
+  return { ok: response.ok && answer.ok === true, error: answer.error }
+}
+
+const noUpdates = () => () => {}
+
 /**
  * The contact form. It posts to GCG's own mail server, which mails it to the GCG inbox with the
- * visitor as Reply-To. Without JavaScript it still works as a plain form: the server then
- * answers with a short page of its own.
+ * visitor as Reply-To. The address it posts to is left out of the HTML, where spam programs look
+ * for it, so the form needs JavaScript; without it the visitor is pointed to email.
  */
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: 'ready' })
-  // When the form was shown: the server ignores forms sent back within seconds, as scripts do.
-  const shownAt = useRef(0)
+  // False in the ready-made HTML: the button wakes up together with the script behind it.
+  const awake = useSyncExternalStore(
+    noUpdates,
+    () => true,
+    () => false,
+  )
+  const pass = useRef<Promise<Pass> | null>(null)
   const thanks = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => {
-    shownAt.current = Date.now()
-  }, [])
+  /** Asks for a pass the first time somebody enters the form, not on every page view. */
+  function preparePass(): Promise<Pass> {
+    if (pass.current) return pass.current
+    const asked = askForPass()
+    pass.current = asked
+    // A failed request is forgotten, so that sending asks again.
+    asked.catch(() => {
+      if (pass.current === asked) pass.current = null
+    })
+    return asked
+  }
 
   useEffect(() => {
     if (status.kind === 'sent') thanks.current?.focus()
@@ -90,18 +146,18 @@ export function ContactForm() {
     fields.forEach((value, key) => {
       if (typeof value === 'string') body.append(key, value)
     })
-    body.set('started', String(shownAt.current))
     const mail = asEmail(fields)
 
     setStatus({ kind: 'sending' })
     try {
-      const response = await fetch(CONTACT_FORM, {
-        method: 'POST',
-        body,
-        headers: { Accept: 'application/json' },
-      })
-      const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string }
-      if (response.ok && result.ok) {
+      let result = await post(body, await preparePass())
+      if (result.error === 'pass') {
+        // The page was open for half a day, or the mail server restarted: one more try.
+        pass.current = null
+        result = await post(body, await preparePass())
+      }
+      if (result.ok) {
+        pass.current = null
         setStatus({ kind: 'sent', email: String(fields.get('email') ?? '') })
       } else {
         setStatus({ kind: 'failed', problem: PROBLEMS[result.error ?? ''] ?? UNSENT, mail })
@@ -132,10 +188,7 @@ export function ContactForm() {
         <button
           type="button"
           className="gcg-link mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium"
-          onClick={() => {
-            shownAt.current = Date.now()
-            setStatus({ kind: 'ready' })
-          }}
+          onClick={() => setStatus({ kind: 'ready' })}
         >
           <span className="gcg-link-text">Send another message</span>
           <Arrow />
@@ -148,12 +201,19 @@ export function ContactForm() {
 
   return (
     <form
-      action={CONTACT_FORM}
       method="post"
       onSubmit={send}
+      onFocus={() => void preparePass()}
       aria-busy={sending}
       className="contact-form grid gap-5 sm:grid-cols-2"
     >
+      <noscript>
+        <p className="contact-problem sm:col-span-2">
+          This form needs JavaScript. Please write to{' '}
+          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> instead.
+        </p>
+      </noscript>
+
       <Field label="Your name" name="name" autoComplete="name" maxLength={100} required />
       <Field
         label="Email"
@@ -219,7 +279,7 @@ export function ContactForm() {
         </p>
         <button
           type="submit"
-          disabled={sending}
+          disabled={!awake || sending}
           className="gcg-btn gcg-btn-solid relative isolate inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full border px-6 font-display text-base font-bold"
         >
           {sending ? 'Sending…' : 'Send message'}

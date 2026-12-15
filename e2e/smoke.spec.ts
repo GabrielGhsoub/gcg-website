@@ -192,31 +192,69 @@ async function fillContactForm(page: Page) {
   await page.getByLabel('Message', { exact: true }).fill('We would like to discuss a project.')
 }
 
+/** Stands in for the mail server: hands out passes and answers each message in turn. */
+async function mockMailServer(page: Page, answers: { status: number; json: object }[]) {
+  const seen = { passes: 0, messages: [] as URLSearchParams[] }
+  await page.route(FORM, async (route) => {
+    const headers = { 'Access-Control-Allow-Origin': '*' }
+    if (route.request().method() === 'GET') {
+      seen.passes += 1
+      await route.fulfill({ json: { ok: true, pass: `pass-${seen.passes}` }, headers })
+      return
+    }
+    const answer = answers[Math.min(seen.messages.length, answers.length - 1)]
+    seen.messages.push(new URLSearchParams(route.request().postData() ?? ''))
+    await route.fulfill({ ...answer, headers })
+  })
+  return seen
+}
+
+const SENT = { status: 200, json: { ok: true } }
+// The page waits about three seconds before it uses a fresh pass.
+const PATIENT = { timeout: 20_000 }
+
 test('contact form sends the message and says thank you', async ({ page }) => {
   const errors = collectErrors(page)
-  let sent = new URLSearchParams()
-  await page.route(FORM, async (route) => {
-    sent = new URLSearchParams(route.request().postData() ?? '')
-    await route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } })
-  })
+  const seen = await mockMailServer(page, [SENT])
+
+  await page.goto('contact/')
+  await ready(page)
+  expect(seen.passes).toBe(0)
+  await fillContactForm(page)
+  await page.getByRole('button', { name: 'Send message' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Thank you. Your message is on its way.' }),
+  ).toBeFocused(PATIENT)
+  const [sent] = seen.messages
+  expect(sent.get('name')).toBe('Test Visitor')
+  expect(sent.get('email')).toBe('visitor@example.com')
+  expect(sent.get('topic')).toBe('research')
+  expect(sent.get('website')).toBe('')
+  expect(sent.get('pass')).toBe('pass-1')
+
+  await page.getByRole('button', { name: 'Send another message' }).click()
+  await expect(page.getByLabel('Your name', { exact: true })).toHaveValue('')
+  expect(errors).toEqual([])
+})
+
+test('contact form asks for a new pass when the old one no longer counts', async ({ page }) => {
+  const refused = { status: 400, json: { ok: false, error: 'pass' } }
+  const seen = await mockMailServer(page, [refused, SENT])
 
   await page.goto('contact/')
   await ready(page)
   await fillContactForm(page)
   await page.getByRole('button', { name: 'Send message' }).click()
 
-  await expect(
-    page.getByRole('heading', { name: 'Thank you. Your message is on its way.' }),
-  ).toBeFocused()
-  expect(sent.get('name')).toBe('Test Visitor')
-  expect(sent.get('email')).toBe('visitor@example.com')
-  expect(sent.get('topic')).toBe('research')
-  expect(sent.get('website')).toBe('')
-  expect(Number(sent.get('started'))).toBeGreaterThan(0)
+  await expect(page.getByRole('heading', { name: /Thank you/ })).toBeFocused(PATIENT)
+  expect(seen.messages.map((message) => message.get('pass'))).toEqual(['pass-1', 'pass-2'])
+})
 
-  await page.getByRole('button', { name: 'Send another message' }).click()
-  await expect(page.getByLabel('Your name', { exact: true })).toHaveValue('')
-  expect(errors).toEqual([])
+test('contact form does not show spam programs where to post', async ({ request }) => {
+  const html = await (await request.get('contact/')).text()
+  expect(html).toContain('name="message"')
+  expect(html).not.toContain('website-contact')
 })
 
 test('contact form offers email when it cannot send', async ({ page }) => {
