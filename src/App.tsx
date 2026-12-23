@@ -5,6 +5,7 @@ import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { usePageChanges } from './hooks/usePageChanges'
 import { notFoundRoute, routes } from './routes'
+import { countPage } from './visits'
 
 // The animation engine arrives after the first paint, in its own file.
 const loadFeatures = () => import('./motionFeatures').then((module) => module.domAnimation)
@@ -49,6 +50,7 @@ export default function App() {
 
   useEffect(() => {
     document.title = titleFor(location.pathname)
+    countPage(location.pathname)
   }, [location.pathname])
 
   // A click on a link starts the new page at the top (or at its #section); the back button

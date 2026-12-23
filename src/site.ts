@@ -56,6 +56,9 @@ export const CONTACT_PATH = 'contact/'
 /** Where the contact form posts: a small service on GCG's own mail server (server/contact-form). */
 export const CONTACT_FORM = 'https://mail.gcginnovate.com/website-contact'
 
+/** Where page views are counted: another small service on the same server (server/visits). */
+export const VISIT_COUNTER = 'https://mail.gcginnovate.com/website-visit'
+
 /** What a message can be about. The mail service knows the same values (server/contact-form). */
 export const CONTACT_TOPICS = [
   { value: 'tutoring', label: 'Tutoring' },

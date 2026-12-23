@@ -10,6 +10,7 @@ import { Check } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { cn } from '../lib/cn'
 import { CONTACT, CONTACT_FORM, CONTACT_TOPICS as TOPICS, url } from '../site'
+import { countMessage } from '../visits'
 import { Arrow } from './Blocks'
 import { SmartLink } from './SmartLink'
 
@@ -163,6 +164,7 @@ export function ContactForm() {
       if (result.ok) {
         pass.current = null
         setPicked('')
+        countMessage()
         setStatus({ kind: 'sent', email: String(fields.get('email') ?? '') })
       } else {
         setStatus({ kind: 'failed', problem: PROBLEMS[result.error ?? ''] ?? UNSENT, mail })
