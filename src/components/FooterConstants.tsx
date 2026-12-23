@@ -4,6 +4,11 @@ import { FlaskConical } from 'lucide-react'
 interface Constant {
   id: string
   symbol: ReactNode
+  /**
+   * A symbol of two letters, as plain text. It reads as a word on the button, so the button's
+   * name starts with it and voice control finds the button by what is shown.
+   */
+  letters?: string
   name: string
   /** What follows the symbol in the tooltip: "= 299 792 458 m/s (exact)". */
   value: string
@@ -37,6 +42,7 @@ const CONSTANTS: Constant[] = [
         k<sub>B</sub>
       </>
     ),
+    letters: 'kB',
     name: 'Boltzmann constant',
     value: `= 1.380${S}649 × 10⁻²³ J/K (exact)`,
   },
@@ -47,6 +53,7 @@ const CONSTANTS: Constant[] = [
         N<sub>A</sub>
       </>
     ),
+    letters: 'NA',
     name: 'Avogadro constant',
     value: `= 6.022${S}140${S}76 × 10²³ mol⁻¹ (exact)`,
   },
@@ -73,7 +80,7 @@ export function FooterConstants() {
             key={constant.id}
             type="button"
             className="lab-constant"
-            aria-label={constant.name}
+            aria-label={constant.letters ? `${constant.letters}, ${constant.name}` : constant.name}
             aria-describedby={`constant-${constant.id}`}
           >
             <span aria-hidden="true">{constant.symbol}</span>
