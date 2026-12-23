@@ -18,7 +18,8 @@ export function Brand({ full, onClick }: { full?: boolean; onClick?: () => void 
     <SmartLink
       href={url()}
       onClick={onClick}
-      aria-label={`${SITE.name}, home`}
+      // Starts with the letters shown on a phone, so voice control finds it by what is seen.
+      aria-label={`${SITE.shortName}, ${SITE.name}, home`}
       className="brand inline-flex min-h-11 items-center gap-2.5 text-ink no-underline"
     >
       <span className="brand-atom h-8 w-8 shrink-0" aria-hidden="true">
