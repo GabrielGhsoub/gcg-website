@@ -2,15 +2,15 @@ import { expect, test, type Page } from '@playwright/test'
 import { collectErrors, ready, scrollThrough } from './helpers'
 
 const pages = [
-  { path: '', title: 'GCG | Ghoussoub Consulting Group, science education and research' },
-  { path: 'tutoring/', title: 'Science tutoring: physics, maths, chemistry, biology | GCG' },
-  { path: 'vr-in-schools/', title: 'VR in schools: virtual reality for science lessons | GCG' },
+  { path: '', title: 'Ghoussoub Consulting Group (GCG) | Science education, Beirut' },
+  { path: 'tutoring/', title: 'Science tutoring: physics, maths, chemistry | GCG, Beirut' },
+  { path: 'vr-in-schools/', title: 'VR in schools: virtual reality science lessons | GCG, Beirut' },
   {
     path: 'excellency-program/',
-    title: 'Excellency Program: two weeks of university-level science | GCG',
+    title: 'Excellency Program: university-level science | GCG, Beirut',
   },
-  { path: 'research/', title: 'Research and development | GCG' },
-  { path: 'contact/', title: 'Contact GCG | Ghoussoub Consulting Group' },
+  { path: 'research/', title: 'Research and development | GCG, Beirut, Lebanon' },
+  { path: 'contact/', title: 'Contact GCG | Ghoussoub Consulting Group, Beirut' },
   { path: 'privacy/', title: 'Privacy policy | GCG' },
   { path: 'terms/', title: 'Terms of use | GCG' },
 ]
@@ -33,7 +33,9 @@ for (const { path, title } of pages) {
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.getByRole('contentinfo')).toBeAttached()
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/)
+    // Search engines cut a longer title or description short.
+    expect(title.length).toBeLessThanOrEqual(60)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^.{50,155}$/)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `https://gcginnovate.com/${path}`,

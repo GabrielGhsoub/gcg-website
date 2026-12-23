@@ -19,7 +19,7 @@ export const SITE = {
   shortName: 'GCG',
   tagline: 'Building the future of science',
   description:
-    'GCG is a science education and research firm from Beirut: science tutoring, virtual reality in schools, the Excellency Program and applied research.',
+    'GCG is a science education and research firm from Beirut, Lebanon: tutoring, virtual reality in schools, the Excellency Program and applied research.',
 } as const
 
 export const CONTACT = {
