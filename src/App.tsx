@@ -7,7 +7,7 @@ import { usePageChanges } from './hooks/usePageChanges'
 import { notFoundRoute, routes } from './routes'
 
 // The animation engine arrives after the first paint, in its own file.
-const loadFeatures = () => import('./motionFeatures').then((module) => module.domMax)
+const loadFeatures = () => import('./motionFeatures').then((module) => module.domAnimation)
 
 function titleFor(pathname: string): string {
   const path = pathname.replace(/^\/+|\/+$/g, '')
