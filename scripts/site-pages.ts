@@ -25,16 +25,20 @@ interface RenderedPage extends PageHead {
   location: string
 }
 
+/** Each page's file, and the title and description it takes from the list of routes. */
+type PageSources = Record<string, { file: string; wording: string[] }>
+
 interface RenderModule {
   pagePaths(): string[]
   pageHead(pathname: string): PageHead
   renderPage(pathname: string): RenderedPage
-  pageSources(): Record<string, string>
+  pageSources(): PageSources
   sitemap(changed: Record<string, string>): string
   movedPages(): { path: string; html: string }[]
 }
 
 const RENDER_ENTRY = 'src/entry-server.tsx'
+const ROUTES = 'src/routes.tsx'
 const HEAD_SLOT = '<!--site:head-->'
 const BODY_SLOT = '<!--site:body-->'
 const ROOT = '<div id="root">'
@@ -56,11 +60,12 @@ function fill(template: string, page: RenderedPage): string {
 }
 
 /**
- * The day each page last changed, read from the git history of its file. Without a history
+ * The day each page last changed, read from the git history of its file and of its title and
+ * description, which search results show and which live in the list of routes. Without a history
  * (a copy of the folder, or a checkout of the last commit only) the page gets no date, which
  * search engines prefer to a wrong one.
  */
-function lastChanged(root: string, sources: Record<string, string>): Record<string, string> {
+function lastChanged(root: string, sources: PageSources): Record<string, string> {
   const dates: Record<string, string> = {}
   try {
     const git = (...args: string[]) =>
@@ -70,9 +75,13 @@ function lastChanged(root: string, sources: Record<string, string>): Record<stri
         stdio: ['ignore', 'pipe', 'ignore'],
       })
     if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') return dates
-    for (const [pagePath, file] of Object.entries(sources)) {
-      const date = git('log', '-1', '--format=%cs', '--', file).trim()
-      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) dates[pagePath] = date
+    const day = (...args: string[]) => git('log', '-1', '--format=%cs', ...args).trim()
+    for (const [pagePath, { file, wording }] of Object.entries(sources)) {
+      const date = [day('--', file), ...wording.map((text) => day(`-S${text}`, '--', ROUTES))]
+        .filter((found) => /^\d{4}-\d{2}-\d{2}$/.test(found))
+        .sort()
+        .at(-1)
+      if (date) dates[pagePath] = date
     }
   } catch {
     return {}

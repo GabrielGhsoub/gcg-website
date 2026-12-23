@@ -40,9 +40,14 @@ export function renderPage(pathname: string): {
   return { ...pageHead(pathname), body, location }
 }
 
-/** The file behind each page: the date of its last change goes into the sitemap. */
-export function pageSources(): Record<string, string> {
-  return Object.fromEntries(routes.map((route) => [route.path, route.source]))
+/** What a page is made of: the date any of it last changed goes into the sitemap. */
+export function pageSources(): Record<string, { file: string; wording: string[] }> {
+  return Object.fromEntries(
+    routes.map((route) => [
+      route.path,
+      { file: route.source, wording: [route.title, route.description] },
+    ]),
+  )
 }
 
 /** `changed` gives the date (2026-12-23) each page last changed, by path. */
