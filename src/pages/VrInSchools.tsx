@@ -24,7 +24,7 @@ import { EquationBand } from '../components/EquationBand'
 import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
-import { mailto } from '../site'
+import { contactForm } from '../site'
 
 const service = [
   {
@@ -163,7 +163,7 @@ const pricing = [
   },
 ]
 
-const demo = mailto('VR in schools: demo session')
+const demo = contactForm('vr')
 
 export function VrInSchools() {
   return (

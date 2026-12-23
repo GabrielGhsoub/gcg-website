@@ -50,6 +50,22 @@ export const CONTACT_PATH = 'contact/'
 /** Where the contact form posts: a small service on GCG's own mail server (server/contact-form). */
 export const CONTACT_FORM = 'https://mail.gcginnovate.com/website-contact'
 
+/** What a message can be about. The mail service knows the same values (server/contact-form). */
+export const CONTACT_TOPICS = [
+  { value: 'tutoring', label: 'Tutoring' },
+  { value: 'vr', label: 'VR in schools' },
+  { value: 'excellency', label: 'Excellency Program' },
+  { value: 'research', label: 'Research' },
+  { value: 'other', label: 'Something else' },
+] as const
+
+export type ContactTopic = (typeof CONTACT_TOPICS)[number]['value']
+
+/** The form on the contact page, with one of its topics already chosen when one is given. */
+export function contactForm(topic?: ContactTopic): string {
+  return url(`${CONTACT_PATH}${topic ? `?topic=${topic}` : ''}#message`)
+}
+
 /** A mailto link with the subject filled in. */
 export function mailto(subject?: string): string {
   const query = subject ? `?subject=${encodeURIComponent(subject)}` : ''

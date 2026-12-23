@@ -7,18 +7,11 @@ import {
   type InputHTMLAttributes,
 } from 'react'
 import { Check } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import { cn } from '../lib/cn'
-import { CONTACT, CONTACT_FORM, url } from '../site'
+import { CONTACT, CONTACT_FORM, CONTACT_TOPICS as TOPICS, url } from '../site'
 import { Arrow } from './Blocks'
 import { SmartLink } from './SmartLink'
-
-const TOPICS = [
-  { value: 'tutoring', label: 'Tutoring' },
-  { value: 'vr', label: 'VR in schools' },
-  { value: 'excellency', label: 'Excellency Program' },
-  { value: 'research', label: 'Research' },
-  { value: 'other', label: 'Something else' },
-] as const
 
 /** What the mail service can answer, in words for the visitor (server/contact-form). */
 const PROBLEMS: Record<string, string> = {
@@ -106,6 +99,12 @@ async function post(body: URLSearchParams, pass: Pass) {
 
 const noUpdates = () => () => {}
 
+/** The topic a link asked for, as in /contact/?topic=tutoring, when the form offers it. */
+function topicIn(search: string): string {
+  const asked = new URLSearchParams(search).get('topic')
+  return TOPICS.some((topic) => topic.value === asked) ? asked! : ''
+}
+
 /**
  * The contact form. It posts to GCG's own mail server, which mails it to the GCG inbox with the
  * visitor as Reply-To. The address it posts to is left out of the HTML, where spam programs look
@@ -121,6 +120,11 @@ export function ContactForm() {
   )
   const pass = useRef<Promise<Pass> | null>(null)
   const thanks = useRef<HTMLHeadingElement>(null)
+  // The buttons of the service pages come here with their topic in the address. It is read
+  // once the page is awake: the ready-made HTML is the same for every address.
+  const { search } = useLocation()
+  const [picked, setPicked] = useState<string | null>(null)
+  const topic = picked ?? (awake ? topicIn(search) : '')
 
   /** Asks for a pass the first time somebody enters the form, not on every page view. */
   function preparePass(): Promise<Pass> {
@@ -158,6 +162,7 @@ export function ContactForm() {
       }
       if (result.ok) {
         pass.current = null
+        setPicked('')
         setStatus({ kind: 'sent', email: String(fields.get('email') ?? '') })
       } else {
         setStatus({ kind: 'failed', problem: PROBLEMS[result.error ?? ''] ?? UNSENT, mail })
@@ -237,10 +242,17 @@ export function ContactForm() {
           What is it about?<span className="contact-optional"> (optional)</span>
         </legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          {TOPICS.map((topic) => (
-            <label key={topic.value} className="contact-topic">
-              <input type="radio" name="topic" value={topic.value} className="sr-only" />
-              <span>{topic.label}</span>
+          {TOPICS.map((item) => (
+            <label key={item.value} className="contact-topic">
+              <input
+                type="radio"
+                name="topic"
+                value={item.value}
+                checked={topic === item.value}
+                onChange={() => setPicked(item.value)}
+                className="sr-only"
+              />
+              <span>{item.label}</span>
             </label>
           ))}
         </div>

@@ -4,7 +4,7 @@ import { EquationBand } from '../components/EquationBand'
 import { Reveal, stagger } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
-import { mailto } from '../site'
+import { contactForm } from '../site'
 
 const subjects = [
   {
@@ -70,7 +70,7 @@ const booking = [
   },
 ]
 
-const enquiry = mailto('Excellency Program enquiry')
+const enquiry = contactForm('excellency')
 
 export function Excellency() {
   return (

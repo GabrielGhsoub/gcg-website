@@ -5,7 +5,7 @@ import { EquationBand } from '../components/EquationBand'
 import { Reveal } from '../components/Reveal'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
-import { mailto } from '../site'
+import { contactForm } from '../site'
 
 const work = [
   {
@@ -35,7 +35,7 @@ const work = [
   },
 ]
 
-const project = mailto('Research and development project')
+const project = contactForm('research')
 
 export function Research() {
   return (

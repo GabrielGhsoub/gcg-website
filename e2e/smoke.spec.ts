@@ -182,6 +182,62 @@ const SENT = { status: 200, json: { ok: true } }
 // The page waits about three seconds before it uses a fresh pass.
 const PATIENT = { timeout: 20_000 }
 
+const formButtons = [
+  { path: 'tutoring/', button: 'Book a free consultation', topic: 'Tutoring', value: 'tutoring' },
+  { path: 'vr-in-schools/', button: 'Ask for a demo session', topic: 'VR in schools', value: 'vr' },
+  {
+    path: 'excellency-program/',
+    button: 'Ask about the programme',
+    topic: 'Excellency Program',
+    value: 'excellency',
+  },
+  { path: 'research/', button: 'Discuss a project', topic: 'Research', value: 'research' },
+]
+
+for (const { path, button, topic, value } of formButtons) {
+  test(`the main button of /${path} opens the form with its topic chosen`, async ({ page }) => {
+    await mockMailServer(page, [SENT])
+    await page.goto(path)
+    await ready(page)
+    // Set on the first page: it survives only if the form opens without a reload.
+    await page.evaluate(() => Object.assign(window, { samePage: true }))
+
+    await page.getByRole('link', { name: button }).first().click()
+    await expect(page).toHaveURL(new RegExp(`/contact/\\?topic=${value}#message$`))
+    await expect(page.getByRole('radio', { name: topic })).toBeChecked()
+    await expect(page.getByRole('heading', { name: 'Send us a message.' })).toBeInViewport()
+    expect(await page.evaluate(() => 'samePage' in window)).toBe(true)
+  })
+}
+
+test('a link with a topic opens the form with it chosen', async ({ page, request }) => {
+  const errors = collectErrors(page)
+  const seen = await mockMailServer(page, [SENT])
+
+  // The ready-made HTML is the same whatever the address asks for.
+  const html = await (await request.get('contact/?topic=vr')).text()
+  expect(html).not.toMatch(/<input[^>]*name="topic"[^>]*checked/)
+
+  await page.goto('contact/?topic=vr#message')
+  await ready(page)
+  await expect(page.getByRole('radio', { name: 'VR in schools' })).toBeChecked()
+  await expect(page.getByRole('heading', { name: 'Send us a message.' })).toBeInViewport()
+  // A topic that arrives chosen is not the visitor entering the form: no pass is asked yet.
+  expect(seen.passes).toBe(0)
+
+  // The visitor can still change it.
+  const pass = page.waitForResponse(FORM)
+  await page.locator('.contact-topic', { hasText: 'Something else' }).click()
+  await expect(page.getByRole('radio', { name: 'Something else' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'VR in schools' })).not.toBeChecked()
+  await (await pass).finished()
+
+  await page.goto('contact/?topic=nonsense')
+  await ready(page)
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('contact form sends the message and says thank you', async ({ page }) => {
   const errors = collectErrors(page)
   const seen = await mockMailServer(page, [SENT])

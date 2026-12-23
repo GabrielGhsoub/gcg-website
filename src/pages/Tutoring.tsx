@@ -11,7 +11,7 @@ import {
 import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
 import { Section } from '../components/Section'
-import { mailto } from '../site'
+import { contactForm } from '../site'
 
 const subjects = [
   {
@@ -78,7 +78,7 @@ const steps = [
   },
 ]
 
-const consultation = mailto('Tutoring: free consultation')
+const consultation = contactForm('tutoring')
 
 export function Tutoring() {
   return (
