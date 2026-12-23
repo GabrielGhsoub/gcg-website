@@ -25,7 +25,7 @@ const PROBLEMS: Record<string, string> = {
 }
 const UNSENT = 'Your message could not be sent just now. Please try again in a moment.'
 
-const LABEL = 'font-display text-xs font-bold tracking-[0.1em] text-muted uppercase'
+const LABEL = 'font-display text-sm font-bold tracking-[0.1em] text-muted uppercase sm:text-xs'
 
 type Status =
   | { kind: 'ready' }

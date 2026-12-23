@@ -14,7 +14,7 @@ const topics = [
   { label: 'Discuss a research project', subject: 'Research and development project' },
 ]
 
-const LABEL = 'font-display text-xs font-bold tracking-[0.1em] text-muted uppercase'
+const LABEL = 'font-display text-sm font-bold tracking-[0.1em] text-muted uppercase sm:text-xs'
 const VALUE = 'mt-1 block text-lg leading-snug text-ink'
 
 export function Contact() {

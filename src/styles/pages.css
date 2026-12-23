@@ -41,6 +41,13 @@
   color: var(--color-muted);
 }
 
+/* On a phone this label is the line to tap: it gets the size of a label that is read. */
+@media (max-width: 639.98px) {
+  .legal-toc--folded .legal-toc-label {
+    font-size: 0.875rem;
+  }
+}
+
 .legal-toc-summary:hover .legal-toc-label,
 .legal-toc-fold[open] .legal-toc-label {
   color: var(--color-ink);

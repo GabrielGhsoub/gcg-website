@@ -9,7 +9,8 @@ import { SmartLink } from './SmartLink'
 // On hover a small gold marker slides in and the text makes room for it (chrome.css).
 const LINK =
   'footer-link inline-flex min-h-11 items-center text-sm text-muted no-underline hover:text-ink'
-const HEADING = 'mb-1 font-display text-xs font-bold tracking-[0.1em] text-body uppercase'
+const HEADING =
+  'mb-1 font-display text-sm font-bold tracking-[0.1em] text-body uppercase sm:text-xs'
 
 export function Footer() {
   return (
