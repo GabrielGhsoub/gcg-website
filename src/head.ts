@@ -106,6 +106,7 @@ export function headFor(route: Route, isNotFound = false): string {
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<meta property="og:site_name" content="${escape(SITE.name)}" />`,
+    `<meta property="og:locale" content="en_GB" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
