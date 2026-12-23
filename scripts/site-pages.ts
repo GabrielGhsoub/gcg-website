@@ -8,7 +8,8 @@ import { build, type Connect, type Plugin, type ResolvedConfig } from 'vite'
  *
  * - `vite build`: after the browser assets are built, every page is rendered once and written to
  *   dist/<path>/index.html (plus dist/404.html and dist/sitemap.xml). The browser shows that
- *   HTML at once, then React takes it over (src/main.tsx) so the page can move.
+ *   HTML at once, then React takes it over (src/main.tsx) so the page can move. Each address
+ *   of the previous site gets a small page that sends its visitors on.
  * - `vite dev`: the page shell is served with the right <head>, and React renders the page in
  *   the browser, so edits show up at once.
  */
@@ -28,6 +29,7 @@ interface RenderModule {
   pageHead(pathname: string): PageHead
   renderPage(pathname: string): RenderedPage
   sitemap(): string
+  movedPages(): { path: string; html: string }[]
 }
 
 const RENDER_ENTRY = 'src/entry-server.tsx'
@@ -158,12 +160,19 @@ export function sitePages(): Plugin {
         writeFileSync(path.join(dir, 'index.html'), fill(template, page))
       }
 
+      const moved = site.movedPages()
+      for (const page of moved) {
+        const dir = path.join(outDir, page.path)
+        mkdirSync(dir, { recursive: true })
+        writeFileSync(path.join(dir, 'index.html'), page.html)
+      }
+
       writeFileSync(path.join(outDir, '404.html'), fill(template, site.renderPage('404')))
       writeFileSync(path.join(outDir, 'sitemap.xml'), site.sitemap())
       rmSync(renderDir, { recursive: true, force: true })
 
       config.logger.info(
-        `site-pages: wrote ${site.pagePaths().length} pages, 404.html, sitemap.xml`,
+        `site-pages: wrote ${site.pagePaths().length} pages, ${moved.length} moved addresses, 404.html, sitemap.xml`,
       )
     },
   }

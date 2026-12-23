@@ -166,12 +166,19 @@ test('unknown addresses show the not found page', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Go to the home page' })).toBeVisible()
 })
 
-test('addresses of the previous site lead to the new pages', async ({ page }) => {
+test('addresses of the previous site lead to the new pages', async ({ page, request }) => {
   await page.goto('services/tutoring')
   await expect(page).toHaveURL(/\/tutoring\/$/)
 
   await page.goto('careers')
   await expect(page).toHaveURL(/\/contact\/$/)
+
+  // Search engines get a real page that names the new address, not "not found".
+  const moved = await request.get('services/tutoring')
+  expect(moved.status()).toBe(200)
+  expect(await moved.text()).toContain(
+    '<link rel="canonical" href="https://gcginnovate.com/tutoring/" />',
+  )
 })
 
 test('contact page starts with a way to write and a way to call', async ({ page }) => {

@@ -4,7 +4,7 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
-import { headFor } from './head'
+import { headFor, movedPages } from './head'
 import { ThemeProvider } from './hooks/useTheme'
 import { notFoundRoute, routes } from './routes'
 import { absoluteUrl, BASENAME, url } from './site'
@@ -47,3 +47,5 @@ export function sitemap(): string {
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`
 }
+
+export { movedPages }

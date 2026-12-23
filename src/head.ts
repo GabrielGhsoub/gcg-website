@@ -1,5 +1,5 @@
 import { legacyRedirects, type Route } from './routes'
-import { absoluteUrl, BASE, CONTACT, SITE, SOCIALS } from './site'
+import { absoluteUrl, BASE, CONTACT, SITE, SOCIALS, url } from './site'
 
 function escape(text: string): string {
   return text
@@ -119,7 +119,8 @@ export function headFor(route: Route, isNotFound = false): string {
   if (isNotFound) {
     tags.push(
       `<meta name="robots" content="noindex" />`,
-      // Forward the addresses of the previous site before anything is shown.
+      // Forward the addresses of the previous site before anything is shown. The built site
+      // has a page at each of them (movedPages); this is for the ones that arrive here anyway.
       `<script>
       ;(function () {
         var moved = ${JSON.stringify(legacyRedirects)}
@@ -139,4 +140,34 @@ export function headFor(route: Route, isNotFound = false): string {
   }
 
   return tags.join('\n    ')
+}
+
+/**
+ * A page for each address of the previous site. It names the new address as the real one
+ * (canonical) and goes there at once, which search engines read as "moved".
+ */
+export function movedPages(): { path: string; html: string }[] {
+  return Object.entries(legacyRedirects).map(([from, to]) => {
+    const target = url(to)
+    const canonical = absoluteUrl(to)
+    const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>This page has moved | ${escape(SITE.shortName)}</title>
+    <link rel="canonical" href="${canonical}" />
+    <meta http-equiv="refresh" content="0; url=${target}" />
+    <script>
+      location.replace(${JSON.stringify(target)})
+    </script>
+  </head>
+  <body>
+    <p>This page has moved to <a href="${target}">${canonical}</a>.</p>
+  </body>
+</html>
+`
+    return { path: `${from}/`, html }
+  })
 }
