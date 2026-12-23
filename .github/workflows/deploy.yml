@@ -86,7 +86,8 @@ jobs:
       - name: Smoke test the live site
         env:
           BASE_URL: ${{ env.SITE_URL }}
-        run: npx playwright test
+        # The accessibility tests ran on this same build in the build job.
+        run: npx playwright test e2e/smoke.spec.ts
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
