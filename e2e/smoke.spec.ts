@@ -162,6 +162,44 @@ test('contact page starts with a way to write and a way to call', async ({ page 
   await expect(page.getByRole('heading', { name: 'Send us a message.' })).toBeInViewport()
 })
 
+test('contact page gives a thumb enough to hit', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only')
+
+  await page.goto('contact/')
+  await ready(page)
+
+  // A tap anywhere on a card with a link follows that link.
+  const cards = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.contact-card a')).map((link) => {
+      const card = link.closest('.contact-card')!
+      card.scrollIntoView({ block: 'center' })
+      const box = card.getBoundingClientRect()
+      const corner = document.elementFromPoint(box.right - 6, box.bottom - 6)
+      return { height: box.height, wholeCard: corner === link }
+    }),
+  )
+  expect(cards.length).toBe(3)
+  for (const card of cards) {
+    expect(card.height).toBeGreaterThanOrEqual(44)
+    expect(card.wholeCard).toBe(true)
+  }
+
+  // The links in the sentence take a tap a little above and below their text.
+  const socials = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.contact-socials a')).map((link) => {
+      link.scrollIntoView({ block: 'center' })
+      const box = link.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      const reach = (44 - box.height) / 2
+      return (
+        document.elementFromPoint(x, box.top - reach + 1) === link &&
+        document.elementFromPoint(x, box.bottom + reach - 1) === link
+      )
+    }),
+  )
+  expect(socials).toEqual([true, true, true])
+})
+
 const FORM = 'https://mail.gcginnovate.com/website-contact'
 
 /** Fills in the contact form the way a visitor would. */

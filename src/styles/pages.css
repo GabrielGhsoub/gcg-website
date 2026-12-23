@@ -388,6 +388,27 @@
   opacity: 0 !important;
 }
 
+/* ---------- Contact page: targets for a thumb ---------- */
+
+/* The whole card is the link, not only its line of text. */
+.contact-card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Links in a sentence get room around them that the eye does not see. */
+.contact-socials a {
+  position: relative;
+}
+
+.contact-socials a::after {
+  content: '';
+  position: absolute;
+  inset: -0.875rem -0.25rem;
+}
+
 /* ---------- Contact page: the form ---------- */
 
 .contact-form {

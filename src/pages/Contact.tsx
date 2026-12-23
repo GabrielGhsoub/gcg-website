@@ -66,7 +66,7 @@ export function Contact() {
                 as="li"
                 key={detail.label}
                 delay={stagger(index)}
-                className={`${CARD} p-5 ${index === 0 ? 'sm:col-span-2' : ''}`}
+                className={`${CARD} contact-card p-5 ${index === 0 ? 'sm:col-span-2' : ''}`}
               >
                 <detail.icon size={22} aria-hidden="true" className="text-accent" />
                 <span className={`${LABEL} mt-3 block`}>{detail.label}</span>
@@ -89,7 +89,7 @@ export function Contact() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-muted">
+            <p className="contact-socials mt-5 text-muted">
               You can also find us on{' '}
               {SOCIALS.map((social, index) => (
                 <span key={social.href}>
