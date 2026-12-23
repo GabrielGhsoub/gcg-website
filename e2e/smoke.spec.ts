@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { collectErrors, ready, scrollThrough } from './helpers'
 
+/**
+ * For steps that take a while: the form waits about three seconds before it uses a fresh pass,
+ * and a busy machine can be slow to load a picture or start a transition.
+ */
+const PATIENT = { timeout: 20_000 }
+
 const pages: { path: string; title: string; service?: string }[] = [
   { path: '', title: 'Ghoussoub Consulting Group (GCG) | Science education, Beirut' },
   {
@@ -65,12 +71,14 @@ for (const { path, title, service } of pages) {
 
     await scrollThrough(page)
 
-    const brokenImages = await page.evaluate(() =>
-      Array.from(document.images)
-        .filter((image) => !image.complete || image.naturalWidth === 0)
-        .map((image) => image.src),
-    )
-    expect(brokenImages).toEqual([])
+    // Asked more than once: Safari's engine can still be fetching the last picture it met.
+    const brokenImages = () =>
+      page.evaluate(() =>
+        Array.from(document.images)
+          .filter((image) => !image.complete || image.naturalWidth === 0)
+          .map((image) => image.src),
+      )
+    await expect.poll(brokenImages, PATIENT).toEqual([])
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -142,7 +150,8 @@ test('theme toggle switches and remembers the theme', async ({ page }) => {
   await expect(html).toHaveAttribute('data-theme', 'light')
 
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
-  await expect(html).toHaveAttribute('data-theme', 'dark')
+  // The new theme arrives inside a view transition, which a busy machine can start late.
+  await expect(html).toHaveAttribute('data-theme', 'dark', PATIENT)
 
   await page.goto('contact/')
   await ready(page)
@@ -269,8 +278,6 @@ async function mockMailServer(page: Page, answers: { status: number; json: objec
 }
 
 const SENT = { status: 200, json: { ok: true } }
-// The page waits about three seconds before it uses a fresh pass.
-const PATIENT = { timeout: 20_000 }
 
 const formButtons = [
   { path: 'tutoring/', button: 'Book a free consultation', topic: 'Tutoring', value: 'tutoring' },
