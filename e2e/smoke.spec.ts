@@ -181,6 +181,15 @@ test('addresses of the previous site lead to the new pages', async ({ page, requ
   )
 })
 
+test('research page links to the learning world prototype', async ({ page }) => {
+  await page.goto('research/')
+  const link = page.getByRole('link', { name: 'Open the prototype' })
+  await expect(link).toHaveAttribute('href', 'https://gabrielghsoub.github.io/gcg-learning-world/')
+  await expect(link).toHaveAttribute('target', '_blank')
+  // Said to be a prototype in the sentence before the link.
+  await expect(page.getByText('Prototype:', { exact: true })).toBeVisible()
+})
+
 test('contact page starts with a way to write and a way to call', async ({ page }) => {
   await page.goto('contact/')
   await ready(page)

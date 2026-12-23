@@ -1,6 +1,6 @@
 import { ChartNoAxesCombined, Leaf, Lightbulb, PackageCheck, Workflow } from 'lucide-react'
 import { CollabFigure } from '../components/CollabFigure'
-import { ButtonLink, Cta, Features, Photo, Split, SplitText } from '../components/Blocks'
+import { ButtonLink, Cta, Features, Photo, Split, SplitText, TextLink } from '../components/Blocks'
 import { EquationBand } from '../components/EquationBand'
 import { Reveal } from '../components/Reveal'
 import { Hero } from '../components/Hero'
@@ -74,6 +74,15 @@ export function Research() {
             <p>
               <strong className="font-semibold text-ink">Next:</strong> a cybersecurity platform
               that uses machine learning to detect and stop threats. In preparation.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink">Prototype:</strong> a learning world for
+              the browser, where students walk into the Solar System, an atom and a cell.
+            </p>
+            <p>
+              <TextLink href="https://gabrielghsoub.github.io/gcg-learning-world/">
+                Open the prototype
+              </TextLink>
             </p>
           </SplitText>
           <Photo
