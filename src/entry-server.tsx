@@ -40,9 +40,23 @@ export function renderPage(pathname: string): {
   return { ...pageHead(pathname), body, location }
 }
 
-export function sitemap(): string {
+/** The file behind each page: the date of its last change goes into the sitemap. */
+export function pageSources(): Record<string, string> {
+  return Object.fromEntries(routes.map((route) => [route.path, route.source]))
+}
+
+/** `changed` gives the date (2026-12-23) each page last changed, by path. */
+export function sitemap(changed: Record<string, string> = {}): string {
   const entries = routes
-    .map((route) => `  <url>\n    <loc>${absoluteUrl(route.path)}</loc>\n  </url>`)
+    .map((route) => {
+      const lastmod = changed[route.path]
+      return [
+        '  <url>',
+        `    <loc>${absoluteUrl(route.path)}</loc>`,
+        ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
+        '  </url>',
+      ].join('\n')
+    })
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`

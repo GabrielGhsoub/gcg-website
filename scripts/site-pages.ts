@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -28,7 +29,8 @@ interface RenderModule {
   pagePaths(): string[]
   pageHead(pathname: string): PageHead
   renderPage(pathname: string): RenderedPage
-  sitemap(): string
+  pageSources(): Record<string, string>
+  sitemap(changed: Record<string, string>): string
   movedPages(): { path: string; html: string }[]
 }
 
@@ -51,6 +53,31 @@ function fill(template: string, page: RenderedPage): string {
   return fillHead(template, page)
     .replace(ROOT, `<div id="root" data-prerendered="${page.location}">`)
     .replace(BODY_SLOT, page.body)
+}
+
+/**
+ * The day each page last changed, read from the git history of its file. Without a history
+ * (a copy of the folder, or a checkout of the last commit only) the page gets no date, which
+ * search engines prefer to a wrong one.
+ */
+function lastChanged(root: string, sources: Record<string, string>): Record<string, string> {
+  const dates: Record<string, string> = {}
+  try {
+    const git = (...args: string[]) =>
+      execFileSync('git', args, {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+    if (git('rev-parse', '--is-shallow-repository').trim() !== 'false') return dates
+    for (const [pagePath, file] of Object.entries(sources)) {
+      const date = git('log', '-1', '--format=%cs', '--', file).trim()
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) dates[pagePath] = date
+    }
+  } catch {
+    return {}
+  }
+  return dates
 }
 
 export function sitePages(): Plugin {
@@ -167,12 +194,13 @@ export function sitePages(): Plugin {
         writeFileSync(path.join(dir, 'index.html'), page.html)
       }
 
+      const changed = lastChanged(config.root, site.pageSources())
       writeFileSync(path.join(outDir, '404.html'), fill(template, site.renderPage('404')))
-      writeFileSync(path.join(outDir, 'sitemap.xml'), site.sitemap())
+      writeFileSync(path.join(outDir, 'sitemap.xml'), site.sitemap(changed))
       rmSync(renderDir, { recursive: true, force: true })
 
       config.logger.info(
-        `site-pages: wrote ${site.pagePaths().length} pages, ${moved.length} moved addresses, 404.html, sitemap.xml`,
+        `site-pages: wrote ${site.pagePaths().length} pages, ${moved.length} moved addresses, 404.html, sitemap.xml (${Object.keys(changed).length} dated)`,
       )
     },
   }

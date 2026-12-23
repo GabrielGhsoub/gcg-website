@@ -385,7 +385,13 @@ test('contact form offers email when it cannot send', async ({ page }) => {
 test('search engine files are served', async ({ request }) => {
   const sitemap = await request.get('sitemap.xml')
   expect(sitemap.ok()).toBe(true)
-  expect(await sitemap.text()).toContain('https://gcginnovate.com/tutoring/')
+  const listed = await sitemap.text()
+  expect(listed).toContain('https://gcginnovate.com/tutoring/')
+  // Old addresses stay out of it, and a date, where there is one, is a day.
+  expect(listed).not.toContain('services/')
+  for (const [, date] of listed.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) {
+    expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  }
 
   const robots = await request.get('robots.txt')
   expect(robots.ok()).toBe(true)
