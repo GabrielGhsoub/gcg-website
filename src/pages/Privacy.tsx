@@ -29,7 +29,7 @@ export function Privacy() {
       <Section index={false}>
         <LegalContents clauses={clauses}>
           <div className="prose prose-numbered max-w-3xl leading-relaxed">
-            <p className="text-sm text-muted">Last updated: 15 December 2026</p>
+            <p className="text-sm text-muted">Last updated: 23 December 2026</p>
 
             <ClauseHeading clause={clauses[0]} />
             <p>
@@ -97,9 +97,10 @@ export function Privacy() {
 
             <ClauseHeading clause={clauses[7]} />
             <p>
-              If you switch between light and dark mode, the site saves that choice in your
-              browser’s local storage so the next page looks the same. It holds nothing else and is
-              never sent to us.
+              The site saves three things in your browser’s local storage, so the next page looks
+              the way you left it: your choice of light or dark mode, whether you paused the motion,
+              and the discoveries you have found for the lab notebook. It holds nothing else, and
+              none of it is sent to us.
             </p>
 
             <ClauseHeading clause={clauses[8]} />
