@@ -30,6 +30,12 @@ export const CONTACT = {
   ],
   address: ['Nejmeh Square', 'Downtown Beirut, Lebanon'],
   hours: 'Monday to Friday, 9:00 to 18:00 (Beirut time)',
+  /** The same hours for search engines (src/head.ts). Keep the two in step. */
+  openingHours: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '09:00',
+    closes: '18:00',
+  },
 } as const
 
 export const SOCIALS = [

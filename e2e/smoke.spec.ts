@@ -1,21 +1,34 @@
 import { expect, test, type Page } from '@playwright/test'
 import { collectErrors, ready, scrollThrough } from './helpers'
 
-const pages = [
+const pages: { path: string; title: string; service?: string }[] = [
   { path: '', title: 'Ghoussoub Consulting Group (GCG) | Science education, Beirut' },
-  { path: 'tutoring/', title: 'Science tutoring: physics, maths, chemistry | GCG, Beirut' },
-  { path: 'vr-in-schools/', title: 'VR in schools: virtual reality science lessons | GCG, Beirut' },
+  {
+    path: 'tutoring/',
+    title: 'Science tutoring: physics, maths, chemistry | GCG, Beirut',
+    service: 'Science tutoring',
+  },
+  {
+    path: 'vr-in-schools/',
+    title: 'VR in schools: virtual reality science lessons | GCG, Beirut',
+    service: 'Virtual reality in schools',
+  },
   {
     path: 'excellency-program/',
     title: 'Excellency Program: university-level science | GCG, Beirut',
+    service: 'Excellency Program',
   },
-  { path: 'research/', title: 'Research and development | GCG, Beirut, Lebanon' },
+  {
+    path: 'research/',
+    title: 'Research and development | GCG, Beirut, Lebanon',
+    service: 'Research and development',
+  },
   { path: 'contact/', title: 'Contact GCG | Ghoussoub Consulting Group, Beirut' },
   { path: 'privacy/', title: 'Privacy policy | GCG' },
   { path: 'terms/', title: 'Terms of use | GCG' },
 ]
 
-for (const { path, title } of pages) {
+for (const { path, title, service } of pages) {
   test(`/${path} renders without errors`, async ({ page }) => {
     const errors = collectErrors(page)
 
@@ -40,6 +53,15 @@ for (const { path, title } of pages) {
       'href',
       `https://gcginnovate.com/${path}`,
     )
+
+    // What search engines are told about the page: who GCG is, and what the page offers.
+    const data = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
+    ) as { '@graph': { '@type': string; name?: string; telephone?: string }[] }
+    const told = (type: string) => data['@graph'].find((item) => item['@type'] === type)
+    expect(told('EducationalOrganization')?.telephone).toBe('+961 71 223 388')
+    expect(told('Service')?.name).toBe(service)
+    expect(Boolean(told('BreadcrumbList'))).toBe(path !== '')
 
     await scrollThrough(page)
 

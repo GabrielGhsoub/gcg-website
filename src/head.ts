@@ -9,15 +9,20 @@ function escape(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
+const ORGANIZATION = absoluteUrl('#organization')
+const WEBSITE = absoluteUrl('#website')
+
+// Who GCG is, for search engines. Every fact comes from src/site.ts, as shown on the pages.
 const organization = {
-  '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
+  '@id': ORGANIZATION,
   name: SITE.name,
   alternateName: SITE.shortName,
   slogan: SITE.tagline,
   description: SITE.description,
   url: absoluteUrl(),
   logo: absoluteUrl('icon-512.png'),
+  image: absoluteUrl('og.jpg'),
   email: CONTACT.email,
   telephone: CONTACT.phones[0].display,
   address: {
@@ -26,7 +31,70 @@ const organization = {
     addressLocality: 'Beirut',
     addressCountry: 'LB',
   },
+  contactPoint: CONTACT.phones.map((phone, index) => ({
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: phone.display,
+    email: CONTACT.email,
+    // The hours are Beirut time, so they go with the Lebanese number only.
+    ...(index === 0 && {
+      hoursAvailable: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: CONTACT.openingHours.days,
+        opens: CONTACT.openingHours.opens,
+        closes: CONTACT.openingHours.closes,
+      },
+    }),
+  })),
   sameAs: SOCIALS.map((social) => social.href),
+}
+
+const website = {
+  '@type': 'WebSite',
+  '@id': WEBSITE,
+  url: absoluteUrl(),
+  name: SITE.name,
+  alternateName: SITE.shortName,
+  inLanguage: 'en',
+  publisher: { '@id': ORGANIZATION },
+}
+
+/** What a page is, where it sits in the site and, for a service page, what it offers. */
+function structuredData(route: Route): string {
+  const address = absoluteUrl(route.path)
+  const isHome = route.path === ''
+  const page = {
+    '@type': route.path === 'contact/' ? 'ContactPage' : 'WebPage',
+    '@id': address,
+    url: address,
+    name: route.title,
+    description: route.description,
+    inLanguage: 'en',
+    isPartOf: { '@id': WEBSITE },
+    about: { '@id': ORGANIZATION },
+    ...(!isHome && { breadcrumb: { '@id': `${address}#breadcrumb` } }),
+  }
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    '@id': `${address}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl() },
+      { '@type': 'ListItem', position: 2, name: route.name, item: address },
+    ],
+  }
+  const service = {
+    '@type': 'Service',
+    '@id': `${address}#service`,
+    name: route.service,
+    serviceType: route.service,
+    description: route.description,
+    url: address,
+    provider: { '@id': ORGANIZATION },
+  }
+  const graph = [organization, website, page, !isHome && breadcrumb, route.service && service]
+  const data = { '@context': 'https://schema.org', '@graph': graph.filter(Boolean) }
+  // "<" is written as an escape so no text can ever close the script tag.
+  return JSON.stringify(data).replace(/</g, '\\u003c')
 }
 
 /** The tags that differ per page: title, description, canonical address, link previews. */
@@ -65,11 +133,8 @@ export function headFor(route: Route, isNotFound = false): string {
     tags.push(
       `<link rel="canonical" href="${canonical}" />`,
       `<meta property="og:url" content="${canonical}" />`,
+      `<script type="application/ld+json">${structuredData(route)}</script>`,
     )
-  }
-
-  if (route.path === '') {
-    tags.push(`<script type="application/ld+json">${JSON.stringify(organization)}</script>`)
   }
 
   return tags.join('\n    ')
