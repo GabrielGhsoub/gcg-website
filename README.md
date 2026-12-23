@@ -24,6 +24,7 @@ first paint, and there is one reveal used everywhere (`src/components/Reveal.tsx
 | `public/`               | Fonts, photos, logo, favicon, social card, `robots.txt`            |
 | `scripts/site-pages.ts` | The Vite plugin that writes the pages to HTML                      |
 | `e2e/smoke.spec.ts`     | Browser tests: every page, the menu, the theme, old addresses, 404 |
+| `server/`               | The contact form and visit counter services on GCG's server        |
 
 To add a page, write a component in `src/pages` and add it to `src/routes.tsx` (and to `NAV` in
 `src/site.ts` if it belongs in the menu).
