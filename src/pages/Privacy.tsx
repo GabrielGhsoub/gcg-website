@@ -51,6 +51,15 @@ export function Privacy() {
               holds your IP address in memory for an hour at most, and does not write it down.
             </p>
             <p>
+              We count visits ourselves, without cookies and without following anyone. A page that
+              opens tells GCG's own server which page it is. The first page of a visit also gives
+              the name of the site you came from, the kind of screen (phone, tablet or desktop) and
+              the campaign named in the link, if there is one. When a message is sent with the
+              contact form, we count that it was sent. The server only adds one to a daily total. To
+              keep the totals honest it holds your IP address in memory for an hour at most, and
+              does not write it down.
+            </p>
+            <p>
               The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data
               such as IP address, browser type and the page requested in order to run and secure the
               service.
@@ -68,7 +77,8 @@ export function Privacy() {
             <p>
               Where European or UK data protection law applies, we rely on steps taken at your
               request before a contract, on the contract itself, on our legitimate interest in
-              answering business communications, and on legal obligations.
+              answering business communications and in knowing how much this site is used, and on
+              legal obligations.
             </p>
 
             <ClauseHeading clause={clauses[4]} />
