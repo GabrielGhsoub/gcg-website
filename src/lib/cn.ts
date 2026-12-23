@@ -1,7 +1,9 @@
 import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
 
-/** Joins class names and lets a later Tailwind class win over an earlier one. */
+/**
+ * Joins class names, leaving out the ones that are switched off. It does not settle conflicts:
+ * never pass two classes for the same property (`px-4` and `px-6`), choose one of them.
+ */
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs))
+  return clsx(inputs)
 }

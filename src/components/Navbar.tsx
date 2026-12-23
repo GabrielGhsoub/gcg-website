@@ -214,8 +214,8 @@ export function Navbar() {
                   data-path={link.path}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
-                    'nav-link relative inline-flex min-h-11 items-center text-sm font-medium whitespace-nowrap no-underline transition-colors duration-200',
-                    current ? 'font-semibold text-ink' : 'text-muted hover:text-ink',
+                    'nav-link relative inline-flex min-h-11 items-center text-sm whitespace-nowrap no-underline transition-colors duration-200',
+                    current ? 'font-semibold text-ink' : 'font-medium text-muted hover:text-ink',
                   )}
                 >
                   {link.label}
