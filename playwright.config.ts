@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 const LOCAL_URL = 'http://localhost:4173/'
 const baseURL = process.env.BASE_URL ?? LOCAL_URL
 const isLocal = baseURL === LOCAL_URL
-const chromiumPath = process.env.CHROMIUM_PATH
+// A Chromium that is already on the machine, where Playwright's own is not installed.
+const chromium = process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
 
 export default defineConfig({
   testDir: 'e2e',
@@ -14,11 +15,13 @@ export default defineConfig({
     baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: chromiumPath ? { executablePath: chromiumPath } : {},
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: chromium } },
+    { name: 'mobile', use: { ...devices['Pixel 7'], launchOptions: chromium } },
+    // Safari's engine at iPhone size. It needs `npx playwright install webkit`, so it runs
+    // where WEBKIT is set (the pipelines) and is left out elsewhere.
+    ...(process.env.WEBKIT ? [{ name: 'iphone', use: { ...devices['iPhone 14'] } }] : []),
   ],
   webServer: isLocal
     ? {
