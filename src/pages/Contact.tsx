@@ -1,5 +1,5 @@
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
-import { CARD, TextLink } from '../components/Blocks'
+import { ButtonLink, CARD, TextLink } from '../components/Blocks'
 import { ContactForm } from '../components/ContactForm'
 import { EquationBand } from '../components/EquationBand'
 import { Hero } from '../components/Hero'
@@ -47,7 +47,14 @@ export function Contact() {
         title="Talk to GCG."
         accent="GCG"
         lead="Tell us who you are and what you need: a student or a parent, a school, or a partner with a project. A real person reads every message."
-      />
+      >
+        <ButtonLink href="#message" arrow>
+          Write to us
+        </ButtonLink>
+        <ButtonLink href={CONTACT.phones[0].href} outline>
+          Call {CONTACT.phones[0].display}
+        </ButtonLink>
+      </Hero>
 
       <EquationBand topic="signal" />
 

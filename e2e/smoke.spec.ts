@@ -150,6 +150,18 @@ test('addresses of the previous site lead to the new pages', async ({ page }) =>
   await expect(page).toHaveURL(/\/contact\/$/)
 })
 
+test('contact page starts with a way to write and a way to call', async ({ page }) => {
+  await page.goto('contact/')
+  await ready(page)
+
+  await expect(page.getByRole('link', { name: 'Call +961 71 223 388' })).toHaveAttribute(
+    'href',
+    'tel:+96171223388',
+  )
+  await page.getByRole('link', { name: 'Write to us' }).click()
+  await expect(page.getByRole('heading', { name: 'Send us a message.' })).toBeInViewport()
+})
+
 const FORM = 'https://mail.gcginnovate.com/website-contact'
 
 /** Fills in the contact form the way a visitor would. */
